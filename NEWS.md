@@ -8,6 +8,10 @@
 * `run_immunity_history()` has a new argument `snapshot_years`, and returns immunity by age at the start of each of
   those years (`snapshots`), so that one run serves every serosurvey in a country. It also returns modelled
   infections by year and age group (`infections_by_age`).
+* Countries with an empty age group (nobody aged 100 and over in Mali, Niger and the Central African Republic, or
+  the oldest years in Bonaire, Micronesia and Niue) no longer fail with "missing value where TRUE/FALSE needed": the
+  population-weighted contact matrix divided zero by zero for those groups and now uses the unweighted mean there.
+  Results for every other country are unchanged.
 
 # PREVAIL 0.2.0
 

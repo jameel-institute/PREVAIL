@@ -63,6 +63,12 @@ Additions for fitting diphtheria and pertussis serosurveys.
   (`natural immunity waning period`) and `custom_vaccine_parameters`,
   both passed through
   [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md).
+- Countries with an empty age group (nobody aged 100 and over in Mali,
+  Niger and the Central African Republic, or the oldest years in
+  Bonaire, Micronesia and Niue) no longer fail with “missing value where
+  TRUE/FALSE needed”: the population-weighted contact matrix divided
+  zero by zero for those groups and now uses the unweighted mean there.
+  Results for every other country are unchanged.
 
 ## PREVAIL 0.2.0
 

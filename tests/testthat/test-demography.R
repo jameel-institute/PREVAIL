@@ -35,3 +35,21 @@ test_that("the population grows through the final years of a run", {
   under5 <- h$by_age$population[1] / sum(h$by_age$population)
   expect_gt(under5, 0.13)
 })
+
+test_that("empty age groups give a finite symmetric contact matrix", {
+  C <- matrix(c(4, 2, 1, 1, 3, 2, 1, 1, 2), 3, 3)
+  pop <- c(100, 50, 0)
+  out <- PREVAIL:::symmetrize_contact_matrix(C, pop)
+  expect_false(anyNA(out))
+  expect_equal(out, t(out))
+  expect_equal(out[3, 3], C[3, 3])
+  expect_equal(out[1, 2], (100 * C[1, 2] + 50 * C[2, 1]) / 150)
+  expect_false(anyNA(PREVAIL:::project_to_symmetric_doubly_stochastic(out)))
+})
+
+test_that("countries with an empty oldest age group run in single years of age", {
+  # Mali has nobody aged 100 and over in the population data, which used to make the contact matrix NaN
+  h <- run_immunity_history("MLI", "measles", R0 = 15, transmission_history = "reported_cases_only",
+                            year_end = 1985, seed = 1, aggregate_age = FALSE)
+  expect_false(anyNA(h$by_age$immune_infection))
+})

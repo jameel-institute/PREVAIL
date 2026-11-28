@@ -17,5 +17,9 @@ A symmetric square matrix of the same dimensions as `C`.
 \description{
 Computes a symmetric matrix from an asymmetric contact matrix using the population-weighted average:
 \deqn{C^\text{sym}_{i,j} = (n_i C_{i,j} + n_j C_{j,i}) / (n_i + n_j)}
+
+Where both age groups are empty (\eqn{n_i + n_j = 0}, for example ages 100 and over in a young population, or
+the oldest single years in a very small one), the unweighted mean \eqn{(C_{i,j} + C_{j,i}) / 2} is used instead,
+so the matrix stays finite. Nobody is in those groups, so the choice does not affect transmission.
 }
 \keyword{internal}

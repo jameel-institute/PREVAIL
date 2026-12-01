@@ -169,3 +169,16 @@ test_that("MCV2 starts at its documented introduction year", {
   expect_gt(fin["1995", 2], 0.5)
   expect_true(all(fin[, 2] <= fin[, 1] + 1e-9))
 })
+
+test_that("the last WUENIC value is carried forward rather than administrative figures", {
+  d <- data.frame(iso3 = "XXX", year = c(2022, 2023, 2024, 2024, 2023), vaccine = "MCV1",
+                  vaccine_description = "Measles-containing vaccine, 1st dose", dose_order = 1,
+                  coverage_category = c("WUENIC", "WUENIC", "ADMIN", "OFFICIAL", "ADMIN"),
+                  coverage = c(80, 82, 60, 61, 99), disease = "measles")
+  out <- process_vaccination_routine(d, "XXX", "measles")
+  expect_equal(out$year, 2022:2023)
+  expect_equal(out$coverage, c(80, 82))
+  # a vaccine without any WUENIC keeps its other figures
+  d$coverage_category <- "ADMIN"
+  expect_equal(nrow(process_vaccination_routine(d, "XXX", "measles")), 3)
+})

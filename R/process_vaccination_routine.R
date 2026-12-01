@@ -11,6 +11,8 @@
 #' @param year_end Final year to include (default: latest year in data).
 #' @param coverage_source `"wuenic"` (default) uses the WHO/UNICEF estimate of national immunisation coverage for a
 #'   vaccine and year where there is one, and the median of the administrative and official figures otherwise.
+#'   Years after a vaccine's last WUENIC year take no administrative or official figure, so its last WUENIC value is
+#'   carried forward (the packaged WUENIC ends in 2023; a later WUENIC release would replace this).
 #'   `"median"` takes the median of all three, as 0.1.0 did (which in practice follows the administrative figure
 #'   whenever the administrative and official figures agree).
 #'
@@ -68,6 +70,11 @@ process_vaccination_routine <- function(
     filtered[, has_wuenic := any(coverage_category == "WUENIC"), by = .(year, vaccination_name)]
     filtered <- filtered[!has_wuenic | coverage_category == "WUENIC"]
     filtered[, has_wuenic := NULL]
+    # After the last WUENIC year of a vaccine, administrative and official figures are not used: the last WUENIC
+    # value is carried forward instead (the packaged WUENIC release ends in 2023)
+    filtered[, last_wuenic := suppressWarnings(max(year[coverage_category == "WUENIC"])), by = vaccination_name]
+    filtered <- filtered[!(is.finite(last_wuenic) & year > last_wuenic & coverage_category != "WUENIC")]
+    filtered[, last_wuenic := NULL]
   }
 
   # Aggregate: median coverage by year and vaccine descriptors (and age, where custom data give one)

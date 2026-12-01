@@ -58,6 +58,12 @@ g <- dh[dh$iso3 == "GBR" & dh$antigen == "campaign" & dh$year == 1941, ]
 stopifnot(nrow(g) == 1, g$confidence %in% c("high", "medium"))
 intro <- rbind(intro, data.frame(iso3 = "GBR", disease = "diphtheria", introduction_year = 1941,
                                  confidence = g$confidence, source = g$source, note = g$note))
+# Pertussis coverage fell in the 1970s after vaccine safety scares in Great Britain, Ireland, Sweden and West Germany
+# (Gangarosa et al. Lancet 1998;351:356-61, doi 10.1016/S0140-6736(97)04334-1), so their 1970 coverage was above the
+# first reported value. Elsewhere the 1970 value is capped at the first reported value.
+scare <- intro$disease == "pertussis" & intro$iso3 %in% c("GBR", "IRL", "SWE", "DEU")
+stopifnot(sum(scare) == 4)
+intro$fell_before_first_report <- scare
 vaccination_introduction_years <- intro[order(intro$disease, intro$iso3), ]
 rownames(vaccination_introduction_years) <- NULL
 

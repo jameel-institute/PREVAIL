@@ -120,6 +120,7 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
     out$introduction_year <- min(country$introduction_year)
     out$source <- "country"
   }
+  out$fell_before_first_report <- isTRUE(any(country$fell_before_first_report))
   out
 }
 
@@ -127,7 +128,10 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #'
 #' Adds pre-1980 rows to routine coverage, dose by dose, from each dose's own first reported year. The ramp is linear
 #' in three points: coverage 0 at the introduction year, the method doc's 1970 coverage, then the dose's first
-#' reported value at its first reported year. The introduction year is the doc's for the country's WHO region and
+#' reported value at its first reported year. The 1970 value is capped at the first reported value, so that the ramp
+#' does not rise and then fall, except where a fall is documented (pertussis in Great Britain, Ireland, Sweden and
+#' West Germany after the 1970s vaccine scares, `fell_before_first_report` in [vaccination_introduction_years]). The
+#' introduction year is the doc's for the country's WHO region and
 #' income group, or a documented country year ([vaccination_introduction_years]). If the doc has no 1970 value or
 #' introduction is in 1970 or later, coverage ramps from 0 at introduction straight to the first reported value.
 #'
@@ -186,6 +190,8 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
     y <- c(0, first_value)
     c70 <- assumptions$coverage_1970
     if (!is.na(c70) && intro < 1970 && first_year > 1970) {
+      # the ramp does not rise above the first reported value, except where coverage is documented to have fallen
+      if (!assumptions$fell_before_first_report) c70 <- min(c70, first_value)
       x <- c(intro, 1970, first_year)
       y <- c(0, c70, first_value)
     }

@@ -1,5 +1,15 @@
 # Fixes from the routine and campaign coverage audit
 
+# routine coverage (proportion) by year and dose, from the parameter list
+audit_coverage <- function(iso, disease, year_end = 2000) {
+  key <- paste("audit", iso, disease, year_end)
+  if (is.null(.cache[[key]])) {
+    .cache[[key]] <- custom_data_process_wrapper(iso, disease, R0 = default_R0[[disease]],
+                                                 year_end = year_end)$history$routine_coverage
+  }
+  .cache[[key]]
+}
+
 test_that("countries without an income group or WHO region take their proxy's", {
   expect_equal(country_region_income("COK"), list(region = "WPR", income = "HIC"))
   expect_equal(country_region_income("GUM"), list(region = "AMR", income = "HIC"))
@@ -24,6 +34,19 @@ test_that("only the first measles dose is back-filled before its first report", 
   out <- backfill_pre1980_coverage(pv, "measles", "RUS", year_start = 1950)
   expect_equal(min(out$year[out$dose_order == 2]), 1980)
   expect_lt(min(out$year[out$dose_order == 1]), 1980)
-  rc <- custom_data_process_wrapper("HRV", "measles", R0 = 15, year_end = 2000)$history$routine_coverage
+  rc <- audit_coverage("HRV", "measles")
   expect_true(all(rc[as.character(1950:1979), 2] == 0))
+})
+
+test_that("the 1970 anchor does not rise above the first reported value unless a fall is documented", {
+  pv <- data.table::data.table(year = 1980:1982, dose_order = 1, vaccine = "MCV", vaccine_description = "MCV",
+                               coverage = c(27, 30, 40))
+  out <- backfill_pre1980_coverage(pv, "measles", "TUR", year_start = 1950)
+  expect_true(all(diff(out$coverage[out$year <= 1980]) >= -1e-9))
+  expect_lte(max(out$coverage[out$year < 1980]), 27 + 1e-9)
+  # Great Britain's pertussis coverage was about 80% before the 1974 scare and 41% in 1980
+  expect_gt(audit_coverage("GBR", "pertussis")["1970", 3], 0.6)
+  expect_true(all(PREVAIL::vaccination_introduction_years$fell_before_first_report ==
+                    (PREVAIL::vaccination_introduction_years$disease == "pertussis" &
+                       PREVAIL::vaccination_introduction_years$iso3 %in% c("GBR", "IRL", "SWE", "DEU"))))
 })

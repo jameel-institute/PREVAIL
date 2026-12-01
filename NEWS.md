@@ -8,6 +8,10 @@ Additions for fitting diphtheria and pertussis serosurveys.
     run.
   * Only the first measles dose is back-filled before its first report. MCV2 was back-filled from the measles
     introduction year where WUENIC reports it from 1980 (Russia, Croatia, the Netherlands, Singapore).
+  * The 1970 coverage of the pre-1980 ramp is capped at the first reported value, so the ramp no longer rises to
+    1970 and falls to 1980 (measles in Turkey, Korea, Georgia, Trinidad and Tobago; DTP in Turkey, Australia,
+    Cyprus). Pertussis in Great Britain, Ireland, Sweden and West Germany, where coverage fell after the 1970s
+    vaccine scares (Gangarosa et al. 1998), keeps the higher 1970 value.
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

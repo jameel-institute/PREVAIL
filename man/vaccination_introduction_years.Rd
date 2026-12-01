@@ -6,7 +6,8 @@
 \title{Documented Country Vaccine Introduction Years}
 \format{
 A data frame with columns `iso3`, `disease`, `introduction_year`, `confidence` (`"high"` or `"medium"`),
-  `source` and `note`.
+  `source`, `note` and `fell_before_first_report` (pertussis coverage fell after a 1970s vaccine scare, so the
+  1970 coverage of the doc is kept above the first reported value: Great Britain, Ireland, Sweden, West Germany).
 }
 \source{
 Sources are given by row in the `source` column.

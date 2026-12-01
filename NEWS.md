@@ -21,6 +21,9 @@ Additions for fitting diphtheria and pertussis serosurveys.
     Andorra from Spain. Everyone born before their first report (2002-2020) was unvaccinated.
   * A first dose is back-filled before 1980 however late its first report; the 1995 limit (`max_first_year`)
     applies to second and later doses only (Nauru measles, first reported 1997).
+  * Diphtheria and pertussis back-fills start no later than 1974, when the Expanded Programme on Immunization began
+    with DTP, as EPI50 does (Shattock et al. 2024). Doc years of 1977-78 gave two-year ramps from 0 to 70-90% in
+    Malaysia, Fiji, Sri Lanka, Tonga and Tuvalu.
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

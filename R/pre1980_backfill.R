@@ -90,19 +90,24 @@ country_region_income <- function(iso, proxies = PREVAIL::vaccination_country_pr
 #' Introduction Year, 1970 Coverage and Starting Coverage for a Country
 #'
 #' Looks up the method doc row for the country's WHO region and income group (see [country_region_income()]), and
-#' replaces its introduction year with a documented country year where there is one.
+#' replaces its introduction year with a documented country year where there is one. For diphtheria and pertussis
+#' a doc introduction year after `epi_start` (1974, when the Expanded Programme on Immunization began with DTP among
+#' its first vaccines) is moved to `epi_start`, so that coverage rises over at least six years before a 1980 first
+#' report, as in EPI50 (Shattock et al. Lancet 2024;403:2307-16), rather than from 0 to 70-90\% in two years
+#' (Malaysia, Fiji, Sri Lanka, Tonga, Tuvalu, whose doc year is 1977-78).
 #'
 #' @param disease Disease name (lowercase).
 #' @param iso 3-letter ISO country code.
 #' @param doc Table like [vaccination_pre1980_doc].
 #' @param introduction_years Table like [vaccination_introduction_years].
 #' @param proxies Table like [vaccination_country_proxies].
+#' @param epi_start Latest doc introduction year for diphtheria and pertussis.
 #'
 #' @return A list with `introduction_year`, `coverage_1970` and `starting_coverage` (percent), or `NULL` if the
 #'   country has no WHO region or income group or the doc has no row for it.
 #' @keywords internal
 pre1980_assumptions <- function(disease, iso, doc, introduction_years,
-                                proxies = PREVAIL::vaccination_country_proxies) {
+                                proxies = PREVAIL::vaccination_country_proxies, epi_start = 1974) {
   income_names <- c("Low Income" = "LIC", "Lower-Middle Income" = "LMIC", "Upper-Middle Income" = "UMIC",
                     "High Income" = "HIC")
   group <- country_region_income(iso, proxies)
@@ -112,7 +117,11 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
                income_names[doc$income_group] %in% group$income, , drop = FALSE]
   if (nrow(row) == 0 || is.na(row$introduction_year[1])) return(NULL)
   row <- row[1, ]
-  out <- list(introduction_year = row$introduction_year, coverage_1970 = row$coverage_1970_percent,
+  intro <- row$introduction_year
+  # DTP was one of the first vaccines of the Expanded Programme on Immunization (1974), and EPI50 ramps coverage from
+  # zero in 1974 to the 1980 value (Shattock et al. 2024); a later doc year gives two-year ramps from 0 to 70-90%
+  if (tolower(disease) %in% c("diphtheria", "pertussis")) intro <- min(intro, epi_start)
+  out <- list(introduction_year = intro, coverage_1970 = row$coverage_1970_percent,
               starting_coverage = row$starting_coverage_percent, source = "doc")
   country <- introduction_years[introduction_years$iso3 == iso & introduction_years$disease == tolower(disease) &
                                   introduction_years$confidence %in% c("high", "medium"), , drop = FALSE]

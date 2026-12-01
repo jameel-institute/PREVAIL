@@ -82,3 +82,14 @@ test_that("successor states and territories borrow their proxy's coverage before
   expect_gt(audit_coverage("NRU", "measles")["1990", 1], 0.3)
   expect_gt(audit_coverage("AND", "diphtheria")["1990", 3], 0.5)
 })
+
+test_that("DTP ramps start no later than the EPI in 1974", {
+  doc <- PREVAIL::vaccination_pre1980_doc
+  intro <- PREVAIL::vaccination_introduction_years
+  expect_equal(pre1980_assumptions("diphtheria", "MYS", doc, intro)$introduction_year, 1974)
+  expect_equal(pre1980_assumptions("measles", "MYS", doc, intro)$introduction_year, 1978)
+  for (iso in c("MYS", "FJI", "LKA", "TON", "TUV")) {
+    rc <- audit_coverage(iso, "diphtheria")
+    expect_lt(max(diff(rc[as.character(1970:1981), 1])), 0.3, label = iso)
+  }
+})

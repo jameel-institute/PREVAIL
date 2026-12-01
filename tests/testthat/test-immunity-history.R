@@ -118,3 +118,15 @@ test_that("snapshots record immunity by age in earlier years of the same run", {
   expect_equal(unname(rowSums(h$infections_by_age)), h$infections$infections)
   expect_equal(unname(h$infections_by_age[, 1]), h$infections$infections_first_age_group)
 })
+
+test_that("vaccinated strata split into primary-only and boosted", {
+  skip_if_slow()
+  h <- cached_history("GBR", "diphtheria", 3, snapshot_years = 2025, aggregate_age = FALSE)
+  s <- h$snapshots
+  expect_equal(s$vaccinated_short_primary + s$vaccinated_short_boosted, s$vaccinated_short, tolerance = 1e-10)
+  expect_equal(s$vaccinated_long_primary + s$vaccinated_long_boosted, s$vaccinated_long, tolerance = 1e-10)
+  boosted <- s$vaccinated_short_boosted + s$vaccinated_long_boosted
+  # single-year groups: group 1 is age 0
+  expect_equal(boosted[s$age_group == 1], 0)
+  expect_gt(boosted[s$age_group == 11], 0.5)
+})

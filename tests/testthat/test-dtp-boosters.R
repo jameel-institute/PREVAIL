@@ -22,12 +22,36 @@ test_that("boosters are the scheduled ages after the primary series, and only pe
   expect_equal(p2$coverage_dose, 5L)
 })
 
-test_that("boosters without WHO coverage data and adult doses are left out", {
+test_that("boosters without WHO coverage data are flagged and adult doses are left out", {
   s <- toy_schedule(c("DTAP", "DTAP", "DTAP", "DTAP", "TDAP_S", "TD_S"), c("M2", "M4", "M6", "M15", "Y11", "Y25"))
   routine <- data.frame(iso3 = "XXX", vaccine = c("DIPHCV4", "DIPHCV5"), coverage = c(90, NA))
   d <- PREVAIL:::dtp_booster_schedule(s, "XXX", "diphtheria", routine)
-  expect_equal(d$age, 1.25)
+  expect_equal(d$age, c(1.25, 11))
+  expect_equal(d$coverage_reported, c(TRUE, FALSE))
   expect_equal(nrow(PREVAIL:::dtp_booster_schedule(s[1:3, ], "XXX", "diphtheria")), 0)
+})
+
+test_that("a booster without coverage data takes the coverage of the dose before it", {
+  years <- 1995:2020
+  cov <- cbind(dose1 = rep(0.95, length(years)), dose2 = 0.9, dose3 = 0.85, dose4 = 0, dose5 = 0)
+  out <- PREVAIL:::backfill_booster_coverage(cov, years, booster_since = 2000, reported = c(FALSE, FALSE))
+  expect_equal(unname(out[years >= 2000, 4]), rep(0.85, 21))
+  expect_equal(unname(out[years >= 2000, 5]), rep(0.85, 21))
+  expect_true(all(out[years < 2000, 4:5] == 0))
+  # booster start years can differ by booster
+  out2 <- PREVAIL:::backfill_booster_coverage(cov, years, booster_since = c(2000, 2010), reported = FALSE)
+  expect_equal(unname(out2[years == 2005, 4:5]), c(0.85, 0))
+})
+
+test_that("France, Austria and Ireland get their scheduled boosters at DTP3 coverage", {
+  for (iso in c("FRA", "AUT", "IRL")) {
+    p <- cached_params(iso, "diphtheria", default_R0[["diphtheria"]])
+    b <- p$history$boosters
+    expect_gt(nrow(b), 0)
+    expect_false(any(b$coverage_reported))
+    rc <- p$history$routine_coverage
+    expect_equal(unname(rc["2015", "dose4"]), unname(rc["2015", "dose3"]))
+  }
 })
 
 test_that("booster coverage before its data is the same share of DTP3, from booster_since", {

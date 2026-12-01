@@ -30,6 +30,11 @@ Additions for fitting diphtheria and pertussis serosurveys.
   `transmission_history` options (under `"reported_cases_only"` a missing year used to give no infections at all).
   Whether transmission is on is still set by reported years only. The `infections` table of `run_immunity_history()`
   has a new column `cases_used`.
+* Scheduled DTP boosters without WHO coverage are no longer dropped. France, Austria and Ireland report no booster
+  coverage, and the United States, Finland and Germany only the 4th dose, although their schedules have more. Such a
+  booster now takes the coverage of the dose before it (DTP3 for a first booster) from `booster_since`; where WHO
+  does report booster coverage it is a median 94-96% of DTP3. `dtp_booster_schedule()` returns a new column
+  `coverage_reported`.
 * Routine coverage before 1980 is back-filled by a simpler, documented rule (replacing the one-row ramp from
   `vaccination_pre1980`, which is no longer used).
   * From 1980, WUENIC as is, with documented antigen-specific overrides in the new `vaccination_overrides`: United

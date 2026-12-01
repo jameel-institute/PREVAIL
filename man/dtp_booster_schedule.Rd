@@ -18,11 +18,13 @@ dtp_booster_schedule(
 
 \item{disease}{`"diphtheria"` or `"pertussis"`.}
 
-\item{routine_vaccination}{WHO routine coverage data, used to drop boosters without coverage. `NULL` keeps all.}
+\item{routine_vaccination}{WHO routine coverage data, used to flag boosters without coverage. `NULL` takes every
+  booster as reported.}
 }
 \value{
 A data frame with one row per modelled booster: `dose` (4, 5, 6), `age` (years), `pertussis` (logical),
-  `coverage_dose` and `vaccine_codes`. Zero rows if the schedule has no boosters.
+  `coverage_dose`, `vaccine_codes` and `coverage_reported` (does WHO report coverage of `coverage_dose` for the
+  country). Zero rows if the schedule has no boosters.
 }
 \description{
 Finds the booster doses of diphtheria- or pertussis-containing vaccine in a country's routine schedule, so that the
@@ -36,8 +38,11 @@ booster, up to three. A booster protects against pertussis only if a product giv
 antigen (DTwP, DTaP, Tdap): a school-age Td booster boosts diphtheria but not pertussis.
 
 WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the `coverage_dose` of each
-booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. A booster whose WHO
-dose has no coverage data for the country is left out (the United States, for example, reports only the 4th), as
-it would otherwise add strata that nobody enters.
+booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
+boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
+the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
+(`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it the coverage of the dose before it, so
+DTP3 coverage for a first booster. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
+nobody received them.
 }
 \keyword{internal}

@@ -94,7 +94,8 @@ case_vaccine_to_param <- function(
   routine_coverage <- routine_dose_coverage(processed_vaccination, n_doses, years, percent = !custom_routine)
   dose_ages <- routine_dose_ages(schedule, n_doses, years)
   if (!is.null(boosters) && nrow(boosters) > 0) {
-    routine_coverage <- backfill_booster_coverage(routine_coverage, years, booster_since)
+    reported <- if ("coverage_reported" %in% names(boosters)) boosters$coverage_reported else TRUE
+    routine_coverage <- backfill_booster_coverage(routine_coverage, years, booster_since, reported)
     dose_ages[, boosters$dose] <- rep(boosters$age, each = nrow(dose_ages))
   }
 

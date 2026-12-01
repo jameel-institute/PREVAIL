@@ -412,21 +412,27 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
 #' antigen (DTwP, DTaP, Tdap): a school-age Td booster boosts diphtheria but not pertussis.
 #'
 #' WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the `coverage_dose` of each
-#' booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. A booster whose WHO
-#' dose has no coverage data for the country is left out (the United States, for example, reports only the 4th), as
-#' it would otherwise add strata that nobody enters.
+#' booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
+#' boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
+#' the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
+#' (`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it the coverage of the dose before it, so
+#' DTP3 coverage for a first booster. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
+#' nobody received them.
 #'
 #' @param vaccination_schedule WHO schedule data (all countries or one).
 #' @param iso Country code.
 #' @param disease `"diphtheria"` or `"pertussis"`.
-#' @param routine_vaccination WHO routine coverage data, used to drop boosters without coverage. `NULL` keeps all.
+#'
+#' @param routine_vaccination WHO routine coverage data, used to flag boosters without coverage. `NULL` takes every
+#'   booster as reported.
 #'
 #' @return A data frame with one row per modelled booster: `dose` (4, 5, 6), `age` (years), `pertussis` (logical),
-#'   `coverage_dose` and `vaccine_codes`. Zero rows if the schedule has no boosters.
+#'   `coverage_dose`, `vaccine_codes` and `coverage_reported` (does WHO report coverage of `coverage_dose` for the
+#'   country). Zero rows if the schedule has no boosters.
 #' @keywords internal
 dtp_booster_schedule <- function(vaccination_schedule, iso, disease, routine_vaccination = NULL) {
   none <- data.frame(dose = integer(0), age = numeric(0), pertussis = logical(0), coverage_dose = integer(0),
-                     vaccine_codes = character(0))
+                     vaccine_codes = character(0), coverage_reported = logical(0))
   s <- as.data.frame(vaccination_schedule)
   if (!all(c("iso3", "year", "vaccine_code", "age_administered") %in% names(s))) return(none)
   s <- s[s$iso3 == iso & !is.na(s$age_administered) & grepl("^(DT|TD|DIP)", s$vaccine_code), , drop = FALSE]
@@ -449,14 +455,15 @@ dtp_booster_schedule <- function(vaccination_schedule, iso, disease, routine_vac
                            character(1))
   )
   if (identical(tolower(disease), "pertussis")) out <- out[out$pertussis, , drop = FALSE]
+  if (nrow(out) == 0) return(none)
+  out$coverage_reported <- TRUE
   rv <- as.data.frame(routine_vaccination)
   if (nrow(rv) && all(c("iso3", "vaccine", "coverage") %in% names(rv))) {
     reported <- unique(rv$vaccine[rv$iso3 == iso & !is.na(rv$coverage) & rv$coverage > 0])
-    out <- out[paste0("DIPHCV", out$coverage_dose) %in% reported, , drop = FALSE]
+    out$coverage_reported <- paste0("DIPHCV", out$coverage_dose) %in% reported
   }
-  if (nrow(out) == 0) return(none)
   out$dose <- 3L + seq_len(nrow(out))
-  out[, c("dose", "age", "pertussis", "coverage_dose", "vaccine_codes")]
+  out[, c("dose", "age", "pertussis", "coverage_dose", "vaccine_codes", "coverage_reported")]
 }
 
 #' Coverage of DTP Booster Doses
@@ -467,23 +474,36 @@ dtp_booster_schedule <- function(vaccination_schedule, iso, disease, routine_vac
 #' routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster was introduced recently, set
 #' `booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.
 #'
+#' A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
+#' takes the coverage of the dose before it from `booster_since` on: everyone who had the previous dose has the
+#' booster, so a first booster has DTP3 coverage. Where WHO does report booster coverage (2018 onwards), it is a
+#' median 94-96\% of DTP3 coverage (interquartile range about 81-100\%), so this overstates coverage a little.
+#'
 #' @param routine_coverage Matrix from [routine_dose_coverage()] (proportions; doses 1 to 3 then the boosters).
 #' @param years Model years.
-#' @param booster_since First year in which boosters can be given before their coverage data start.
+#' @param booster_since First year in which boosters can be given before their coverage data start: one year for
+#'   every booster, or one per booster (doses 4 onwards, in order).
+#' @param reported Logical, one per booster: does WHO report its coverage? Default `TRUE` for all.
 #'
 #' @return `routine_coverage` with booster coverage filled in before its data, and no dose above the one before it.
 #' @keywords internal
-backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1980) {
+backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1980, reported = TRUE) {
   last <- attr(routine_coverage, "last_data_year")
   n_doses <- ncol(routine_coverage)
   if (n_doses <= 3) return(routine_coverage)
+  booster_since <- rep_len(booster_since, n_doses - 3)
+  reported <- rep_len(reported, n_doses - 3)
   for (d in 4:n_doses) {
+    if (!reported[d - 3]) {
+      routine_coverage[, d] <- ifelse(years >= booster_since[d - 3], routine_coverage[, d - 1], 0)
+      next
+    }
     with_data <- which(routine_coverage[, d] > 0 & routine_coverage[, 3] > 0)
     if (!length(with_data)) next
     first <- with_data[seq_len(min(3, length(with_data)))]
     share <- mean(routine_coverage[first, d] / routine_coverage[first, 3])
     before <- seq_len(min(with_data) - 1)
-    before <- before[years[before] >= booster_since]
+    before <- before[years[before] >= booster_since[d - 3]]
     routine_coverage[before, d] <- pmin(share * routine_coverage[before, 3], routine_coverage[before, d - 1])
   }
   for (d in 2:n_doses) routine_coverage[, d] <- pmin(routine_coverage[, d], routine_coverage[, d - 1])

@@ -64,4 +64,11 @@ and \`immune_vaccine_long\` are the parts of \`immune_vaccine\` in the
 short-term and long-term strata (for diphtheria, antitoxin at or above
 0.1 IU/mL and basic protection; see \[vaccine_strata_parameters()\]),
 and \`vaccinated_short\` and \`vaccinated_long\` the shares of the age
-group in those strata whatever their infection history.
+group in those strata whatever their infection history. Each of these is
+split again by whether the last dose was part of the primary series
+(doses 1 to 3) or a booster (doses 4 to 6 for diphtheria and pertussis,
+see \[dtp_booster_schedule()\]): \`vaccinated_short_primary\` and
+\`vaccinated_short_boosted\` sum to \`vaccinated_short\`, and
+\`vaccinated_long_primary\` and \`vaccinated_long_boosted\` to
+\`vaccinated_long\`. Measles has no boosters, so its boosted shares are
+0.

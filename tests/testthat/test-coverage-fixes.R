@@ -103,3 +103,36 @@ test_that("a one-year drop in booster coverage is treated as missing", {
   rc <- audit_coverage("ARM", "diphtheria", year_end = 2023)
   expect_gt(rc["2020", 4], 0.8)
 })
+
+test_that("campaigns are capped and reach zero-dose children less, and the same ones each time", {
+  sia <- data.frame(year = c(2000, 2002, 2002, 2004), age = c(1, 3, 1, 5), coverage = c(0.99, 0.5, 0.95, 0.99))
+  out <- sia_stratum_coverage(sia)
+  expect_equal(max(out$coverage), 0.9)
+  # the cohort born 1999: reached 0.65 x 0.9 in 2000; 2002 (lower coverage) and 2004 (same) add nobody
+  expect_equal(out$coverage_zero_dose[out$year == 2000], 0.65 * 0.9)
+  expect_equal(out$coverage_zero_dose[out$year == 2002 & out$age == 3], 0)
+  expect_equal(out$coverage_zero_dose[out$year == 2004], 0)
+  # the cohort born 2001 is new
+  expect_equal(out$coverage_zero_dose[out$year == 2002 & out$age == 1], 0.65 * 0.9)
+  old <- sia_stratum_coverage(sia, zero_dose_reach = NA, max_coverage = 0.996)
+  expect_equal(old$coverage_zero_dose, old$coverage)
+  expect_error(sia_stratum_coverage(sia, zero_dose_reach = 2))
+
+  # the unvaccinated stratum takes the lower rate
+  rc <- matrix(0.3, 3, 2, dimnames = list(2000:2002, NULL))
+  pop <- matrix(1000, 3, 101)
+  rates <- build_vaccination_rates(rc, matrix(1, 3, 2), out[out$year == 2000, ], 2000:2002, n_vacc = 5, population = pop,
+                                   aggregate_age = FALSE, new_age_breaks = NULL)
+  sia_rates <- rates[rates$year == 2000 & rates$dim1 == 2, ]
+  expect_lt(sia_rates$value[sia_rates$dim2 == 1], sia_rates$value[sia_rates$dim2 == 2])
+})
+
+test_that("campaigns no longer close the zero-dose gap in low-coverage countries", {
+  p <- custom_data_process_wrapper("TCD", "measles", R0 = 15, year_end = 2023)
+  s <- p$history$sia
+  expect_true(all(s$coverage <= 0.9))
+  # any one cohort's zero-dose children are reached at most 0.65 x 0.9 by all its campaigns together
+  s$cohort <- s$year - s$age
+  reach <- tapply(s$coverage_zero_dose, s$cohort, function(x) 1 - prod(1 - x))
+  expect_lte(max(reach), 0.65 * 0.9 + 1e-9)
+})

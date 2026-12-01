@@ -26,6 +26,15 @@ Additions for fitting diphtheria and pertussis serosurveys.
     Malaysia, Fiji, Sri Lanka, Tonga and Tuvalu.
   * A booster coverage below half of both the previous and the next year's value is a one-year reporting error and
     is interpolated (`drop_coverage_glitches()`; Armenia 2020, 4% between 92% and 90%).
+  * Campaigns no longer reach children at random (`sia_stratum_coverage()`, new arguments `sia_zero_dose_reach` and
+    `sia_max_coverage` of the wrappers). Campaign coverage is capped at 0.9, the level post-campaign coverage
+    surveys find (they are below the administrative figures in 20 of 22 recent measles campaigns, Danovaro-Holliday
+    et al. 2024). Children with no dose are reached at 0.65 times the coverage of vaccinated children (Portnoy et
+    al. 2018: 66% of zero-dose children reached), and later campaigns reach the same zero-dose children as earlier
+    ones, so a cohort's zero-dose children reached by campaigns rise only with a campaign of higher coverage
+    (Lessler et al. 2011: 7-31% of children never reached by routine or campaigns). Repeated campaigns took
+    cohorts with 20-50% routine coverage to 95% or more ever vaccinated in 58 countries (Chad, Somalia, DRC,
+    Afghanistan, Haiti). `sia_zero_dose_reach = NA, sia_max_coverage = 0.996` gives the old behaviour.
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

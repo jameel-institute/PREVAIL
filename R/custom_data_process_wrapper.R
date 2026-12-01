@@ -52,6 +52,11 @@
 #' @param pertussis_vaccine `"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
 #'   [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
 #'   parameter table pertussis uses.
+#' @param sia_zero_dose_reach Reach of campaigns among children with no dose, relative to vaccinated children
+#'   (default 0.65); repeated campaigns reach the same zero-dose children. `NA` gives campaigns the same reach in
+#'   every stratum, as up to 0.2.0.9000. See [sia_stratum_coverage()].
+#' @param sia_max_coverage Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). See
+#'   [sia_stratum_coverage()].
 #'
 #' @param custom_migration Optional. Data frame to override default migration data.
 #' @param custom_fertility Optional. Data frame to override default fertility data.
@@ -77,7 +82,7 @@
 #' The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
 #' cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
 #' the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
-#' single year of age (`sia`).
+#' single year of age (`sia`, with `coverage_zero_dose` for the unvaccinated stratum).
 #'
 #' @inheritSection build_transmission_history Reporting assumptions
 #'
@@ -107,6 +112,8 @@ custom_data_process_wrapper <- function(
     vaccine_duration_scale = 1,
     long_term_protection_odds = 1,
     infection_immunity_years = NULL,
+    sia_zero_dose_reach = 0.65,
+    sia_max_coverage = 0.9,
     custom_migration = NA,
     custom_fertility = NA,
     custom_mortality = NA,
@@ -226,7 +233,9 @@ custom_data_process_wrapper <- function(
     booster_since = booster_start_years(boosters, iso, disease, booster_since),
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
-    infection_immunity_years = infection_immunity_years
+    infection_immunity_years = infection_immunity_years,
+    sia_zero_dose_reach = sia_zero_dose_reach,
+    sia_max_coverage = sia_max_coverage
   )
 
   disease_value <- function(name) {
@@ -347,6 +356,8 @@ custom_data_process_wrapper <- function(
     pertussis_vaccine = pertussis_vaccine,
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
+    sia_zero_dose_reach = sia_zero_dose_reach,
+    sia_max_coverage = sia_max_coverage,
     infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,
     demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year
   )

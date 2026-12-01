@@ -28,6 +28,8 @@ custom_data_process_wrapper(
   vaccine_duration_scale = 1,
   long_term_protection_odds = 1,
   infection_immunity_years = NULL,
+  sia_zero_dose_reach = 0.65,
+  sia_max_coverage = 0.9,
   custom_migration = NA,
   custom_fertility = NA,
   custom_mortality = NA,
@@ -104,6 +106,13 @@ table (default 1). See [vaccine_strata_parameters()].}
 \item{infection_immunity_years}{Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
 (default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.}
 
+\item{sia_zero_dose_reach}{Reach of campaigns among children with no dose, relative to vaccinated children
+(default 0.65); repeated campaigns reach the same zero-dose children. `NA` gives campaigns the same reach in
+every stratum, as up to 0.2.0.9000. See [sia_stratum_coverage()].}
+
+\item{sia_max_coverage}{Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). See
+[sia_stratum_coverage()].}
+
 \item{custom_migration}{Optional. Data frame to override default migration data.}
 
 \item{custom_fertility}{Optional. Data frame to override default fertility data.}
@@ -153,7 +162,7 @@ Routine coverage is likewise carried forward from its last year with data.
 The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
 cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
 the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
-single year of age (`sia`).
+single year of age (`sia`, with `coverage_zero_dose` for the unvaccinated stratum).
 }
 \section{Reporting assumptions}{
 

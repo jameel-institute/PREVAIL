@@ -25,6 +25,7 @@
 #'   their scheduled age, with coverage filled in before 2018 by [backfill_booster_coverage()].
 #' @param booster_since Passed to [backfill_booster_coverage()].
 #' @param vaccine_duration_scale,long_term_protection_odds Passed to [vaccine_strata_parameters()].
+#' @param sia_zero_dose_reach,sia_max_coverage Passed to [sia_stratum_coverage()].
 #' @param infection_immunity_years Mean duration of infection-derived immunity in years (`Inf` for lifelong), or
 #'   `NULL` (default) for the disease parameter table's `natural immunity waning period`.
 #'
@@ -58,7 +59,9 @@ case_vaccine_to_param <- function(
     booster_since = 1980,
     vaccine_duration_scale = 1,
     long_term_protection_odds = 1,
-    infection_immunity_years = NULL
+    infection_immunity_years = NULL,
+    sia_zero_dose_reach = 0.65,
+    sia_max_coverage = 0.9
 ) {
 
   iso <- demog_data$input_data$iso
@@ -116,7 +119,8 @@ case_vaccine_to_param <- function(
 
   # ---- Supplementary immunisation activities ----
   sia <- if (nrow(processed_vaccination_sia) > 0) {
-    as.data.frame(processed_vaccination_sia)[, c("year", "age", "coverage")]
+    sia_stratum_coverage(as.data.frame(processed_vaccination_sia)[, c("year", "age", "coverage")],
+                         zero_dose_reach = sia_zero_dose_reach, max_coverage = sia_max_coverage)
   } else {
     NULL
   }

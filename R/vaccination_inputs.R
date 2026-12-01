@@ -331,6 +331,66 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
          none = FALSE)
 }
 
+#' Campaign Coverage of Vaccinated and Unvaccinated Children
+#'
+#' Campaign (SIA) coverage is administrative doses over the target population, and the model gave it to every
+#' vaccination stratum alike, so repeated campaigns took cohorts with 20-50\% routine coverage to 95\% or more ever
+#' vaccinated. Two rules make it closer to what surveys find.
+#'
+#' * Coverage is capped at `max_coverage` (0.9). Post-campaign coverage surveys find lower coverage than the
+#'   administrative figures in 20 of 22 measles campaigns of 2019-24, by a median of about 12 points, and
+#'   administrative coverage is often 100\% or more (Danovaro-Holliday et al. Vaccines 2024;12:1257).
+#' * Children with no dose are reached at `zero_dose_reach` (0.65) times the coverage of vaccinated children, and
+#'   later campaigns reach the same zero-dose children as earlier ones: in each birth cohort, the share of unvaccinated
+#'   children reached by campaigns rises only when a campaign's coverage exceeds that of the earlier campaigns in
+#'   that cohort. Measles campaigns reached a mean 66\% of children without a routine dose in 14 countries (Portnoy
+#'   et al. Vaccine 2018;36:170-8), and post-campaign surveys report 12-92\% (median about 60\%) of previously
+#'   zero-dose children vaccinated (Danovaro-Holliday et al. 2024; in Somalia in 2023, 37\% of zero-dose against
+#'   93\% of vaccinated children). Children missed by routine and campaigns alike are a fixed
+#'   group: 7-31\% of children in Ghana, Madagascar and Sierra Leone were never reached by either (Lessler et al.
+#'   PLoS Med 2011;8:e1001110), and the DynaMICE model of VIMC leaves 7.7\% never reached by any vaccination (Fu et
+#'   al. BMC Med 2021;19:281).
+#'
+#' @param sia Data frame of campaign coverage with columns `year`, `age` (single years) and `coverage` (proportion),
+#'   or `NULL`.
+#' @param zero_dose_reach Reach of children with no dose relative to vaccinated children. `NA` gives every stratum
+#'   the capped coverage, with repeated campaigns independent, as up to 0.2.0.9000.
+#' @param max_coverage Cap on campaign coverage.
+#'
+#' @return `sia` with one row per year and age, `coverage` capped, and `coverage_zero_dose`, the share of the
+#'   unvaccinated stratum each campaign vaccinates.
+#' @keywords internal
+sia_stratum_coverage <- function(sia, zero_dose_reach = 0.65, max_coverage = 0.9) {
+  if (is.null(sia) || nrow(sia) == 0) return(sia)
+  if (length(zero_dose_reach) != 1 || (!is.na(zero_dose_reach) && (zero_dose_reach < 0 || zero_dose_reach > 1))) {
+    stop("sia_zero_dose_reach must be NA or a single number between 0 and 1")
+  }
+  if (length(max_coverage) != 1 || is.na(max_coverage) || max_coverage <= 0 || max_coverage > 1) {
+    stop("sia_max_coverage must be a single number in (0, 1]")
+  }
+  sia <- as.data.frame(sia)
+  sia <- sia[!is.na(sia$coverage) & sia$coverage > 0, c("year", "age", "coverage"), drop = FALSE]
+  if (nrow(sia) == 0) return(sia)
+  sia <- stats::aggregate(coverage ~ year + age, data = sia, FUN = max)
+  sia <- sia[order(sia$year, sia$age), ]
+  sia$coverage <- pmin(sia$coverage, max_coverage)
+  if (is.na(zero_dose_reach)) {
+    sia$coverage_zero_dose <- sia$coverage
+  } else {
+    reached <- numeric(0)
+    sia$coverage_zero_dose <- 0
+    for (i in seq_len(nrow(sia))) {
+      cohort <- as.character(sia$year[i] - sia$age[i])
+      before <- if (is.na(reached[cohort])) 0 else reached[[cohort]]
+      after <- max(before, zero_dose_reach * sia$coverage[i])
+      sia$coverage_zero_dose[i] <- if (before < 1) (after - before) / (1 - before) else 0
+      reached[cohort] <- after
+    }
+  }
+  rownames(sia) <- NULL
+  sia
+}
+
 #' Build the Vaccination Rate Array
 #'
 #' Converts routine coverage by dose and supplementary immunisation activity (SIA) coverage into the daily
@@ -344,12 +404,13 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 #'
 #' An SIA is applied in its year at the rate that reaches its coverage within the year, in every stratum that can
 #' still receive a dose. Its coverage by single year of age is averaged over the model age group, weighted by
-#' population, before it is converted to a rate.
+#' population, before it is converted to a rate. Where `sia` has a `coverage_zero_dose` column (see
+#' [sia_stratum_coverage()]), the unvaccinated stratum takes that coverage instead.
 #'
 #' @param routine_coverage Matrix from [routine_dose_coverage()].
 #' @param dose_ages Matrix from [routine_dose_ages()].
-#' @param sia Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), or
-#'   `NULL`.
+#' @param sia Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), and
+#'   optionally `coverage_zero_dose`, or `NULL`.
 #' @param years Model years.
 #' @param n_vacc Number of vaccination strata.
 #' @param population Matrix of population by year (rows) and single year of age (columns, 0 to 100).
@@ -396,15 +457,21 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
     for (yr in unique(sia$year)) {
       y <- match(yr, years)
       this <- sia[sia$year == yr, , drop = FALSE]
-      by_age <- rep(0, 101)
-      cov_age <- tapply(this$coverage, pmin(this$age, 100), max)
-      by_age[as.integer(names(cov_age)) + 1] <- adjust_coverage_odds(as.numeric(cov_age), coverage_accuracy)
       pop <- population[min(y, nrow(population)), ]
       groups <- group_of_age(0:100)
-      coverage_group <- tapply(by_age * pop, groups, sum) / pmax(tapply(pop, groups, sum), 1e-12)
-      daily_group <- 1 - (1 - pmin(coverage_group, 0.99))^(1 / 365)
-      for (g in as.integer(names(daily_group))[daily_group > 0]) {
-        rate[g, eligible, y] <- 1 - (1 - rate[g, eligible, y]) * (1 - daily_group[[as.character(g)]])
+      daily <- function(coverage) {
+        by_age <- rep(0, 101)
+        cov_age <- tapply(coverage, pmin(this$age, 100), max)
+        by_age[as.integer(names(cov_age)) + 1] <- adjust_coverage_odds(as.numeric(cov_age), coverage_accuracy)
+        coverage_group <- tapply(by_age * pop, groups, sum) / pmax(tapply(pop, groups, sum), 1e-12)
+        1 - (1 - pmin(coverage_group, 0.99))^(1 / 365)
+      }
+      daily_group <- daily(this$coverage)
+      daily_zero <- if ("coverage_zero_dose" %in% names(this)) daily(this$coverage_zero_dose) else daily_group
+      for (g in unique(groups)) {
+        k <- as.character(g)
+        p <- c(daily_zero[[k]], rep(daily_group[[k]], length(eligible) - 1))
+        rate[g, eligible, y] <- 1 - (1 - rate[g, eligible, y]) * (1 - p)
       }
     }
   }

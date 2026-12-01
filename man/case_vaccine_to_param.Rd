@@ -28,7 +28,9 @@ case_vaccine_to_param(
   booster_since = 1980,
   vaccine_duration_scale = 1,
   long_term_protection_odds = 1,
-  infection_immunity_years = NULL
+  infection_immunity_years = NULL,
+  sia_zero_dose_reach = 0.65,
+  sia_max_coverage = 0.9
 )
 }
 \arguments{
@@ -71,6 +73,8 @@ their scheduled age, with coverage filled in before 2018 by [backfill_booster_co
 \item{booster_since}{Passed to [backfill_booster_coverage()].}
 
 \item{vaccine_duration_scale, long_term_protection_odds}{Passed to [vaccine_strata_parameters()].}
+
+\item{sia_zero_dose_reach, sia_max_coverage}{Passed to [sia_stratum_coverage()].}
 
 \item{infection_immunity_years}{Mean duration of infection-derived immunity in years (`Inf` for lifelong), or
 `NULL` (default) for the disease parameter table's `natural immunity waning period`.}

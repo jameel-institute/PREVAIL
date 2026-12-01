@@ -122,6 +122,7 @@ prepare_model_inputs <- function(
     year_end = demographic$input_data$year_end,
     coverage_source = coverage_source
   )
+  routine <- fill_first_dose(routine)
 
   # DTP boosters: WHO reports their coverage as the 4th to 6th diphtheria-containing dose (whichever disease is
   # modelled). Each modelled booster takes the coverage of the WHO dose given in `coverage_dose`. A coverage of exactly

@@ -245,3 +245,27 @@ expand_routine_coverage <- function(processed_vaccination, disease, iso, year_st
   backfill_pre1980_coverage(processed_vaccination, disease = disease, iso = iso, year_start = year_start,
                             doc = doc, introduction_years = introduction_years, reported = reported)
 }
+
+#' Fill a Missing First DTP Dose From the Third
+#'
+#' Some countries report DTP3 for years in which they report no DTP1 (Sierra Leone and Liberia before 1999, Hong Kong,
+#' Macao and Bermuda before 2000-01). Without this, dose 1 would be zero before its first report and, as no dose
+#' exceeds the one before it, dose 3 would be zeroed too. In those years dose 1 takes the coverage of dose 3: everyone
+#' with a third dose had a first, so this is a lower bound.
+#'
+#' @param routine Processed routine coverage with columns `year`, `dose_order` and `coverage`.
+#' @return `routine` with dose 1 rows added before its first report.
+#' @keywords internal
+fill_first_dose <- function(routine) {
+  pv <- data.table::as.data.table(routine)
+  if (nrow(pv) == 0 || !"dose_order" %in% names(pv)) return(pv)
+  ok <- !is.na(pv$dose_order)
+  first1 <- suppressWarnings(min(pv$year[ok & pv$dose_order == 1]))
+  third <- pv[ok & pv$dose_order == 3 & pv$year < first1]
+  if (nrow(third) == 0) return(pv)
+  third <- third[order(third$year, -third$coverage)]
+  third <- third[!duplicated(third$year)]
+  third$dose_order <- 1
+  if ("vaccine" %in% names(third)) third$vaccine <- sub("3$", "1", third$vaccine)
+  data.table::rbindlist(list(pv, third), use.names = TRUE, fill = TRUE)[order(year)]
+}

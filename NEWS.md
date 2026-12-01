@@ -12,6 +12,9 @@ Additions for fitting diphtheria and pertussis serosurveys.
     1970 and falls to 1980 (measles in Turkey, Korea, Georgia, Trinidad and Tobago; DTP in Turkey, Australia,
     Cyprus). Pertussis in Great Britain, Ireland, Sweden and West Germany, where coverage fell after the 1970s
     vaccine scares (Gangarosa et al. 1998), keeps the higher 1970 value.
+  * Where DTP3 is reported in years without DTP1 (Sierra Leone and Liberia before 1999, Hong Kong, Macao and
+    Bermuda before 2000-01), DTP1 takes the DTP3 value (`fill_first_dose()`). DTP1 was zero there, which zeroed
+    DTP3 as well.
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

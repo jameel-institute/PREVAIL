@@ -50,3 +50,15 @@ test_that("the 1970 anchor does not rise above the first reported value unless a
                     (PREVAIL::vaccination_introduction_years$disease == "pertussis" &
                        PREVAIL::vaccination_introduction_years$iso3 %in% c("GBR", "IRL", "SWE", "DEU"))))
 })
+
+test_that("a missing DTP1 series takes DTP3 and no longer wipes DTP3", {
+  pv <- data.table::data.table(year = c(1980, 1981, 1999, 1999), dose_order = c(3, 3, 1, 3),
+                               vaccine = c("DTPCV3", "DTPCV3", "DTPCV1", "DTPCV3"), coverage = c(20, 30, 50, 40))
+  out <- fill_first_dose(pv)
+  expect_equal(out$coverage[out$dose_order == 1], c(20, 30, 50))
+  expect_identical(fill_first_dose(pv[pv$dose_order == 1]), pv[pv$dose_order == 1])
+  for (iso in c("SLE", "LBR", "HKG")) {
+    rc <- audit_coverage(iso, "diphtheria")
+    expect_gt(rc["1990", 3], 0.1, label = iso)
+  }
+})

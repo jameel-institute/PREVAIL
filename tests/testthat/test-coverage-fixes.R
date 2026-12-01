@@ -62,3 +62,23 @@ test_that("a missing DTP1 series takes DTP3 and no longer wipes DTP3", {
     expect_gt(rc["1990", 3], 0.1, label = iso)
   }
 })
+
+test_that("successor states and territories borrow their proxy's coverage before their first report", {
+  own <- data.table::data.table(year = 2006:2007, dose_order = 1, vaccine = "MCV1", coverage = c(90, 91))
+  px <- data.table::data.table(year = c(2000:2007, 2000:2007), dose_order = rep(1:2, each = 8),
+                               vaccine = rep(c("MCV1", "MCV2"), each = 8), coverage = 80)
+  out <- borrow_proxy_coverage(own, px)
+  expect_equal(sort(out$year[out$dose_order == 1]), 2000:2007)
+  expect_equal(out$coverage[out$dose_order == 1 & out$year == 2006], 90)
+  expect_equal(sort(out$year[out$dose_order == 2]), 2000:2007)
+  expect_equal(country_proxy("MNE"), "SRB")
+  expect_true(is.na(country_proxy("GBR")))
+  # before their first report (2006, 2007, 2002) these had zero coverage
+  for (x in list(c("MNE", "measles"), c("SSD", "diphtheria"), c("TLS", "pertussis"), c("XKX", "measles"))) {
+    rc <- audit_coverage(x[1], x[2])
+    expect_gt(rc["1995", 1], 0.3, label = paste(x, collapse = " "))
+  }
+  # a first dose first reported after 1995 is back-filled (Andorra through Spain, Nauru measles on its own)
+  expect_gt(audit_coverage("NRU", "measles")["1990", 1], 0.3)
+  expect_gt(audit_coverage("AND", "diphtheria")["1990", 3], 0.5)
+})

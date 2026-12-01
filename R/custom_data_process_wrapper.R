@@ -197,7 +197,8 @@ custom_data_process_wrapper <- function(
     vaccination_data_sia = datasets$sia_vaccination,
     year_start = year_start, year_end = year_end,
     coverage_source = coverage_source,
-    boosters = boosters
+    boosters = boosters,
+    proxy_iso = if (all(is.na(custom_routine_vaccination))) country_proxy(iso) else NA_character_
   )
 
   # ---- Generate Parameters from Case and Vaccine Data ----

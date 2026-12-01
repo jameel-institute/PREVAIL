@@ -135,8 +135,9 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #' income group, or a documented country year ([vaccination_introduction_years]). If the doc has no 1970 value or
 #' introduction is in 1970 or later, coverage ramps from 0 at introduction straight to the first reported value.
 #'
-#' Introduction years before `year_start` are moved to `year_start`. Doses whose first reported year is after
-#' `max_first_year` (1995) are not back-filled. For measles only the first dose is back-filled: the second dose
+#' Introduction years before `year_start` are moved to `year_start`. Second and later doses whose first reported
+#' year is after `max_first_year` (1995) are not back-filled; a first dose always is, as is a dose borrowed from a
+#' predecessor or parent state before the country's first report (see [borrow_proxy_coverage()]). For measles only the first dose is back-filled: the second dose
 #' (MCV2) starts at its own first report, as it was introduced decades after the first. Coverage of
 #' a dose does not exceed that of the dose before it in the same year. Boosters (doses 4 and over) are not
 #' back-filled.
@@ -146,7 +147,7 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #' @param iso 3-letter ISO country code.
 #' @param year_start First model year.
 #' @param doc,introduction_years Tables like [vaccination_pre1980_doc] and [vaccination_introduction_years].
-#' @param max_first_year Latest first reported year of a dose that is still back-filled.
+#' @param max_first_year Latest first reported year of a second or later dose that is still back-filled.
 #' @param reported Coverage before overrides, or `NULL`; where an override lowers a dose's first value the years
 #'   before are back-filled to the reported value.
 #'
@@ -174,7 +175,7 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
   for (d in doses) {
     sub <- pv[!is.na(pv$dose_order) & pv$dose_order == d]
     first_year <- min(sub$year)
-    if (first_year <= intro || first_year > max_first_year) next
+    if (first_year <= intro || (d >= 2 && first_year > max_first_year)) next
     at_first <- sub[sub$year == first_year]
     template <- at_first[which.max(at_first$coverage)]
     first_value <- template$coverage
@@ -268,4 +269,28 @@ fill_first_dose <- function(routine) {
   third$dose_order <- 1
   if ("vaccine" %in% names(third)) third$vaccine <- sub("3$", "1", third$vaccine)
   data.table::rbindlist(list(pv, third), use.names = TRUE, fill = TRUE)[order(year)]
+}
+
+#' Borrow a Proxy Country's Coverage Before a Country's First Report
+#'
+#' Successor states and territories have no data for the years before their first report (Montenegro to 2005, South
+#' Sudan to 2006, Timor-Leste to 2001, Kosovo to 2019; several territories to 2017), when their children were
+#' vaccinated by the predecessor or parent state's programme. For each primary dose, the years before the country's
+#' own first report of that dose take the proxy's reported coverage (see [vaccination_country_proxies]). The pre-1980
+#' back-fill then applies as for any country.
+#'
+#' @param routine Processed routine coverage of the country (percent).
+#' @param proxy_routine Processed routine coverage of the proxy country.
+#' @return `routine` with the proxy's rows added before each dose's first report.
+#' @keywords internal
+borrow_proxy_coverage <- function(routine, proxy_routine) {
+  pv <- data.table::as.data.table(routine)
+  px <- data.table::as.data.table(proxy_routine)
+  if (nrow(px) == 0) return(pv)
+  px <- px[!is.na(px$dose_order) & px$dose_order <= 3]
+  own <- pv[!is.na(pv$dose_order)]
+  first <- vapply(px$dose_order, function(d) suppressWarnings(min(own$year[own$dose_order == d])), numeric(1))
+  add <- px[px$year < first]
+  if (nrow(add) == 0) return(pv)
+  data.table::rbindlist(list(pv, add), use.names = TRUE, fill = TRUE)[order(year)]
 }

@@ -15,6 +15,12 @@ Additions for fitting diphtheria and pertussis serosurveys.
   * Where DTP3 is reported in years without DTP1 (Sierra Leone and Liberia before 1999, Hong Kong, Macao and
     Bermuda before 2000-01), DTP1 takes the DTP3 value (`fill_first_dose()`). DTP1 was zero there, which zeroed
     DTP3 as well.
+  * Successor states and territories take the routine coverage of their predecessor or parent state for the years
+    before their own first report (`borrow_proxy_coverage()`, `vaccination_country_proxies`): Montenegro and Kosovo
+    from Serbia, South Sudan from Sudan, Timor-Leste from Indonesia, territories from their parent state, and
+    Andorra from Spain. Everyone born before their first report (2002-2020) was unvaccinated.
+  * A first dose is back-filled before 1980 however late its first report; the 1995 limit (`max_first_year`)
+    applies to second and later doses only (Nauru measles, first reported 1997).
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

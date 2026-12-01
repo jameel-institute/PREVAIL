@@ -82,16 +82,22 @@
 
 #' Supplementary Immunization Activities (SIA) Coverage Estimates
 #'
-#' Coverage estimates for SIAs from WHO and supplementary sources, as used in Shattock et al. (2024).
+#' Campaign coverage by single year of age, from the campaign data used in Shattock et al. (2024): WIISE campaigns,
+#' plus VIMC's campaigns for measles, rubella and MenA in the country-years where that study took them from VIMC.
+#' Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
+#' everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
+#' source pipeline. Built by `data-raw/sia_campaigns.R`.
 #'
 #' @format A data frame with columns:
 #' - area: Country
 #' - year: Year
 #' - age: Age
-#' - coverage: Coverage
+#' - coverage: Doses over the population at that age, capped at 0.996
 #' - disease: Disease
 #' - vaccine: Vaccine
-#' @source Shattock et al., 2024, The Lancet. https://doi.org/10.1016/S0140-6736(24)00850-X
+#' - source: "wiise" (WHO campaign data) or "vimc" (VIMC campaign coverage)
+#' @source Shattock et al., 2024, The Lancet. https://doi.org/10.1016/S0140-6736(24)00850-X; VIMC coverage from
+#'   https://github.com/arranhamlet/epi50-vaccine-impact
 "VIMC_vaccination_sia"
 
 #' WHO Routine Infant Immunization Coverage (WUENIC)

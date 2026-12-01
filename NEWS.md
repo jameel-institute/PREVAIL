@@ -2,6 +2,13 @@
 
 Additions for fitting diphtheria and pertussis serosurveys.
 
+* Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
+  * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the
+    routine schedule (2 for measles and rubella, 3 for diphtheria and pertussis, 4 for polio). PREVAIL gives a
+    campaign as one dose, so coverage is now doses over the population again.
+  * EPI50 took campaigns from VIMC wherever VIMC covered a country-year, and those were not in the table, so the
+    countries VIMC models (China, Nigeria, India, Pakistan, DRC, Bangladesh and others) had no measles, rubella or
+    MenA campaigns. VIMC's campaign coverage is added for those country-years (new column `source`).
 * Routine coverage before 1980 is back-filled by a simpler, documented rule (replacing the one-row ramp from
   `vaccination_pre1980`, which is no longer used).
   * From 1980, WUENIC as is, with documented antigen-specific overrides in the new `vaccination_overrides`: United

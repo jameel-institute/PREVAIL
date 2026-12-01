@@ -24,8 +24,15 @@ custom_data_process_wrapper(
   coverage_source = c("wuenic", "median"),
   seed_floor = 10,
   dtp_boosters = TRUE,
-  booster_since = 1980,
+  booster_since = "history",
   pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+  vaccine_duration_scale = 1,
+  long_term_protection_odds = 1,
+  infection_immunity_years = NULL,
+  sia_reach = "dynamice",
+  sia_never_reached = 0.077,
+  sia_zero_dose_reach = 0.65,
+  sia_max_coverage = 0.9,
   custom_migration = NA,
   custom_fertility = NA,
   custom_mortality = NA,
@@ -140,8 +147,13 @@ custom_data_process_wrapper(
 
 - booster_since:
 
-  First year boosters are given before their coverage data start in 2018
-  (default 1980). See \[backfill_booster_coverage()\].
+  First year boosters are given before their coverage data start in
+  2018: \`"history"\` (default) takes each booster's documented start
+  year from \[dtp_booster_history\] (pertussis boosters in about 25
+  countries), and otherwise 1980 in high- and upper-middle-income
+  countries and the first year of reported booster coverage in low- and
+  lower-middle-income countries; a year applies to every booster. See
+  \[booster_start_years()\] and \[backfill_booster_coverage()\].
 
 - pertussis_vaccine:
 
@@ -149,6 +161,50 @@ custom_data_process_wrapper(
   WHO schedule, see \[pertussis_vaccine_type()\]), \`"acellular"\` or
   \`"whole_cell"\`. Sets which primary-series row of the vaccine
   parameter table pertussis uses.
+
+- vaccine_duration_scale:
+
+  Multiplier on every waning duration of vaccine protection in the
+  vaccine parameter table (default 1). See
+  \[vaccine_strata_parameters()\].
+
+- long_term_protection_odds:
+
+  Multiplier on the odds of long-term vaccine protection (default 1).
+  See \[vaccine_strata_parameters()\].
+
+- infection_immunity_years:
+
+  Mean duration of infection-derived immunity in years, \`Inf\` for
+  lifelong. \`NULL\` (default) uses the disease parameter table:
+  lifelong for measles and diphtheria, 10 years for pertussis.
+
+- sia_reach:
+
+  Who campaigns reach: \`"dynamice"\` (default), the rule of the
+  DynaMICE measles model of VIMC (doses at random among the target
+  population except a never-reached share, \`sia_never_reached\`), or
+  \`"capped"\`, the rule of the previous version (coverage capped at
+  \`sia_max_coverage\`, zero-dose children reached at
+  \`sia_zero_dose_reach\` times the coverage of vaccinated children).
+  See \[sia_stratum_coverage()\].
+
+- sia_never_reached:
+
+  Share of each cohort reached by campaigns only after everyone else
+  (default 0.077, as DynaMICE). Used when \`sia_reach = "dynamice"\`.
+
+- sia_zero_dose_reach:
+
+  Reach of campaigns among children with no dose, relative to vaccinated
+  children (default 0.65); repeated campaigns reach the same zero-dose
+  children. \`NA\` gives campaigns the same reach in every stratum, as
+  up to 0.2.0.9000. Used when \`sia_reach = "capped"\`.
+
+- sia_max_coverage:
+
+  Cap on campaign coverage (default 0.9, the level of post-campaign
+  coverage surveys). Used when \`sia_reach = "capped"\`.
 
 - custom_migration:
 
@@ -227,8 +283,10 @@ carried forward from its last year with data.
 The returned list also carries \`history\`, which is not used by the
 model: the reporting assumption, reported cases, seeded infections and
 transmission status by year, routine coverage and scheduled age by dose
-and year, and the protection and waning assigned to each vaccination
-stratum.
+and year, the boosters, the protection and waning assigned to each
+vaccination stratum, and campaign coverage by year and single year of
+age (\`sia\`, with \`coverage_vaccinated\` and \`coverage_zero_dose\`
+for the vaccinated and unvaccinated strata).
 
 ## Reporting assumptions
 

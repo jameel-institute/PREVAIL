@@ -3,11 +3,19 @@
 data, each booster's coverage is taken as the same share of DTP3 coverage as in its first years with data (the
 mean over up to three years), from `booster_since` on, and zero before that. This keeps a booster that was already
 routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster was introduced recently, set
-`booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`."><meta property="og:description" content="WHO booster coverage (the 4th to 6th diphtheria-containing doses) only starts in 2018. Before the first year with
+`booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.
+A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
+takes `unreported_share` (0.95) of the coverage of the dose before it from `booster_since` on: where WHO does
+report booster coverage (2018 onwards), it is a median 94-96% of DTP3 coverage (interquartile range about
+81-100%)."><meta property="og:description" content="WHO booster coverage (the 4th to 6th diphtheria-containing doses) only starts in 2018. Before the first year with
 data, each booster's coverage is taken as the same share of DTP3 coverage as in its first years with data (the
 mean over up to three years), from `booster_since` on, and zero before that. This keeps a booster that was already
 routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster was introduced recently, set
-`booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`."></head><body>
+`booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.
+A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
+takes `unreported_share` (0.95) of the coverage of the dose before it from `booster_since` on: where WHO does
+report booster coverage (2018 onwards), it is a median 94-96% of DTP3 coverage (interquartile range about
+81-100%)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -55,11 +63,21 @@ data, each booster's coverage is taken as the same share of DTP3 coverage as in 
 mean over up to three years), from `booster_since` on, and zero before that. This keeps a booster that was already
 routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster was introduced recently, set
 `booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.</p>
+<p>A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
+takes `unreported_share` (0.95) of the coverage of the dose before it from `booster_since` on: where WHO does
+report booster coverage (2018 onwards), it is a median 94-96% of DTP3 coverage (interquartile range about
+81-100%).</p>
     </div>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">backfill_booster_coverage</span><span class="op">(</span><span class="va">routine_coverage</span>, <span class="va">years</span>, booster_since <span class="op">=</span> <span class="fl">1980</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">backfill_booster_coverage</span><span class="op">(</span></span>
+<span>  <span class="va">routine_coverage</span>,</span>
+<span>  <span class="va">years</span>,</span>
+<span>  booster_since <span class="op">=</span> <span class="fl">1980</span>,</span>
+<span>  reported <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  unreported_share <span class="op">=</span> <span class="fl">0.95</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -75,7 +93,16 @@ routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster
 
 
 <dt id="arg-booster-since">booster_since<a class="anchor" aria-label="anchor" href="#arg-booster-since"></a></dt>
-<dd><p>First year in which boosters can be given before their coverage data start.</p></dd>
+<dd><p>First year in which boosters can be given before their coverage data start: one year for
+  every booster, or one per booster (doses 4 onwards, in order).</p></dd>
+
+
+<dt id="arg-reported">reported<a class="anchor" aria-label="anchor" href="#arg-reported"></a></dt>
+<dd><p>Logical, one per booster: does WHO report its coverage? Default `TRUE` for all.</p></dd>
+
+
+<dt id="arg-unreported-share">unreported_share<a class="anchor" aria-label="anchor" href="#arg-unreported-share"></a></dt>
+<dd><p>Coverage of a booster without reported coverage, as a share of the dose before it.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -79,8 +79,8 @@ group and year.</p>
 
 
 <dt id="arg-sia">sia<a class="anchor" aria-label="anchor" href="#arg-sia"></a></dt>
-<dd><p>Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), or
-`NULL`.</p></dd>
+<dd><p>Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), and
+optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.</p></dd>
 
 
 <dt id="arg-years">years<a class="anchor" aria-label="anchor" href="#arg-years"></a></dt>
@@ -116,7 +116,8 @@ people out of the unvaccinated stratum. Dose `d &gt; 1` moves people out of both
 that reproduces the coverage of dose `d` among those who have had dose `d - 1`.</p>
 <p>An SIA is applied in its year at the rate that reaches its coverage within the year, in every stratum that can
 still receive a dose. Its coverage by single year of age is averaged over the model age group, weighted by
-population, before it is converted to a rate.</p>
+population, before it is converted to a rate. Where `sia` has `coverage_zero_dose` and `coverage_vaccinated`
+columns (see [sia_stratum_coverage()]), the unvaccinated and vaccinated strata take those coverages instead.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

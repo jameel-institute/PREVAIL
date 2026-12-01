@@ -75,13 +75,15 @@ model can give them as doses 4, 5 and 6 after the three-dose primary series.</p>
 
 
 <dt id="arg-routine-vaccination">routine_vaccination<a class="anchor" aria-label="anchor" href="#arg-routine-vaccination"></a></dt>
-<dd><p>WHO routine coverage data, used to drop boosters without coverage. `NULL` keeps all.</p></dd>
+<dd><p>WHO routine coverage data, used to flag boosters without coverage. `NULL` takes every
+  booster as reported.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A data frame with one row per modelled booster: `dose` (4, 5, 6), `age` (years), `pertussis` (logical),
-  `coverage_dose` and `vaccine_codes`. Zero rows if the schedule has no boosters.</p>
+  `coverage_dose`, `vaccine_codes` and `coverage_reported` (does WHO report coverage of `coverage_dose` for the
+  country). Zero rows if the schedule has no boosters.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -91,9 +93,12 @@ catch-up. The first three distinct ages are the primary series, and each later d
 booster, up to three. A booster protects against pertussis only if a product given at that age contains pertussis
 antigen (DTwP, DTaP, Tdap): a school-age Td booster boosts diphtheria but not pertussis.</p>
 <p>WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the `coverage_dose` of each
-booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. A booster whose WHO
-dose has no coverage data for the country is left out (the United States, for example, reports only the 4th), as
-it would otherwise add strata that nobody enters.</p>
+booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
+boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
+the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
+(`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it 0.95 times the coverage of the dose
+before it. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
+nobody received them.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

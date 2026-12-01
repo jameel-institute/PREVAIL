@@ -51,6 +51,8 @@
   : Compare Model Population to Population Reference Estimates
 - [`disease_parameters`](https://jameel-institute.github.io/PREVAIL/reference/disease_parameters.md)
   : Disease Natural History Parameters
+- [`dtp_booster_history`](https://jameel-institute.github.io/PREVAIL/reference/dtp_booster_history.md)
+  : Start Years of DTP Booster Doses
 - [`effective_reproduction_number()`](https://jameel-institute.github.io/PREVAIL/reference/effective_reproduction_number.md)
   : Effective Reproduction Number from a Model State
 - [`fit_transmission_model()`](https://jameel-institute.github.io/PREVAIL/reference/fit_transmission_model.md)
@@ -63,6 +65,8 @@
   : Assign World Bank Income Group from ISO3 Country Codes
 - [`modelled_seroprevalence()`](https://jameel-institute.github.io/PREVAIL/reference/modelled_seroprevalence.md)
   : Modelled Seroprevalence for Serosurvey Age Bands
+- [`pertussis_ap_history`](https://jameel-institute.github.io/PREVAIL/reference/pertussis_ap_history.md)
+  : Year of the Switch to Acellular Pertussis Vaccine
 - [`plot_baseline_and_fitted_sero()`](https://jameel-institute.github.io/PREVAIL/reference/plot_baseline_and_fitted_sero.md)
   : Plot Model Seropositivity: Baseline vs Fitted vs Data
 - [`plot_fitting_results()`](https://jameel-institute.github.io/PREVAIL/reference/plot_fitting_results.md)
@@ -101,6 +105,8 @@
   : Generate Summary Plots and Susceptibility Profiles
 - [`unpack_dust2()`](https://jameel-institute.github.io/PREVAIL/reference/unpack_dust2.md)
   : Unpack Dust Model State Data
+- [`vaccination_country_proxies`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_country_proxies.md)
+  : Parent, Predecessor or Neighbour of Countries Without Their Own Data
 - [`vaccination_introduction_years`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_introduction_years.md)
   : Documented Country Vaccine Introduction Years
 - [`vaccination_overrides`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_overrides.md)
@@ -109,6 +115,8 @@
   : Historical Vaccination Introduction and Coverage (Pre-1980)
 - [`vaccination_pre1980_doc`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_pre1980_doc.md)
   : Pre-1980 Routine Coverage Assumptions From the Method Document
+- [`vaccination_proxy_caps`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_proxy_caps.md)
+  : Documented Limits on a Proxy Country's Coverage
 - [`vaccine_parameters`](https://jameel-institute.github.io/PREVAIL/reference/vaccine_parameters.md)
   : Vaccine Efficacy and Duration Parameters
 - [`write_immunity_json()`](https://jameel-institute.github.io/PREVAIL/reference/write_immunity_json.md)

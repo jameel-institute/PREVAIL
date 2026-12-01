@@ -51,7 +51,9 @@
 <span>  <span class="va">vaccine_parameters</span>,</span>
 <span>  <span class="va">n_vacc</span>,</span>
 <span>  vaccine_waning <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  n_primary <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  n_primary <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  duration_scale <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  long_term_protection_odds <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -73,8 +75,17 @@ everyone stays in the short-term stratum of their last dose).</p></dd>
 
 
 <dt id="arg-n-primary">n_primary<a class="anchor" aria-label="anchor" href="#arg-n-primary"></a></dt>
-<dd><p>Number of doses in the primary series (3 for DTP), which take the table's first row while later
-doses take its last. `NULL` (measles): each dose takes its own row, or the first row if it has none.</p></dd>
+<dd><p>Number of doses in the primary series (3 for DTP): doses without their own row take the table's
+first row if primary and its last otherwise. `NULL` (measles): each dose takes its own row, or the first row if it
+has none.</p></dd>
+
+
+<dt id="arg-duration-scale">duration_scale<a class="anchor" aria-label="anchor" href="#arg-duration-scale"></a></dt>
+<dd><p>Multiplier on every waning duration in the table. Default 1.</p></dd>
+
+
+<dt id="arg-long-term-protection-odds">long_term_protection_odds<a class="anchor" aria-label="anchor" href="#arg-long-term-protection-odds"></a></dt>
+<dd><p>Multiplier on the odds of long-term protection. Default 1.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -87,18 +98,21 @@ doses take its last. `NULL` (measles): each dose takes its own row, or the first
     <p>The model has one unvaccinated stratum (1) and two strata per dose. Dose `d` is given into its short-term
 stratum (index `2d + 1`), which wanes at `short_term_waning` into its long-term stratum (index `2d`), which in
 turn wanes at `long_term_waning` to unvaccinated.
-So short-term protection belongs on the odd strata and long-term protection on the even strata.</p>
+So short-term protection belongs on the odd strata and long-term protection on the even strata. A waning duration
+of `Inf` means no waning: diphtheria's long-term strata never return to unvaccinated.</p>
 <p>In 0.1.0 the two were swapped, the row of the table was chosen by comparing the stratum index (not the dose) with
 the table's `dose`, so that both measles doses used the second-dose row and one pertussis stratum was given the
 sum of two rows (a protection of 1.75), and a single waning rate (the slowest in the table) was used for every
 stratum.</p>
-<p>The table has two rows of doses per disease (measles 1 and 2; diphtheria 1 and 6; pertussis 3 and 5). For
-measles each modelled dose uses its own row. For DTP the `dose` tag is the number of doses received when the
-estimate applies: the first row (diphtheria 1, pertussis 3) is the three-dose primary series and the second
-(diphtheria 6, pertussis 5) the full schedule including boosters. So the three primary doses (`n_primary`) get the
-first row and every booster (doses 4 to 6, see [dtp_booster_schedule()]) the second. That overstates protection
-after one or two primary doses, and after a first booster; values for partial courses belong in the table as their
-own rows, not in code.</p>
+<p>A dose takes the table row tagged with its own number where there is one. For measles (rows 1 and 2) that is every
+dose. For DTP the `dose` tag is the number of doses received when the estimate applies (diphtheria 3, 4 and 5;
+pertussis 3 and 5). A dose without its own row takes the first row if it is one of the `n_primary` primary doses
+and the last row if it is a booster (doses 4 to 6, see [dtp_booster_schedule()]): diphtheria doses 1 and 2 take the
+three-dose row and dose 6 the five-dose row, pertussis dose 4 the booster row. That overstates protection after one
+or two primary doses; values for partial courses belong in the table as their own rows, not in code.</p>
+<p>`duration_scale` multiplies every waning duration (short- and long-term) and `long_term_protection_odds`
+multiplies the odds of long-term protection, so that fitting can vary waning and long-term protection with one
+number each, keeping the differences between doses in the table.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

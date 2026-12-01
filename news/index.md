@@ -4,6 +4,226 @@
 
 Additions for fitting diphtheria and pertussis serosurveys.
 
+- Routine and campaign coverage fixes from an audit of every country and
+  disease:
+  - The Cook Islands and Niue, which the World Bank does not classify,
+    and territories without a WHO region take the region or income group
+    of a parent, predecessor or neighbour (new
+    `vaccination_country_proxies`), so they run.
+  - Only the first measles dose is back-filled before its first report.
+    MCV2 was back-filled from the measles introduction year where WUENIC
+    reports it from 1980 (Russia, Croatia, the Netherlands, Singapore).
+  - The 1970 coverage of the pre-1980 ramp is capped at the first
+    reported value, so the ramp no longer rises to 1970 and falls to
+    1980 (measles in Turkey, Korea, Georgia, Trinidad and Tobago; DTP in
+    Turkey, Australia, Cyprus). Pertussis in Great Britain, Ireland,
+    Sweden and West Germany, where coverage fell after the 1970s vaccine
+    scares (Gangarosa et al. 1998), keeps the higher 1970 value.
+  - Where DTP3 is reported in years without DTP1 (Sierra Leone and
+    Liberia before 1999, Hong Kong, Macao and Bermuda before 2000-01),
+    DTP1 takes the DTP3 value (`fill_first_dose()`). DTP1 was zero
+    there, which zeroed DTP3 as well.
+  - Successor states and territories take the routine coverage of their
+    predecessor or parent state for the years before their own first
+    report
+    ([`borrow_proxy_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/borrow_proxy_coverage.md),
+    `vaccination_country_proxies`): Montenegro and Kosovo from Serbia,
+    South Sudan from Sudan, Timor-Leste from Indonesia, territories from
+    their parent state, and Andorra from Spain. Everyone born before
+    their first report (2002-2020) was unvaccinated.
+  - South Sudan’s borrowed Sudan coverage is capped at its 2006
+    household survey (new `vaccination_proxy_caps`: DTP1 43.6%, DTP3
+    24.0%, measles 43.3%), so it no longer sits at Sudan’s 0.8-0.9 and
+    falls to 0.35 at its first report in 2007.
+  - A first dose is back-filled before 1980 however late its first
+    report; the 1995 limit (`max_first_year`) applies to second and
+    later doses only (Nauru measles, first reported 1997).
+  - Diphtheria and pertussis back-fills start no later than 1974, when
+    the Expanded Programme on Immunization began with DTP, as EPI50 does
+    (Shattock et al. 2024). Doc years of 1977-78 gave two-year ramps
+    from 0 to 70-90% in Malaysia, Fiji, Sri Lanka, Tonga and Tuvalu.
+  - A booster coverage below half of both the previous and the next
+    year’s value is a one-year reporting error and is interpolated
+    (`drop_coverage_glitches()`; Armenia 2020, 4% between 92% and 90%).
+  - Campaigns follow the rule of DynaMICE, the LSHTM measles model of
+    VIMC
+    ([`sia_stratum_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/sia_stratum_coverage.md),
+    new arguments `sia_reach` and `sia_never_reached` of the wrappers;
+    Auzenbergs et al. Lancet Glob Health 2023): doses go at random to
+    the target population, except 7.7% of each cohort
+    (`sia_never_reached`) who are reached only once everyone else has
+    had a campaign dose, and coverage above 1 (0.996, the cap of the
+    packaged data) is set to 0.95. The zero-dose share of a cohort is
+    worked out from its routine dose 1 and earlier campaigns, so
+    repeated campaigns take it down to 7.7% and no further. Given to
+    every stratum alike and capped only at 0.996, repeated campaigns
+    took cohorts with 20-50% routine coverage to 95-100% ever vaccinated
+    in 58 countries (Chad, Somalia, DRC, Afghanistan, Haiti); under
+    DynaMICE’s rule they level off at about 92% (1 - 0.077).
+    `sia_reach = "capped"` keeps the rule this branch first used, for
+    sensitivity: coverage capped at `sia_max_coverage` (0.9) and
+    zero-dose children reached at `sia_zero_dose_reach` (0.65) times the
+    coverage of vaccinated children, the same ones in each campaign;
+    with `sia_zero_dose_reach = NA, sia_max_coverage = 0.996` it gives
+    the old behaviour.
+  - In low- and lower-middle-income countries a booster without a
+    documented start year now starts in the first year of its reported
+    coverage (2018 or later) instead of 1980
+    ([`booster_start_years()`](https://jameel-institute.github.io/PREVAIL/reference/booster_start_years.md));
+    most added their boosters after 2005, and WHO recommended all three
+    in 2017. High- and upper-middle-income countries keep 1980. A
+    booster with no reported coverage takes 0.95 of the dose before it
+    (the median ratio where coverage is reported) instead of all of it.
+  - An introduction year before 1950 is no longer moved to 1950 at zero
+    coverage: the ramp runs from the true introduction year and starts
+    at its 1950 value (Great Britain diphtheria from 1941, West Germany
+    from 1934, Finland from 1943, Italy from 1939, and the doc’s 1945
+    for high-income countries of the Americas).
+  - National diphtheria and pertussis start years for high-income
+    countries whose programmes began before or after the doc’s 1950
+    (`data-raw/dtp_introduction_years.csv`): diphtheria in France 1938,
+    Australia 1940, New Zealand 1941, Japan 1948, Denmark 1950 and
+    Norway 1952; pertussis in Australia 1942, New Zealand 1960 and
+    Denmark 1961. 1950 cohorts now have 0.30 diphtheria coverage in
+    France, 0.25 in New Zealand and 0.19 in Australia.
+  - MCV2 starts at its documented introduction year (29 countries,
+    `dose` 2 in `vaccination_introduction_years`, from the measles
+    history file and `data-raw/mcv2_introduction_years.csv`), rising
+    linearly to its first reported value over five years (or by its
+    first report, if sooner). WUENIC reports MCV2 from 2000 at the
+    earliest (Finland 2016, Canada 2012, France 2010), so cohorts that
+    had two doses from 1982-96 had one. Elsewhere MCV2 starts at its
+    first report.
+  - After a vaccine’s last WUENIC year (2023 in the packaged release)
+    its last WUENIC value is carried forward, and administrative and
+    official figures for 2024 are no longer used (they moved coverage by
+    more than 5 points in Azerbaijan, Madagascar, Sudan, Syria,
+    Nicaragua and San Marino). A WUENIC 2024 release would replace this.
+- Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now
+  built by `data-raw/sia_campaigns.R`.
+  - The table came from the EPI50 pipeline, which counts fully
+    vaccinated persons: campaign doses were divided by the routine
+    schedule (2 for measles and rubella, 3 for diphtheria and pertussis,
+    4 for polio). PREVAIL gives a campaign as one dose, so coverage is
+    now doses over the population again.
+  - EPI50 took campaigns from VIMC wherever VIMC covered a country-year,
+    and those were not in the table, so the countries VIMC models
+    (China, Nigeria, India, Pakistan, DRC, Bangladesh and others) had no
+    measles, rubella or MenA campaigns. VIMC’s campaign coverage is
+    added for those country-years (new column `source`).
+  - Measles, diphtheria and pertussis campaigns are built from the raw
+    WIISE file instead of the EPI50 export.
+    - Ages are parsed from the age group text, including months, ranges,
+      “\<”, “\>”, “+” and labels (school-age, women of childbearing age,
+      adults). A row whose ages cannot be read gets a default (measles
+      1-14, diphtheria and pertussis 1-4 for DTP and pentavalent, 5-14
+      for DT and Td) and is listed in
+      `data-raw/sia_campaign_age_defaults.csv`, so whole-population Td
+      campaigns (THA 2015, HTI, MLI, DZA) no longer sit on age 0.
+    - Doses are those reported, else coverage times target, else
+      coverage times the population in the target ages, which recovers
+      the small Caribbean and Central American and the 1990s follow-up
+      measles campaigns.
+    - For diphtheria and pertussis the doses are shared over the rounds
+      recorded for a campaign (persons reached); infant-only doses and
+      under-five vaccination weeks, which are routine intensification,
+      are dropped. The DT_TD and PER typo codes are included.
+    - A WIISE measles campaign is dropped only where VIMC has measles
+      campaigns in that country-year (PER 1997 and NIC 1998 return).
+    - Two Russian adult Td campaign years (1993-94) from the literature
+      are added, with the other 1990s Newly Independent States
+      placeholders left out (`data-raw/sia_campaigns_literature.csv`).
+- Diphtheria immunity, rebuilt on the existing strata (see
+  [`?vaccine_parameters`](https://jameel-institute.github.io/PREVAIL/reference/vaccine_parameters.md)
+  and `data-raw/immunity_parameters.R`):
+  - The short-term stratum of a dose is antitoxin at or above 0.1 IU/mL.
+    Its mean duration now depends on the number of doses: 3.6 years
+    after the primary series, 14.9 after one booster and 36.2 after two
+    or more (the time for the geometric mean to fall below 0.1 IU/mL,
+    2.5, 10.3 and 25.1 years, Kitamura et al. 2022, divided by log 2).
+  - The long-term stratum (basic protection) no longer wanes back to
+    unvaccinated (was 66 years), so vaccinees stay vaccinated for life.
+    Long-term protection is 0.5 after the primary series, 0.7 after one
+    booster and 0.9 after two or more (was 0.5 and 0.8).
+  - Each dose takes the table row tagged with its own number where there
+    is one
+    ([`vaccine_strata_parameters()`](https://jameel-institute.github.io/PREVAIL/reference/vaccine_strata_parameters.md)),
+    so the first diphtheria booster uses its own row; other diseases are
+    unchanged.
+  - Infection immunity is lifelong (was 10 years): natural immunity was
+    maintained by repeated exposure, and 82% of Dutch adults born before
+    vaccination still had at least 0.01 IU/mL in 2006-07 (Swart et
+    al. 2016).
+- New arguments for fitting, in
+  [`custom_data_process_wrapper()`](https://jameel-institute.github.io/PREVAIL/reference/custom_data_process_wrapper.md)
+  and so
+  [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md):
+  `vaccine_duration_scale` (multiplies every vaccine waning duration),
+  `long_term_protection_odds` (multiplies the odds of long-term vaccine
+  protection) and `infection_immunity_years` (`Inf` for lifelong; `NULL`
+  uses the table). They are recorded in the run’s `assumptions`.
+  [`data_load_process_wrapper()`](https://jameel-institute.github.io/PREVAIL/reference/data_load_process_wrapper.md)
+  passes further arguments on with `...`.
+- [`write_immunity_json()`](https://jameel-institute.github.io/PREVAIL/reference/write_immunity_json.md)
+  writes `null` for a waning duration that is infinite.
+- Endemic burn-in before 1950. New argument `burn_in_years` in
+  [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
+  (default 100 years for diphtheria and pertussis, none for measles):
+  the model is run before 1950 with the 1950 population, no vaccination
+  and transmission at `R0`, and the run starts from each age group’s
+  resulting immunity
+  ([`endemic_burn_in()`](https://jameel-institute.github.io/PREVAIL/reference/endemic_burn_in.md)).
+  Without it everyone alive in 1950 started susceptible and the first
+  epidemic overshot the endemic state (98% of every age group of the
+  United Kingdom infected with diphtheria by 1951 at R0 4). Measles
+  keeps no burn-in: at its R0 the overshoot gives nearly the same state
+  within a few years.
+- New outputs for the final diphtheria and pertussis banks (existing
+  outputs are unchanged):
+  - `by_age` and `snapshots` split vaccine protection by stratum:
+    `immune_vaccine_short` and `immune_vaccine_long` (for diphtheria, at
+    or above 0.1 IU/mL and basic protection), and `vaccinated_short` and
+    `vaccinated_long`.
+  - [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
+    returns `recent_doses`: by single year of age at the start of each
+    snapshot year, the share who had a dose (routine or campaign) in the
+    past 1, 2 and 5 years, and for pertussis the same for acellular and
+    whole-cell doses
+    ([`recent_doses()`](https://jameel-institute.github.io/PREVAIL/reference/recent_doses.md)).
+    It is computed from the model’s inputs, since the strata lose time
+    since dose. The new `pertussis_ap_history` (built by
+    `data-raw/pertussis_ap_history.R`) gives the year each of 28
+    countries switched to acellular vaccine for infants.
+  - `params$history$sia` holds the campaign coverage used.
+- Missing case years are no longer zero cases. A year with no WHO report
+  between two reported years takes cases interpolated linearly between
+  them, and years after the last report carry the last reported value
+  forward, as coverage is; a reported zero stays zero
+  ([`impute_missing_cases()`](https://jameel-institute.github.io/PREVAIL/reference/impute_missing_cases.md)).
+  This applies to every disease and to both `transmission_history`
+  options (under `"reported_cases_only"` a missing year used to give no
+  infections at all). Whether transmission is on is still set by
+  reported years only. The `infections` table of
+  [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
+  has a new column `cases_used`.
+- Scheduled DTP boosters without WHO coverage are no longer dropped.
+  France, Austria and Ireland report no booster coverage, and the United
+  States, Finland and Germany only the 4th dose, although their
+  schedules have more. Such a booster now takes the coverage of the dose
+  before it (DTP3 for a first booster) from `booster_since`; where WHO
+  does report booster coverage it is a median 94-96% of DTP3.
+  [`dtp_booster_schedule()`](https://jameel-institute.github.io/PREVAIL/reference/dtp_booster_schedule.md)
+  returns a new column `coverage_reported`.
+- Pertussis boosters start in their documented years instead of all
+  in 1980. The new `dtp_booster_history` (built by
+  `data-raw/dtp_booster_history.R`, each row sourced) gives the start
+  year of pertussis-containing boosters by country and age for 19
+  countries, for example the United Kingdom’s preschool booster from
+  2001, Sweden’s from 2007 and the Dutch 11-month dose from 1953.
+  `booster_since` now defaults to `"history"` (see
+  [`booster_start_years()`](https://jameel-institute.github.io/PREVAIL/reference/booster_start_years.md));
+  boosters without a documented year, and all diphtheria boosters, still
+  start in 1980. A year keeps the old behaviour.
 - Routine coverage before 1980 is back-filled by a simpler, documented
   rule (replacing the one-row ramp from `vaccination_pre1980`, which is
   no longer used).

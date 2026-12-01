@@ -9,10 +9,22 @@ for the earlier cohorts that serosurveys sample. Where a booster was
 introduced recently, set \`booster_since\` to its introduction year, or
 give coverage directly with \`custom_routine_vaccination\`.
 
+A booster in the schedule for which WHO reports no coverage (\`reported
+= FALSE\`, see \[dtp_booster_schedule()\]) takes \`unreported_share\`
+(0.95) of the coverage of the dose before it from \`booster_since\` on:
+where WHO does report booster coverage (2018 onwards), it is a median
+94-96% of DTP3 coverage (interquartile range about 81-100%).
+
 ## Usage
 
 ``` r
-backfill_booster_coverage(routine_coverage, years, booster_since = 1980)
+backfill_booster_coverage(
+  routine_coverage,
+  years,
+  booster_since = 1980,
+  reported = TRUE,
+  unreported_share = 0.95
+)
 ```
 
 ## Arguments
@@ -29,7 +41,18 @@ backfill_booster_coverage(routine_coverage, years, booster_since = 1980)
 - booster_since:
 
   First year in which boosters can be given before their coverage data
-  start.
+  start: one year for every booster, or one per booster (doses 4
+  onwards, in order).
+
+- reported:
+
+  Logical, one per booster: does WHO report its coverage? Default
+  \`TRUE\` for all.
+
+- unreported_share:
+
+  Coverage of a booster without reported coverage, as a share of the
+  dose before it.
 
 ## Value
 

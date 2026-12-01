@@ -34,7 +34,8 @@ build_vaccination_rates(
 - sia:
 
   Data frame of SIA coverage with columns \`year\`, \`age\` (single
-  years) and \`coverage\` (proportion), or \`NULL\`.
+  years) and \`coverage\` (proportion), and optionally
+  \`coverage_zero_dose\` and \`coverage_vaccinated\`, or \`NULL\`.
 
 - years:
 
@@ -76,4 +77,7 @@ among those who have had dose \`d - 1\`.
 An SIA is applied in its year at the rate that reaches its coverage
 within the year, in every stratum that can still receive a dose. Its
 coverage by single year of age is averaged over the model age group,
-weighted by population, before it is converted to a rate.
+weighted by population, before it is converted to a rate. Where \`sia\`
+has \`coverage_zero_dose\` and \`coverage_vaccinated\` columns (see
+\[sia_stratum_coverage()\]), the unvaccinated and vaccinated strata take
+those coverages instead.

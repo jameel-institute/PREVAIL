@@ -71,7 +71,8 @@ It processes each input type using internal helper functions and returns a fully
 <span>  n_age <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  n_risk <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  coverage_source <span class="op">=</span> <span class="st">"wuenic"</span>,</span>
-<span>  boosters <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  boosters <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  proxy_iso <span class="op">=</span> <span class="cn">NA_character_</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -150,6 +151,11 @@ It processes each input type using internal helper functions and returns a fully
 <dt id="arg-boosters">boosters<a class="anchor" aria-label="anchor" href="#arg-boosters"></a></dt>
 <dd><p>DTP booster doses to model, from [dtp_booster_schedule()] (`NULL` or zero rows for none). Each
 adds a dose after the primary series, with its coverage from the WHO booster dose given in `coverage_dose`.</p></dd>
+
+
+<dt id="arg-proxy-iso">proxy_iso<a class="anchor" aria-label="anchor" href="#arg-proxy-iso"></a></dt>
+<dd><p>Country whose routine coverage is used before the country's first report of each dose (see
+[borrow_proxy_coverage()]; capped where [vaccination_proxy_caps] has a row), or `NA` (default) for none.</p></dd>
 
 </dl></div>
     <div class="section level2">

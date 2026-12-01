@@ -23,6 +23,7 @@ run_immunity_history(
   seed = 1,
   keep_params = FALSE,
   snapshot_years = NULL,
+  burn_in_years = "default",
   ...
 )
 ```
@@ -61,6 +62,13 @@ run_immunity_history(
 
   Logical; return the parameter list too? Default \`FALSE\`.
 
+- burn_in_years:
+
+  Years of endemic transmission without vaccination run before the first
+  year, so that people alive then start with the immunity endemic
+  transmission gives them (see \[endemic_burn_in()\]). \`"default"\`:
+  100 for diphtheria and pertussis, 0 (none) for measles.
+
 - snapshot_years:
 
   Years at whose start to record immunity by age (as in \`by_age\`), for
@@ -97,10 +105,12 @@ A list of class \`prevail_immunity_history\` with:
 
 - \`infections\`:
 
-  By year: modelled infections (all ages and under five), reported
-  cases, the reporting fraction this implies (reported cases over
-  modelled infections), seeded infections and whether transmission was
-  on.
+  By year: modelled infections (all ages and under five), reported cases
+  (\`NA\` in years without a report), the cases used for seeding
+  (\`cases_used\`: missing years filled in, see
+  \[build_transmission_history()\]), the reporting fraction this implies
+  (reported cases over modelled infections), seeded infections and
+  whether transmission was on.
 
 - \`infections_by_age\`:
 
@@ -112,6 +122,13 @@ A list of class \`prevail_immunity_history\` with:
   Immunity by age at the start of each of \`snapshot_years\`: the
   columns of \`by_age\` with a \`year\` column first, or \`NULL\` if
   none were asked for.
+
+- \`recent_doses\`:
+
+  By single year of age at the start of each of \`snapshot_years\` (or
+  of \`year_end\` if none were asked for): the share who had a dose in
+  the past 1, 2 and 5 years, and for pertussis the same for acellular
+  and whole-cell doses; see \[recent_doses()\].
 
 - \`coverage\`:
 

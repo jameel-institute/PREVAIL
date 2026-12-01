@@ -17,12 +17,16 @@ A data frame with columns:
 - disease: Disease
 }
 \source{
-WHO Immunization Dashboard: https://immunizationdata.who.int/global
+WHO Immunization Dashboard: https://immunizationdata.who.int/global; WHO/UNICEF Estimates of National
+Immunization Coverage, 2025 revision (released 15 July 2026), coverage-data.xlsx export
+https://srhdpeuwpubsa-geecgzbpd5h0fueu.z01.azurefd.net/whdh/WIISE/export/coverage-data.xlsx
 }
 \usage{
 WHO_vaccination_routine
 }
 \description{
-Routine immunization coverage estimates (WUENIC) by country, vaccine, dose, and year.
+Routine immunization coverage estimates (WUENIC) by country, vaccine, dose, and year, with the administrative and
+official figures that countries report. WUENIC covers 1980-2025 (the July 2026 revision); the other figures also
+run to 2025. Built by \code{data-raw/WHO_vaccination_routine.R}.
 }
 \keyword{datasets}

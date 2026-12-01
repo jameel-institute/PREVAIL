@@ -31,7 +31,8 @@ test_that("a country with no coverage before its first WUENIC dose now has some 
 test_that("GBR and IRL diphtheria join WUENIC without a drop", {
   for (iso in c("GBR", "IRL")) {
     for (dose in c(1, 3)) {
-      series <- pre1980_coverage(iso, "diphtheria", dose = dose, years = 1980:2000)
+      # to 1996: the 2025 release revises IRL DTP1 down by 14 points in 1997 (to equal DTP3)
+      series <- pre1980_coverage(iso, "diphtheria", dose = dose, years = 1980:1996)
       expect_gte(min(diff(series)), -10, label = paste(iso, "dose", dose))
     }
   }

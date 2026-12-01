@@ -21,6 +21,9 @@ Years in which routine (or mass) vaccination started with the first dose (`dose`
 (`dose` 2), for countries where the evidence is of high or medium confidence. First-dose years replace the
 introduction year of [vaccination_pre1980_doc]; second-dose years start the MCV2 back-fill (see
 [backfill_pre1980_coverage()]).
-Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files.
+Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files, with national
+diphtheria and pertussis starts found since in `data-raw/dtp_introduction_years.csv` (diphtheria: France 1938,
+Australia 1940, New Zealand 1941, Japan 1948, Denmark 1950, Norway 1952; pertussis: Australia 1942, New Zealand
+1960, Denmark 1961).
 }
 \keyword{datasets}

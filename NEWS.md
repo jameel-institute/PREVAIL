@@ -45,6 +45,10 @@ Additions for fitting diphtheria and pertussis serosurveys.
   * An introduction year before 1950 is no longer moved to 1950 at zero coverage: the ramp runs from the true
     introduction year and starts at its 1950 value (Great Britain diphtheria from 1941, West Germany from 1934,
     Finland from 1943, Italy from 1939, and the doc's 1945 for high-income countries of the Americas).
+  * National diphtheria and pertussis start years for high-income countries whose programmes began before or after
+    the doc's 1950 (`data-raw/dtp_introduction_years.csv`): diphtheria in France 1938, Australia 1940, New Zealand
+    1941, Japan 1948, Denmark 1950 and Norway 1952; pertussis in Australia 1942, New Zealand 1960 and Denmark 1961.
+    1950 cohorts now have 0.30 diphtheria coverage in France, 0.25 in New Zealand and 0.19 in Australia.
   * MCV2 starts at its documented introduction year (29 countries, `dose` 2 in `vaccination_introduction_years`,
     from the measles history file and `data-raw/mcv2_introduction_years.csv`), rising linearly to its first reported
     value over five years (or by its first report, if sooner). WUENIC reports MCV2 from 2000 at the earliest (Finland 2016, Canada 2012, France 2010),

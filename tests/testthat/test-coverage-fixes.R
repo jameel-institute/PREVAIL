@@ -224,3 +224,17 @@ test_that("an MCV2 ramp reaches its first reported value by its first report", {
   d2 <- out[out$dose_order == 2][order(year)]
   expect_lt(max(diff(d2$coverage)), 80 / 4 + 1e-9)
 })
+
+test_that("documented national diphtheria and pertussis starts replace the doc's 1950", {
+  intro <- PREVAIL::vaccination_introduction_years
+  dip <- intro[intro$disease == "diphtheria" & intro$dose == 1, ]
+  expect_equal(dip$introduction_year[match(c("FRA", "AUS", "NZL", "JPN", "NOR"), dip$iso3)],
+               c(1938, 1940, 1941, 1948, 1952))
+  per <- intro[intro$disease == "pertussis" & intro$dose == 1, ]
+  expect_equal(per$introduction_year[match(c("AUS", "NZL", "DNK"), per$iso3)], c(1942, 1960, 1961))
+  # cohorts born in 1950 are no longer unvaccinated where vaccination started in the 1930s-40s
+  expect_gt(audit_coverage("FRA", "diphtheria")["1950", 1], 0.2)
+  expect_gt(audit_coverage("AUS", "pertussis")["1950", 1], 0.1)
+  # and Norway, which started in 1952, has none in 1950
+  expect_equal(audit_coverage("NOR", "diphtheria")["1950", 1], 0)
+})

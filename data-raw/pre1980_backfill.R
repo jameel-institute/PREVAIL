@@ -2,8 +2,8 @@
 #   vaccination_pre1980_doc, vaccination_introduction_years, vaccination_overrides, vaccination_country_proxies.
 # Run from the package root: source("data-raw/pre1980_backfill.R")
 # Inputs (copied here from the vaccination history work): method_doc_pre1980_tables.csv and
-# measles_history.csv, diphtheria_history.csv, pertussis_history.csv; mcv2_introduction_years.csv and
-# country_proxies.csv.
+# measles_history.csv, diphtheria_history.csv, pertussis_history.csv; mcv2_introduction_years.csv,
+# dtp_introduction_years.csv and country_proxies.csv.
 
 first_number <- function(x) {
   m <- regmatches(x, regexpr("[0-9]+(\\.[0-9]+)?", x))
@@ -59,6 +59,13 @@ g <- dh[dh$iso3 == "GBR" & dh$antigen == "campaign" & dh$year == 1941, ]
 stopifnot(nrow(g) == 1, g$confidence %in% c("high", "medium"))
 intro <- rbind(intro, data.frame(iso3 = "GBR", disease = "diphtheria", introduction_year = 1941,
                                  confidence = g$confidence, source = g$source, note = g$note))
+# national diphtheria and pertussis introduction years found since (high-income countries whose programmes started
+# before or after the doc's 1950 for high-income Europe and Western Pacific), in dtp_introduction_years.csv
+dtp <- read.csv("data-raw/dtp_introduction_years.csv", stringsAsFactors = FALSE)
+stopifnot(all(dtp$confidence %in% c("high", "medium")),
+          !any(paste(dtp$iso3, dtp$disease) %in% paste(intro$iso3, intro$disease)))
+intro <- rbind(intro, data.frame(iso3 = dtp$iso3, disease = dtp$disease, introduction_year = dtp$year,
+                                 confidence = dtp$confidence, source = dtp$source, note = dtp$note))
 intro$dose <- 1L
 
 # ---- documented introduction of the second measles dose (MCV2) ----

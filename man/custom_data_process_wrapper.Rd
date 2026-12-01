@@ -25,6 +25,9 @@ custom_data_process_wrapper(
   dtp_boosters = TRUE,
   booster_since = "history",
   pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+  vaccine_duration_scale = 1,
+  long_term_protection_odds = 1,
+  infection_immunity_years = NULL,
   custom_migration = NA,
   custom_fertility = NA,
   custom_mortality = NA,
@@ -91,6 +94,15 @@ and 1980 otherwise; a year applies to every booster. See [booster_start_years()]
 \item{pertussis_vaccine}{`"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
 [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
 parameter table pertussis uses.}
+
+\item{vaccine_duration_scale}{Multiplier on every waning duration of vaccine protection in the vaccine parameter
+table (default 1). See [vaccine_strata_parameters()].}
+
+\item{long_term_protection_odds}{Multiplier on the odds of long-term vaccine protection (default 1). See
+[vaccine_strata_parameters()].}
+
+\item{infection_immunity_years}{Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
+(default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.}
 
 \item{custom_migration}{Optional. Data frame to override default migration data.}
 

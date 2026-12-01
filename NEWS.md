@@ -24,6 +24,22 @@ Additions for fitting diphtheria and pertussis serosurveys.
       NIC 1998 return).
     * Two Russian adult Td campaign years (1993-94) from the literature are added, with the other 1990s Newly
       Independent States placeholders left out (`data-raw/sia_campaigns_literature.csv`).
+* Diphtheria immunity, rebuilt on the existing strata (see `?vaccine_parameters` and `data-raw/immunity_parameters.R`):
+  * The short-term stratum of a dose is antitoxin at or above 0.1 IU/mL. Its mean duration now depends on the number
+    of doses: 3.6 years after the primary series, 14.9 after one booster and 36.2 after two or more (the time for the
+    geometric mean to fall below 0.1 IU/mL, 2.5, 10.3 and 25.1 years, Kitamura et al. 2022, divided by log 2).
+  * The long-term stratum (basic protection) no longer wanes back to unvaccinated (was 66 years), so vaccinees stay
+    vaccinated for life. Long-term protection is 0.5 after the primary series, 0.7 after one booster and 0.9 after two
+    or more (was 0.5 and 0.8).
+  * Each dose takes the table row tagged with its own number where there is one (`vaccine_strata_parameters()`),
+    so the first diphtheria booster uses its own row; other diseases are unchanged.
+  * Infection immunity is lifelong (was 10 years): natural immunity was maintained by repeated exposure, and 82% of
+    Dutch adults born before vaccination still had at least 0.01 IU/mL in 2006-07 (Swart et al. 2016).
+* New arguments for fitting, in `custom_data_process_wrapper()` and so `run_immunity_history()`:
+  `vaccine_duration_scale` (multiplies every vaccine waning duration), `long_term_protection_odds` (multiplies the
+  odds of long-term vaccine protection) and `infection_immunity_years` (`Inf` for lifelong; `NULL` uses the table).
+  They are recorded in the run's `assumptions`. `data_load_process_wrapper()` passes further arguments on with `...`.
+* `write_immunity_json()` writes `null` for a waning duration that is infinite.
 * Missing case years are no longer zero cases. A year with no WHO report between two reported years takes cases
   interpolated linearly between them, and years after the last report carry the last reported value forward, as
   coverage is; a reported zero stays zero (`impute_missing_cases()`). This applies to every disease and to both
@@ -37,7 +53,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
   `coverage_reported`.
 * Pertussis boosters start in their documented years instead of all in 1980. The new `dtp_booster_history` (built by
   `data-raw/dtp_booster_history.R`, each row sourced) gives the start year of pertussis-containing boosters by
-  country and age for 18 countries, for example the United Kingdom's preschool booster from 2001, Sweden's from 2007
+  country and age for 19 countries, for example the United Kingdom's preschool booster from 2001, Sweden's from 2007
   and the Dutch 11-month dose from 1953. `booster_since` now defaults to `"history"` (see `booster_start_years()`);
   boosters without a documented year, and all diphtheria boosters, still start in 1980. A year keeps the old
   behaviour.

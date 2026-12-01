@@ -24,7 +24,8 @@ data_load_process_wrapper(
   seed_floor = 10,
   dtp_boosters = TRUE,
   booster_since = "history",
-  pertussis_vaccine = c("schedule", "acellular", "whole_cell")
+  pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+  ...
 )
 }
 \arguments{
@@ -80,6 +81,9 @@ and 1980 otherwise; a year applies to every booster. See [booster_start_years()]
 \item{pertussis_vaccine}{`"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
 [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
 parameter table pertussis uses.}
+
+\item{...}{Further arguments passed to [custom_data_process_wrapper()], for example `vaccine_duration_scale`,
+`long_term_protection_odds`, `infection_immunity_years` or `burn_in_years`.}
 }
 \value{
 A named list containing structured parameters ready for use in the PREVAIL dynamic transmission model.

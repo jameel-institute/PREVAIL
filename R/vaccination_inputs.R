@@ -218,32 +218,46 @@ routine_dose_ages <- function(schedule, n_doses, years) {
 #' The model has one unvaccinated stratum (1) and two strata per dose. Dose `d` is given into its short-term
 #' stratum (index `2d + 1`), which wanes at `short_term_waning` into its long-term stratum (index `2d`), which in
 #' turn wanes at `long_term_waning` to unvaccinated.
-#' So short-term protection belongs on the odd strata and long-term protection on the even strata.
+#' So short-term protection belongs on the odd strata and long-term protection on the even strata. A waning duration
+#' of `Inf` means no waning: diphtheria's long-term strata never return to unvaccinated.
 #'
 #' In 0.1.0 the two were swapped, the row of the table was chosen by comparing the stratum index (not the dose) with
 #' the table's `dose`, so that both measles doses used the second-dose row and one pertussis stratum was given the
 #' sum of two rows (a protection of 1.75), and a single waning rate (the slowest in the table) was used for every
 #' stratum.
 #'
-#' The table has two rows of doses per disease (measles 1 and 2; diphtheria 1 and 6; pertussis 3 and 5). For
-#' measles each modelled dose uses its own row. For DTP the `dose` tag is the number of doses received when the
-#' estimate applies: the first row (diphtheria 1, pertussis 3) is the three-dose primary series and the second
-#' (diphtheria 6, pertussis 5) the full schedule including boosters. So the three primary doses (`n_primary`) get the
-#' first row and every booster (doses 4 to 6, see [dtp_booster_schedule()]) the second. That overstates protection
-#' after one or two primary doses, and after a first booster; values for partial courses belong in the table as their
-#' own rows, not in code.
+#' A dose takes the table row tagged with its own number where there is one. For measles (rows 1 and 2) that is every
+#' dose. For DTP the `dose` tag is the number of doses received when the estimate applies (diphtheria 3, 4 and 5;
+#' pertussis 3 and 5). A dose without its own row takes the first row if it is one of the `n_primary` primary doses
+#' and the last row if it is a booster (doses 4 to 6, see [dtp_booster_schedule()]): diphtheria doses 1 and 2 take the
+#' three-dose row and dose 6 the five-dose row, pertussis dose 4 the booster row. That overstates protection after one
+#' or two primary doses; values for partial courses belong in the table as their own rows, not in code.
+#'
+#' `duration_scale` multiplies every waning duration (short- and long-term) and `long_term_protection_odds`
+#' multiplies the odds of long-term protection, so that fitting can vary waning and long-term protection with one
+#' number each, keeping the differences between doses in the table.
 #'
 #' @param vaccine_parameters Vaccine parameter table for one disease, with columns `parameter`, `value`, `dose`.
 #' @param n_vacc Number of vaccination strata in the model.
 #' @param vaccine_waning Logical; if `FALSE` vaccine protection does not wane (both waning rates are zero and
 #'   everyone stays in the short-term stratum of their last dose).
-#' @param n_primary Number of doses in the primary series (3 for DTP), which take the table's first row while later
-#'   doses take its last. `NULL` (measles): each dose takes its own row, or the first row if it has none.
+#' @param n_primary Number of doses in the primary series (3 for DTP): doses without their own row take the table's
+#'   first row if primary and its last otherwise. `NULL` (measles): each dose takes its own row, or the first row if it
+#'   has none.
+#' @param duration_scale Multiplier on every waning duration in the table. Default 1.
+#' @param long_term_protection_odds Multiplier on the odds of long-term protection. Default 1.
 #'
 #' @return A list with `protection`, `short_term_waning` and `long_term_waning` (vectors of length `n_vacc`; waning
 #'   as daily probabilities) and `table`, a data frame describing each dose.
 #' @keywords internal
-vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning = TRUE, n_primary = NULL) {
+vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning = TRUE, n_primary = NULL,
+                                      duration_scale = 1, long_term_protection_odds = 1) {
+  if (length(duration_scale) != 1 || !is.finite(duration_scale) || duration_scale <= 0) {
+    stop("duration_scale must be a single positive number")
+  }
+  if (length(long_term_protection_odds) != 1 || !is.finite(long_term_protection_odds) || long_term_protection_odds <= 0) {
+    stop("long_term_protection_odds must be a single positive number")
+  }
 
   n_doses <- (n_vacc - 1) / 2
   protection <- short_w <- long_w <- rep(0, n_vacc)
@@ -260,18 +274,23 @@ vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning
   }
 
   rows <- lapply(seq_len(n_doses), function(d) {
-    table_dose <- if (!is.null(n_primary)) {
+    table_dose <- if (d %in% table_doses) {
+      d
+    } else if (!is.null(n_primary)) {
       if (d <= n_primary) min(table_doses) else max(table_doses)
-    } else if (d %in% table_doses) d else min(table_doses)
+    } else {
+      min(table_doses)
+    }
+    long_p <- get(table_dose, "long_term_protection")
     data.frame(
       dose = d,
       table_dose = table_dose,
       short_stratum = 2 * d + 1,
       long_stratum = 2 * d,
       short_term_protection = get(table_dose, "short_term_protection"),
-      long_term_protection = get(table_dose, "long_term_protection"),
-      short_term_waning_years = if (vaccine_waning) get(table_dose, "short_term_waning") else NA_real_,
-      long_term_waning_years = if (vaccine_waning) get(table_dose, "long_term_waning") else NA_real_
+      long_term_protection = long_term_protection_odds * long_p / (1 - long_p + long_term_protection_odds * long_p),
+      short_term_waning_years = if (vaccine_waning) duration_scale * get(table_dose, "short_term_waning") else NA_real_,
+      long_term_waning_years = if (vaccine_waning) duration_scale * get(table_dose, "long_term_waning") else NA_real_
     )
   })
   tab <- do.call(rbind, rows)
@@ -279,6 +298,7 @@ vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning
   protection[tab$short_stratum] <- tab$short_term_protection
   protection[tab$long_stratum] <- tab$long_term_protection
   if (vaccine_waning) {
+    # an infinite duration is no waning (1 / Inf = 0)
     short_w[tab$short_stratum] <- 1 / (tab$short_term_waning_years * 365)
     long_w[tab$long_stratum] <- 1 / (tab$long_term_waning_years * 365)
   }

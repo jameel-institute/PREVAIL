@@ -43,6 +43,12 @@
 #'   takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries)
 #'   and 1980 otherwise; a year applies to every booster. See [booster_start_years()] and
 #'   [backfill_booster_coverage()].
+#' @param vaccine_duration_scale Multiplier on every waning duration of vaccine protection in the vaccine parameter
+#'   table (default 1). See [vaccine_strata_parameters()].
+#' @param long_term_protection_odds Multiplier on the odds of long-term vaccine protection (default 1). See
+#'   [vaccine_strata_parameters()].
+#' @param infection_immunity_years Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
+#'   (default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.
 #' @param pertussis_vaccine `"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
 #'   [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
 #'   parameter table pertussis uses.
@@ -97,6 +103,9 @@ custom_data_process_wrapper <- function(
     dtp_boosters = TRUE,
     booster_since = "history",
     pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+    vaccine_duration_scale = 1,
+    long_term_protection_odds = 1,
+    infection_immunity_years = NULL,
     custom_migration = NA,
     custom_fertility = NA,
     custom_mortality = NA,
@@ -212,7 +221,10 @@ custom_data_process_wrapper <- function(
     coverage_accuracy = coverage_accuracy,
     vaccine_waning = vaccine_waning,
     boosters = boosters,
-    booster_since = booster_start_years(boosters, iso, disease, booster_since)
+    booster_since = booster_start_years(boosters, iso, disease, booster_since),
+    vaccine_duration_scale = vaccine_duration_scale,
+    long_term_protection_odds = long_term_protection_odds,
+    infection_immunity_years = infection_immunity_years
   )
 
   disease_value <- function(name) {
@@ -331,6 +343,9 @@ custom_data_process_wrapper <- function(
     vaccine_waning   = resolve_vaccine_waning(vaccine_waning, disease),
     coverage_source  = coverage_source,
     pertussis_vaccine = pertussis_vaccine,
+    vaccine_duration_scale = vaccine_duration_scale,
+    long_term_protection_odds = long_term_protection_odds,
+    infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,
     demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year
   )
 

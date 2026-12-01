@@ -25,7 +25,10 @@ case_vaccine_to_param(
   coverage_accuracy = 1,
   vaccine_waning = "default",
   boosters = NULL,
-  booster_since = 1980
+  booster_since = 1980,
+  vaccine_duration_scale = 1,
+  long_term_protection_odds = 1,
+  infection_immunity_years = NULL
 )
 }
 \arguments{
@@ -66,6 +69,11 @@ case_vaccine_to_param(
 their scheduled age, with coverage filled in before 2018 by [backfill_booster_coverage()].}
 
 \item{booster_since}{Passed to [backfill_booster_coverage()].}
+
+\item{vaccine_duration_scale, long_term_protection_odds}{Passed to [vaccine_strata_parameters()].}
+
+\item{infection_immunity_years}{Mean duration of infection-derived immunity in years (`Inf` for lifelong), or
+`NULL` (default) for the disease parameter table's `natural immunity waning period`.}
 }
 \value{
 A named list of parameters including the routine coverage and dose ages, SIA coverage, protection and

@@ -332,6 +332,9 @@ run_immunity_history <- function(iso, disease, R0,
       reporting_fraction = reporting_fraction,
       coverage_accuracy = coverage_accuracy,
       vaccine_waning = params$input_data$vaccine_waning,
+      vaccine_duration_scale = params$input_data$vaccine_duration_scale,
+      long_term_protection_odds = params$input_data$long_term_protection_odds,
+      infection_immunity_years = params$input_data$infection_immunity_years,
       coverage_source = coverage_source,
       seed_floor = seed_floor,
       demography_last_year = params$input_data$demography_last_year
@@ -645,7 +648,7 @@ write_immunity_json <- function(x, file = NULL, digits = 6, pretty = FALSE) {
   reference <- x$worlds[[which.min(abs(log(accuracy)))]]
 
   strata <- first$inputs$vaccine_strata
-  null_if_na <- function(v) if (is.na(v)) NULL else v
+  null_if_na <- function(v) if (is.na(v) || is.infinite(v)) NULL else v
   vaccine <- lapply(seq_len(nrow(strata)), function(i) {
     list(
       dose = strata$dose[i],

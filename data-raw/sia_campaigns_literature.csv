@@ -1,0 +1,7 @@
+iso3,disease,year,age_min,age_max,coverage,source_url,confidence,note
+RUS,dip,1993,15,60,0.2,"https://www.cdc.gov/mmwr/preview/mmwrhtml/00036527.htm; https://wwwnc.cdc.gov/eid/article/4/4/98-0404_article; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2640235/",medium,"Adult Td coverage rose from 25-30% (Dec 1992) to 88% (Dec 1995); 0.2 a year is the rise spread over 1993-95"
+RUS,dip,1994,15,60,0.2,"https://www.cdc.gov/mmwr/preview/mmwrhtml/00036527.htm; https://wwwnc.cdc.gov/eid/article/4/4/98-0404_article; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2640235/",medium,"as 1993"
+UKR,dip,1994,15,60,,"https://www.cdc.gov/mmwr/preview/mmwrhtml/00036527.htm; https://wwwnc.cdc.gov/eid/article/4/4/98-0404_article; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2640235/",low,"adult Td mass campaigns during the 1990s epidemic, scale not reported; left out"
+UKR,dip,1995,15,60,,"https://www.cdc.gov/mmwr/preview/mmwrhtml/00036527.htm; https://wwwnc.cdc.gov/eid/article/4/4/98-0404_article; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2640235/",low,"as 1994; left out"
+KGZ,dip,1995,15,60,,"https://www.cdc.gov/mmwr/preview/mmwrhtml/00036527.htm; https://wwwnc.cdc.gov/eid/article/4/4/98-0404_article; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2640235/",low,"adult mass immunisation during the NIS epidemic, scale not reported; left out"
+TJK,dip,1995,15,60,,"https://www.cdc.gov/mmwr/preview/mmwrhtml/00036527.htm; https://wwwnc.cdc.gov/eid/article/4/4/98-0404_article; https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2640235/",low,"as KGZ; left out"

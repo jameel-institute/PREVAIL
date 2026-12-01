@@ -9,6 +9,21 @@ Additions for fitting diphtheria and pertussis serosurveys.
   * EPI50 took campaigns from VIMC wherever VIMC covered a country-year, and those were not in the table, so the
     countries VIMC models (China, Nigeria, India, Pakistan, DRC, Bangladesh and others) had no measles, rubella or
     MenA campaigns. VIMC's campaign coverage is added for those country-years (new column `source`).
+  * Measles, diphtheria and pertussis campaigns are built from the raw WIISE file instead of the EPI50 export.
+    * Ages are parsed from the age group text, including months, ranges, "<", ">", "+" and labels (school-age, women of
+      childbearing age, adults). A row whose ages cannot be read gets a default (measles 1-14, diphtheria and
+      pertussis 1-4 for DTP and pentavalent, 5-14 for DT and Td) and is listed in
+      `data-raw/sia_campaign_age_defaults.csv`, so whole-population Td campaigns (THA 2015, HTI, MLI, DZA) no longer
+      sit on age 0.
+    * Doses are those reported, else coverage times target, else coverage times the population in the target ages,
+      which recovers the small Caribbean and Central American and the 1990s follow-up measles campaigns.
+    * For diphtheria and pertussis the doses are shared over the rounds recorded for a campaign (persons reached);
+      infant-only doses and under-five vaccination weeks, which are routine intensification, are dropped. The DT_TD
+      and PER typo codes are included.
+    * A WIISE measles campaign is dropped only where VIMC has measles campaigns in that country-year (PER 1997 and
+      NIC 1998 return).
+    * Two Russian adult Td campaign years (1993-94) from the literature are added, with the other 1990s Newly
+      Independent States placeholders left out (`data-raw/sia_campaigns_literature.csv`).
 * Routine coverage before 1980 is back-filled by a simpler, documented rule (replacing the one-row ramp from
   `vaccination_pre1980`, which is no longer used).
   * From 1980, WUENIC as is, with documented antigen-specific overrides in the new `vaccination_overrides`: United

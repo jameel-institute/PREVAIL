@@ -182,3 +182,11 @@ test_that("the last WUENIC value is carried forward rather than administrative f
   d$coverage_category <- "ADMIN"
   expect_equal(nrow(process_vaccination_routine(d, "XXX", "measles")), 3)
 })
+
+test_that("an MCV2 ramp reaches its first reported value by its first report", {
+  pv <- data.table::data.table(year = rep(2000:2001, 2), dose_order = rep(1:2, each = 2), vaccine = "MCV",
+                               vaccine_description = "MCV", coverage = c(95, 95, 80, 85))
+  out <- backfill_pre1980_coverage(pv, "measles", "GBR", year_start = 1950)
+  d2 <- out[out$dose_order == 2][order(year)]
+  expect_lt(max(diff(d2$coverage)), 80 / 4 + 1e-9)
+})

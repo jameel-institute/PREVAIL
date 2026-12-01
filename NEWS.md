@@ -45,7 +45,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
     Finland from 1943, Italy from 1939, and the doc's 1945 for high-income countries of the Americas).
   * MCV2 starts at its documented introduction year (29 countries, `dose` 2 in `vaccination_introduction_years`,
     from the measles history file and `data-raw/mcv2_introduction_years.csv`), rising linearly to its first reported
-    value over five years. WUENIC reports MCV2 from 2000 at the earliest (Finland 2016, Canada 2012, France 2010),
+    value over five years (or by its first report, if sooner). WUENIC reports MCV2 from 2000 at the earliest (Finland 2016, Canada 2012, France 2010),
     so cohorts that had two doses from 1982-96 had one. Elsewhere MCV2 starts at its first report.
   * After a vaccine's last WUENIC year (2023 in the packaged release) its last WUENIC value is carried forward, and
     administrative and official figures for 2024 are no longer used (they moved coverage by more than 5 points in

@@ -150,18 +150,18 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #' introduction is in 1970 or later, coverage ramps from 0 at introduction straight to the first reported value.
 #'
 #' A ramp from an introduction year before `year_start` (1950) starts at its value in `year_start`: Great Britain's
-#' diphtheria ramp from 1941 gives coverage above zero in 1950 (up to 0.2.0.9000 introduction was moved to 1950 at
-#' zero coverage, so cohorts born in the early 1950s were nearly unvaccinated). Second and later doses whose first reported
+#' diphtheria ramp from 1941 gives coverage above zero in 1950 (up to 0.2.0.9000 introduction was moved to 1950 at zero
+#' coverage, so cohorts born in the early 1950s were nearly unvaccinated). Second and later doses whose first reported
 #' year is after `max_first_year` (1995) are not back-filled; a first dose always is, as is a dose borrowed from a
 #' predecessor or parent state before the country's first report (see [borrow_proxy_coverage()]).
 #'
-#' For measles only the first dose follows this ramp: the second dose (MCV2), introduced decades after the first,
-#' starts at its own first report, unless [vaccination_introduction_years] gives its introduction year. Then it rises
-#' linearly from 0 at introduction to its first reported value over `scale_up_years` (5), and is held there until its
-#' first report (WUENIC reports MCV2 from 2000, while Sweden and Finland gave it from 1982, the United States from
-#' 1989 and Great Britain from 1996). A linear scale-up from zero follows EPI50 (Shattock et al. 2024), which ramps
-#' coverage over the six years 1974-80. Coverage of a dose does not exceed that of the dose before it in the same year. Boosters (doses 4 and over) are not
-#' back-filled.
+#' For measles only the first dose follows this ramp: the second dose (MCV2), introduced decades after the first, starts
+#' at its own first report, unless [vaccination_introduction_years] gives its introduction year. Then it rises linearly
+#' from 0 at introduction to its first reported value over `scale_up_years` (5, or by its first report if that is
+#' sooner), and is held there until its first report (WUENIC reports MCV2 from 2000, while Sweden and Finland gave it
+#' from 1982, the United States from 1989 and Great Britain from 1996). A linear scale-up from zero follows EPI50
+#' (Shattock et al. 2024), which ramps coverage over the six years 1974-80. Coverage of a dose does not exceed that of
+#' the dose before it in the same year. Boosters (doses 4 and over) are not back-filled.
 #'
 #' @param processed_vaccination Routine coverage (percent) with columns `year`, `dose_order` and `coverage`.
 #' @param disease Disease name (lowercase).
@@ -219,10 +219,11 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
     }
     if (documented) {
       # from its documented introduction, a later dose rises linearly to its first reported value over
-      # `scale_up_years`, and is held there until its first report
+      # `scale_up_years` (or by its first report, if that is sooner), and is held there until its first report
       intro_d <- later[[as.character(d)]]
       years <- d_start:(first_year - 1)
-      values <- stats::approx(c(intro_d, intro_d + scale_up_years), c(0, first_value), xout = years, rule = 2)$y
+      values <- stats::approx(c(intro_d, min(intro_d + scale_up_years, first_year)), c(0, first_value), xout = years,
+                              rule = 2)$y
     } else {
       # an introduction before the first model year is kept, so the ramp starts at its value in that year
       years <- start:(first_year - 1)

@@ -634,7 +634,8 @@ booster_start_years <- function(boosters, iso, disease, booster_since = "history
   h <- h[h$iso3 == iso & tolower(h$disease) == tolower(disease), , drop = FALSE]
   if (country_region_income(iso)$income %in% c("LIC", "LMIC")) {
     rv <- as.data.frame(routine_vaccination)
-    rv <- rv[rv$iso3 == iso & grepl("^DIPHCV[4-6]$", rv$vaccine) & !is.na(rv$coverage) & rv$coverage > 0, , drop = FALSE]
+    rv <- rv[rv$iso3 == iso & grepl("^DIPHCV[4-6]$", rv$vaccine) & !is.na(rv$coverage) & rv$coverage > 0, ,
+             drop = FALSE]
     first_any <- if (nrow(rv)) min(rv$year) else 2018
     fallback <- vapply(seq_len(n), function(i) {
       y <- rv$year[rv$vaccine == paste0("DIPHCV", boosters$coverage_dose[i])]

@@ -1,0 +1,173 @@
+iso3,antigen,year,coverage_pct,dose,source,confidence,note
+AFG,wP primary,1980,4,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+AFG,wP primary,1985,15,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+AFG,wP primary,1990,25,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+ARE,wP primary,1980,11,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+ARE,wP primary,1985,76,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+ARE,wP primary,1990,85,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+AUT,wP primary,1980,90,DTP3,WUENIC,low,WUENIC DTP3 flat 90 for 1980-96: placeholder; wP start year not found
+AUT,aP primary,1998,,"3,4,5 mo +2y",ECDC12,high,"DTaP from 1998 (hexavalent 2003); schedule 3,5,12 mo from 2010"
+AUT,booster,2010,,7-9y;18-20y;10-yearly,ECDC12,high,adult boosters not publicly funded
+BEL,wP primary,1950,,"DTwP 2,3,4 mo",BARK19;HEIN24,medium,1950s
+BEL,aP primary,1999,97,"2,3,4,15 mo",BARK19;HEIN24,high,"Flanders 1999, Wallonia 2002"
+BEL,aP primary,2002,97,"2,3,4,15 mo",BARK19;HEIN24,high,Wallonia 2002 (corrects 2001); complete nationwide
+BEL,booster,2004,,4-6y; 14-16y,BARK19;HEIN24,high,"boosters 15mo, 4-6y, 14-16y"
+BEL,maternal,2013,,pregnancy,HEIN24,high,recommended from 2013; Flanders uptake 85% in 2020
+BFA,wP primary,1985,9,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+BFA,wP primary,1985,9,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+BFA,wP primary,1990,66,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+BRA,wP primary,1980,37,DTP3,WUENIC,medium,"wP public programme throughout; WUENIC DTP3 37% 1980, 58-68% 1984-88, 98% 2000"
+BRA,maternal,2014,,pregnancy dTpa," (search summary only, page not opened; unverified) (existing table note)",low,dTpa in pregnancy from 2014
+CHN,wP primary,1978,,DTwP,"CHN24 (year from ISPOR summary, unverified)",medium,"DTwP in planned immunisation 1978; WUENIC DTP3 73% 1984, 97% 1990"
+CHN,aP primary,2007,,primary,CHN24,medium,gradual aP from 2007 (local 2006-08); complete 2013
+CHN,aP primary,2013,,primary,CHN24,medium,DTaP only from 2013
+COD,wP primary,1981,18,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+COD,wP primary,1985,37,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+COD,wP primary,1990,35,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+CZE,wP primary,2000,99.6,"3,4,5 mo; 18-20 mo; 4-5y",CEE16,high,wP until end 2006; coverage 99.6% 2000-2006
+CZE,aP primary,2007,95,"3,4,5 mo; 18 mo",CEE16,high,aP from 1 Jan 2007 (range 92.8-99.3%)
+CZE,booster,2009,,10y aP,CEE16,high,10y aP booster from 15 Feb 2009
+CZE,maternal,2016,,pregnancy 28-36wk,BACCI23,medium,start 2016
+DEU,wP primary,1964,,DTwP,HELL09,high,GDR recommended from 1964; West (FWG) from 1969
+DEU,wP primary,1974,,primary (FWG),HELL09;ECDC12,high,FWG recommendation withdrawn 1974 to 1991; low uptake; no numeric coverage found
+DEU,wP primary,1985,90,primary (GDR only),ECDC12,medium,GDR coverage above 90% in 1980s; FWG: routine pertussis vaccination withdrawn 1974-1991 so WUENIC DTP3 (97 in 1982) is DT in the West
+DEU,aP primary,1995,,primary,HELL09,high,aP introduced 1995; coverage rose in young children
+DEU,booster,2000,,9-17y,HELL09,high,booster 9-17y from 2000; adults single dose at next Td from 2009; risk groups 2001
+DEU,maternal,2020,,pregnancy,"ECDC24 (year from search summary, unverified)",low,Germany listed among maternal programmes; STIKO year 2020 not verified
+DNK,wP primary,1961,80,"DTwP 5,6,7,15 mo",BARK19,medium,"wP from 1961; approximate coverage 80%; schedule 1969 5wk,9wk,10mo"
+DNK,aP primary,1997,85,"3,5,12 mo monocomponent PT",BARK19;ECDC12,high,DTaP-IPV monocomponent PT replaces wP 1997
+DNK,booster,2003,85,5y dTap,BARK19,high,5y booster from 2003
+ESP,wP primary,1965,,DTwP campaigns,"ES22 (search summary only, page not opened; unverified)",low,"mass campaigns 1965; official schedule 1975 (ISCIII summary, not opened)"
+ESP,aP primary,1998,,primary,ES22,high,aP begins replacing wP 1998; complete 2005
+ESP,aP primary,2005,95,primary,ES22,high,complete 2005; primary coverage >95% (summary)
+ESP,maternal,2015,82,pregnancy 27-36wk,ES22;BACCI23,high,"regions start 2014-15, all by early 2016; national coverage 80.1-83.6% 2016-19; Catalonia 2014 81.7%"
+EST,wP primary,2000,94,"3,4.5,6 mo; 2y",CEE16,high,wP 2000-2007 coverage 91.7-95.8%
+EST,aP primary,2008,96,"3,4.5,6 mo; 2y",CEE16,high,CORRECTION: aP from 2008 (table said 2004); boosters 6-7y and 15-16y
+FIN,wP primary,1952,95,"3,4,5 mo; 20-24 mo",BARK19,high,wP from 1952; coverage 95%
+FIN,booster,2003,95-99,6y dTap,BARK19,high,aP booster at 6y from 2003
+FIN,aP primary,2005,99,"3,4,12 mo",BARK19;ECDC12,high,primary DTaP 2005; primary coverage >=99% since 2000; 7y and 15y boosters later
+FRA,wP primary,1959,,"DTwP 3,4,5 mo; 16-18 mo",BARK19,high,from 1959
+FRA,wP primary,1995,90,"2,3,4 mo DTwP-IPV-Hib",BARK19,high,coverage over 90% (booster 82%)
+FRA,booster,1998,89,16-18 mo; 11-13y aP,BARK19;HEIN24,high,aP used in boosters from 1998
+FRA,aP primary,2000,,"2,3,4 mo",HEIN24,high,aP progressively replaces wP primary from 2000
+FRA,aP primary,2004,90,"2,3,4 mo",BARK19;HEIN24,high,complete by 2004 per Barkoff/HEIN24; ECDC12 says wP suspended 2005
+FRA,maternal,2022,,pregnancy,ECDC24 (year not verified),low,France listed among maternal programmes; start year not opened
+GBR,wP primary,1957,,DTwP 3 doses,AMIR13,high,routine infant wP introduced; England and Wales
+GBR,wP primary,1973,79,acceptance,AMIR13,medium,acceptance rate England before scare; fell to 31% by 1978 (scare from 1974); value read as acceptance not 2y coverage
+GBR,wP primary,1978,31,acceptance,AMIR13,medium,scare trough; epidemics 1977-79
+GBR,wP primary,1988,76,completed by 2y,AMIR13,medium,first year above 75% (reported as >75%); coverage recovered from 1980
+GBR,wP primary,1992,92,completed by 2y,AMIR13,high,"after accelerated 2,3,4 month schedule from June 1990"
+GBR,booster,2001,94,preschool 4-6y,AMIR13,high,"aP preschool booster Nov 2001 (3 or 5 component, with OPV and MMR); preschool uptake 85.4% 2011"
+GBR,aP primary,2004,94,primary,AMIR13;BARK19,high,DTaP-IPV-Hib in primary schedule Sept 2004; coverage by 2y 94% in 2001
+GBR,maternal,2012,46,pregnancy,ECDC12;AMIR13,high,dTaP-IPV to pregnant women from Oct 2012 (outbreak response); at least 46% uptake in first month
+GMB,wP primary,1980,63,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+GMB,wP primary,1985,78,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+GMB,wP primary,1990,92,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+GRC,wP primary,1980,72,DTP3,WUENIC,low,no history found; WUENIC DTP3 72 in 1980; aP switch year unverified (CSV had 1998)
+GTM,wP primary,1980,43,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+GTM,wP primary,1985,21,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+GTM,wP primary,1990,66,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+HRV,wP primary,1959,,DTwP," (search summary only, page not opened; unverified) (MDPI Vaccines 13:288)",low,universal pertussis vaccination 1959
+HRV,aP primary,2001,,1 DTaP + 2 DTwP," (search summary only, page not opened; unverified)",low,mixed schedule 2001-2008
+HRV,aP primary,2008,,primary," (search summary only, page not opened; unverified)",low,DTaP complete April 2008
+HTI,wP primary,1980,3,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+HTI,wP primary,1985,19,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+HTI,wP primary,1990,41,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+HUN,wP primary,2000,100,"3,4,5 mo; 3y; 6y",CEE16,high,"wP before 2006, coverage 99.9-100%"
+HUN,aP primary,2006,99.8,"2,3,4 mo; 18 mo",CEE16,high,aP since 2006; boosters 6y and 11y
+IND,wP primary,1980,6,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+IND,wP primary,1985,18,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+IND,wP primary,1990,70,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+IRL,wP primary,1952,,DTwP,NIAC16,high,introduced 1952/53
+IRL,wP primary,1980,34,DTP3,WUENIC;NIAC16,medium,"scare in late 1970s lowered uptake, notifications rose in 1980s; WUENIC DTP3 34% 1980, 43-45% 1982-88, 65% 1990, 86% 2000"
+IRL,aP primary,1996,,DTaP,NIAC16,medium,NIAC states DTaP introduced 1996; whether primary or booster not stated (2001 also seen)
+IRL,maternal,2013,50,pregnancy 16-36wk,BACCI23,medium,programme start 2013; uptake 50% (Bacci slide); NIAC cites Aug 2012 HCW and pregnancy booster
+IRN,wP primary,1980,32,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+IRN,wP primary,1985,51,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+IRN,wP primary,1990,91,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+ISR,aP primary,2002,,"2,4,6,12 mo"," (search summary only, page not opened; unverified) IMAJ/Vaccines 9:590",low,wP to aP change around 2002 (modelling paper parameter)
+ISR,maternal,2015,,pregnancy," (search summary only, page not opened; unverified)",medium,Jan 2015 MoH recommendation and funding
+ITA,wP primary,1961,33,"DTwP 2,4,6 mo",BARK19,low,"coverage approx 33% in wP era (table, year ambiguous); ECDC12 states DTwP routine schedule 1982; WUENIC DTP3 NA before 1990 then 83"
+ITA,aP primary,1995,87,"3,5-6,11-13 mo",BARK19;ECDC12,high,DTaP 1995; coverage >87% then >95% from 2002
+ITA,booster,2012,,adolescent Tdap,ECDC12,high,"2012 strategy: adolescent Tdap, adult booster, parents and HCW"
+ITA,maternal,2017,,pregnancy,BACCI23,medium,Italy start 2017 (from 27 weeks)
+JPN,wP primary,1950,,DTwP," (search summary only, page not opened; unverified) Scilit/PMC4300546",low,wP first used 1947-1950; DTwP combined 1968 (summary only)
+JPN,wP primary,1975,,primary,JPN15,high,"routine programme suspended 1975 after infant deaths; resumed about 2 months later; coverage extremely low until late 1981; WUENIC DTP3 1980=60, 1982=81 (check, text says extremely low)"
+JPN,aP primary,1981,,DTaP >=24 mo,JPN15,high,acellular DTaP introduced late 1981 for children over 24 months (first country)
+JPN,aP primary,1988,,DTaP from 3 mo,JPN15,high,age of administration lowered to 3 months in 1988
+JPN,aP primary,1998,90,primary,JPN15,medium,coverage about 90% from late 1990s; 4 doses (3 primary + 1 booster)
+KEN,wP primary,1984,58,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+KEN,wP primary,1985,70,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+KEN,wP primary,1990,84,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+KHM,wP primary,1984,17,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+KHM,wP primary,1985,23,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+KHM,wP primary,1990,38,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+KOR,wP primary,1955,,DTwP,KOR21,high,DTwP from 1955 (one source says 1954)
+KOR,aP primary,1989,,DTaP,KOR21,medium,"DTwP changed to DTaP 1989 (CSV said 1986-1990); JKMS 2019 states infant DTaP 1982, conflict, treated as unreliable"
+KOR,booster,2009,,Tdap 11-12y,KOR21,high,2009; Tdap registration 2010 per JKMS 2019
+LKA,wP primary,1980,46,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+LKA,wP primary,1985,70,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+LKA,wP primary,1990,86,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+LTU,wP primary,1961,94,"3,4.5,6 mo; 18 mo",CEE16,high,"wP 1961-2006, coverage 92.8-94.8%; schedule 2,4,6 mo from 2004"
+LTU,aP primary,2007,95,"2,4,6 mo; 18 mo",CEE16,high,CORRECTION: aP from 2007 (table 2004); 6-7y booster
+LVA,wP primary,1958,92,"2,4,6 mo; 12-15 mo",CEE16,high,"wP 1958-2004, coverage 89.7-94.7%"
+LVA,aP primary,2005,95,"2,4,6 mo; 12-15 mo",CEE16,high,CORRECTION: aP from 2005 (table 2006); 7y booster from 2010
+MDG,wP primary,1982,15,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+MDG,wP primary,1985,23,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+MDG,wP primary,1990,46,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+MEX,wP primary,1973,43,DTwP," (search summary only, page not opened; unverified)",low,"DTwP in universal mass programme 1973, coverage about 43%; started 1954-55 with low coverage"
+MEX,aP primary,2007,,"2,4,6,18 mo pentavalent"," (search summary only, page not opened; unverified)",medium,DTPa-Hib-IPV public programme from 2007 plus wP booster at 4y
+MMR,wP primary,1980,4,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+MMR,wP primary,1985,16,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+MMR,wP primary,1990,88,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+NLD,wP primary,1953,,"DTwP 3,4,5 mo; 4y booster",BARK19,high,introduced 1953
+NLD,wP primary,1999,97,"2,3,4,11 mo",BARK19;ECDC12,high,"accelerated schedule 1999 (previously 3,4,5 mo); coverage 97%"
+NLD,booster,2001,97,4y aP,BARK19,medium,aP preschool booster 2001 per Barkoff table; ECDC text says 2003
+NLD,aP primary,2005,97,"2,3,4,11 mo",BARK19;ECDC12,high,DTaP replaces DTwP in all doses 2005
+NOR,wP primary,1952,,"DTwP 3,4,5,15-18 mo",BARK19,high,"1952-1984; then 3,5,10 mo 1984-1997"
+NOR,aP primary,1998,92,"3,5,12 mo",BARK19;ECDC12,high,DTaP from 1998; coverage 92%
+NOR,booster,2006,94,7y,BARK19,high,7y booster 2006; adult boosters recommended; 15y booster planned 2013; maternal planned May 2024
+PNG,wP primary,1980,32,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+PNG,wP primary,1985,40,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+PNG,wP primary,1990,68,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+PRT,wP primary,1965,,DTwP," (search summary only, page not opened; unverified)",low,1965 national programme
+PRT,aP primary,2006,,primary," (search summary only, page not opened; unverified)",medium,DTPa replaces DTPw Jan 2006
+PSE,wP primary,1993,94,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+ROU,wP primary,1961,97,"2,4,6 mo; 12 mo; 30-35 mo",CEE16,high,"wP 1961 to Sept 2008, coverage 95.3-99.0%"
+ROU,aP primary,2008,88,"2,4,6 mo; 12 mo; 4y",CEE16,high,aP from 1 Oct 2008 (confirmed); coverage 81.7-95.3%
+RUS,wP primary,1992,73,DTP3,"WUENIC; PMC4365279 (Moscow still used wP, 2015 paper opened)",low,no history found; wP in use in Moscow in the 2000s per EUpertstrain paper; WUENIC starts 1992; aP switch not documented
+SDN,wP primary,1980,1,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+SDN,wP primary,1985,8,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+SDN,wP primary,1990,62,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+SGP,wP primary,1980,84,DTP3,WUENIC,low,"no history found; modern schedule DTaP x4 plus Tdap 10-11y, maternal Tdap each pregnancy (search summary only); aP year unknown"
+SOM,wP primary,1981,2,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+SOM,wP primary,1985,22,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+SOM,wP primary,1990,19,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+SVK,wP primary,2000,99,"3-4,5-6,11-12 mo; 3y; 6y",CEE16,high,"wP to 2006, coverage 98.5-99.4%"
+SVK,aP primary,2007,99,"3-4,5-6,11-12 mo",CEE16,high,CORRECTION: aP primary 2007 (table 2006); preschool booster aP 2009
+SVN,wP primary,1959,,DTwP,SVN24,high,introduced 1959
+SVN,aP primary,1999,,primary,SVN24,high,aP replaces wP 1999 (confirmed)
+SWE,wP primary,1953,,"DTwP 3,5,12 mo",BARK19;ECDC12,high,routine wP from 1950s
+SWE,wP primary,1979,0,primary,BARK19;ECDC12,medium,pertussis vaccination suspended 1979 to 1996; coverage set 0 for 1979-1995 (WUENIC DTP3 99% in this window reflects DT only; incidence 90-150/100000 1986-96)
+SWE,aP primary,1996,98,"3,5,12 mo",BARK19;ECDC12,high,DTaP (PT+FHA) from 1996; coverage 98% for cohorts from 1996
+SWE,booster,2005,,10y,BARK19,medium,booster at 10y for cohorts 1996-2001 in 2005
+SWE,booster,2007,,5-6y; 14-16y,BARK19;ECDC12,medium,school-age booster from 2007 (ECDC text says 6-8y); adolescent dTap booster later
+SWE,maternal,2024,,pregnancy,ECDC24,low,Sweden listed among countries with maternal programme by 2024; start year not found
+TCD,wP primary,1983,1,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+TCD,wP primary,1985,3,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+TCD,wP primary,1990,20,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+THA,wP primary,1980,49,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+THA,wP primary,1985,62,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+THA,wP primary,1990,92,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+TON,wP primary,1980,40,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+TON,wP primary,1985,92,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+TON,wP primary,1990,94,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+TUR,wP primary,1968,,"DTwP 2,3,4 mo; 18 mo"," (search summary only, page not opened; unverified) Turk J Pediatr",medium,routine DTwP from 1968
+TUR,aP primary,2007,97,primary," (search summary only, page not opened; unverified)",medium,DTaP 2007 in summary (CSV said 2008); coverage 97% 2009; booster 5-6y 2010
+USA,wP primary,1980,96,DTP3,WUENIC,medium,DTwP since 1940s; WUENIC 96% 1980
+USA,aP primary,1997,,5 doses DTaP,CDC15,high,1991 aP licensed for doses 4-5; 1996 licensed infants; 1997 ACIP all doses aP
+USA,booster,2005,,Tdap 11-18y,CDC15,high,single Tdap dose adolescents and adults 2005
+USA,maternal,2011,,pregnancy,CDC15,high,2011 recommendation; each pregnancy from 2012
+VEN,wP primary,1980,56,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+VEN,wP primary,1985,49,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"
+VEN,wP primary,1990,63,DTP3,WUENIC (local covariates file); EPI whole-cell default,low,"default: wP via EPI, no acellular in public sector; no country-specific history opened; DTP3 assumed pertussis-containing"

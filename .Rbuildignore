@@ -8,4 +8,6 @@
 ^Meta$
 analysis/
 inst/extdata/data-raw
-inst/extdata/data-processed^LICENSE\.md$
+inst/extdata/data-processed
+^LICENSE\.md$
+^data-raw$

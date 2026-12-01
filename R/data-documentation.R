@@ -144,6 +144,49 @@
 #' @source Historical estimates compiled from various national sources
 "vaccination_pre1980"
 
+#' Pre-1980 Routine Coverage Assumptions From the Method Document
+#'
+#' Introduction year, starting coverage and 1970 coverage by disease, income group and WHO region, transcribed from
+#' the pre-1980 tables of the historical coverage method document and used to back-fill routine coverage before 1980 in
+#' [run_immunity_history()]. Built by `data-raw/pre1980_backfill.R`.
+#'
+#' @format A data frame of 72 rows with columns:
+#' \describe{
+#'   \item{disease}{`"measles"`, `"diphtheria"` or `"pertussis"`.}
+#'   \item{income_group}{World Bank income group, as in [vaccination_pre1980].}
+#'   \item{who_region}{WHO region (`AFRO`, `AMRO`, `EMRO`, `EURO`, `SEARO`, `WPRO`).}
+#'   \item{introduction_year}{First number in the document's introduction year (`"1970s"` is 1970).}
+#'   \item{starting_coverage_percent}{Coverage in the introduction year, percent.}
+#'   \item{coverage_1970_percent}{Coverage in 1970, percent (`"<10%"` is taken as 5).}
+#'   \item{introduction_text,starting_coverage_text,coverage_1970_text}{The document's text, kept verbatim.}
+#' }
+#' @source OJ's method document, tab pre_1980.
+"vaccination_pre1980_doc"
+
+#' Documented Country Vaccine Introduction Years
+#'
+#' Years in which routine (or mass) vaccination started with the first dose, for countries where the evidence is of
+#' high or medium confidence. They replace the introduction year of [vaccination_pre1980_doc] for those countries.
+#' Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files.
+#'
+#' @format A data frame with columns `iso3`, `disease`, `introduction_year`, `confidence` (`"high"` or `"medium"`),
+#'   `source` and `note`.
+#' @source Sources are given by row in the `source` column.
+"vaccination_introduction_years"
+
+#' Documented Coverage Overrides From 1980
+#'
+#' Antigen-specific coverage that replaces the WUENIC DTP series where it does not measure the antigen modelled: United
+#' Kingdom and Ireland diphtheria (WUENIC DTP3 follows pertussis uptake; diphtheria-containing coverage was higher),
+#' and Swedish pertussis (no pertussis vaccine in 1979-1995). Used when
+#' routine coverage is prepared in [run_immunity_history()]. Built by `data-raw/pre1980_backfill.R`.
+#'
+#' @format A data frame with columns `iso3`, `disease`, `dose_order` (primary doses 1 and 3), `year` and
+#'   `coverage_percent` (anchor years, interpolated linearly between), `override_to` (last year the override can
+#'   apply; WUENIC is used earlier where it reaches an override that raises coverage) and `source`.
+#' @source Sources are given by row in the `source` column.
+"vaccination_overrides"
+
 #' Vaccine Efficacy and Duration Parameters
 #'
 #' Dose-specific efficacy and duration estimates for measles, diphtheria, and pertussis.

@@ -1,0 +1,73 @@
+disease,income_group,who_region,introduction_year,starting_coverage,coverage_1970
+Measles,Low Income,AFRO,1966 (campaign),~5% (pilot campaign),12% (1968 avg.)(4)
+Measles,Low Income,AMRO,1975 (EPI/PAHO),~0%,0%
+Measles,Low Income,EMRO,1975 (EPI),~0%,0%
+Measles,Low Income,EURO,1970,~0%,0%
+Measles,Low Income,SEARO,1974 (EPI),~0%,0%
+Measles,Low Income,WPRO,1974 (EPI),~0%,0%
+Measles,Lower-Middle,AFRO,1967 (campaign),~5%,12% (West Africa)(4)
+Measles,Lower-Middle,AMRO,1970,~0%,<10%(7)
+Measles,Lower-Middle,EMRO,1974,~0%,0%
+Measles,Lower-Middle,EURO,1967,~20% (mass campaign),~60%
+Measles,Lower-Middle,SEARO,1978,~0%,0%
+Measles,Lower-Middle,WPRO,1975,~0%,0%
+Measles,Upper-Middle,AFRO,1975,~0%,0%
+Measles,Upper-Middle,AMRO,1973,~0%,<10% (region avg.)(7)
+Measles,Upper-Middle,EMRO,1975,~0%,0%
+Measles,Upper-Middle,EURO,1967,~20%,~70%
+Measles,Upper-Middle,SEARO,1977,~0%,0%
+Measles,Upper-Middle,WPRO,1978,~0%,0%
+Measles,High Income,AFRO,~1970,~0%,0%
+Measles,High Income,AMRO,1963,~5%,60%
+Measles,High Income,EMRO,1974,~0%,0%
+Measles,High Income,EURO,1968,~5%,~30%
+Measles,High Income,SEARO,~1970,~0%,0%
+Measles,High Income,WPRO,1966,~10%,~40%
+Diphtheria,Low Income,AFRO,1974 (EPI),~0%,0%
+Diphtheria,Low Income,AMRO,1974 (PAHO/EPI),~0%,0%
+Diphtheria,Low Income,EMRO,1974 (EPI),~0%,0%
+Diphtheria,Low Income,EURO,1970,~0%,0%
+Diphtheria,Low Income,SEARO,1974 (EPI),~0%,0%
+Diphtheria,Low Income,WPRO,1974 (EPI),~0%,0%
+Diphtheria,Lower-Middle,AFRO,1974 (EPI),~0%,~0%
+Diphtheria,Lower-Middle,AMRO,1970,~0%,<10%
+Diphtheria,Lower-Middle,EMRO,1970s,~0%,~5% (est.)
+Diphtheria,Lower-Middle,EURO,1960,~0%,~80%
+Diphtheria,Lower-Middle,SEARO,1978,~0%,0%
+Diphtheria,Lower-Middle,WPRO,1975,~0%,0%
+Diphtheria,Upper-Middle,AFRO,1965,~10%,~40%
+Diphtheria,Upper-Middle,AMRO,1965,~0%,5% (region avg.)
+Diphtheria,Upper-Middle,EMRO,1970,~0%,~5% (est.)
+Diphtheria,Upper-Middle,EURO,1958,~0%,~90%
+Diphtheria,Upper-Middle,SEARO,1977,~0%,0%
+Diphtheria,Upper-Middle,WPRO,1978,~0%,0%
+Diphtheria,High Income,AFRO,~1950s,~0%,~50% (minority population)
+Diphtheria,High Income,AMRO,1945,~0%,80%
+Diphtheria,High Income,EMRO,~1970,~0%,0%
+Diphtheria,High Income,EURO,1950,~5%,~80%
+Diphtheria,High Income,SEARO,~1970,~0%,0%
+Diphtheria,High Income,WPRO,1950,~5%,~80%
+Pertussis,Low Income,AFRO,1974 (EPI),~0%,0%
+Pertussis,Low Income,AMRO,1974 (PAHO/EPI),~0%,0%
+Pertussis,Low Income,EMRO,1974 (EPI),~0%,0%
+Pertussis,Low Income,EURO,1970,~0%,0%
+Pertussis,Low Income,SEARO,1974 (EPI),~0%,0%
+Pertussis,Low Income,WPRO,1974 (EPI),~0%,0%
+Pertussis,Lower-Middle,AFRO,1974 (EPI),~0%,~0%
+Pertussis,Lower-Middle,AMRO,1970,~0%,<10%
+Pertussis,Lower-Middle,EMRO,1970s,~0%,~5% (est.)
+Pertussis,Lower-Middle,EURO,1960,~0%,~80%
+Pertussis,Lower-Middle,SEARO,1978,~0%,0%
+Pertussis,Lower-Middle,WPRO,1975,~0%,0%
+Pertussis,Upper-Middle,AFRO,1965,~10%,~40%
+Pertussis,Upper-Middle,AMRO,1965,~0%,5% (region avg.)
+Pertussis,Upper-Middle,EMRO,1970,~0%,~5% (est.)
+Pertussis,Upper-Middle,EURO,1958,~0%,~90%
+Pertussis,Upper-Middle,SEARO,1977,~0%,0%
+Pertussis,Upper-Middle,WPRO,1978,~0%,0%
+Pertussis,High Income,AFRO,~1950s,~0%,~50% (est.)
+Pertussis,High Income,AMRO,1945,~0%,80%
+Pertussis,High Income,EMRO,~1970,~0%,0%
+Pertussis,High Income,EURO,1950,~5%,~80%
+Pertussis,High Income,SEARO,~1970,~0%,0%
+Pertussis,High Income,WPRO,1950,~5%,~80%

@@ -1,68 +1,3 @@
-#' Expand Pre-1980 Routine Vaccination Coverage
-#'
-#' Uses historical assumptions to estimate vaccination coverage prior to the first observed year.
-#' Applies linear interpolation from an assumed introduction year up to the first observed coverage year.
-#'
-#' @param processed_vaccination Routine coverage data (to determine first year and vaccine).
-#' @param vaccination_pre1980 Data frame of historical vaccine assumptions (intro year, starting coverage).
-#' @param disease Disease name (lowercase) to match.
-#' @param iso 3-letter ISO country code.
-#'
-#' @return A data frame of additional rows to prepend to coverage time series.
-#' @importFrom data.table as.data.table setDT setnames rbindlist copy data.table
-#' @keywords internal
-expand_pre1980_vaccination <- function(processed_vaccination, vaccination_pre1980, disease, iso) {
-  # Ensure input is data.table
-  vac_pre1980_sub <- data.table::as.data.table(vaccination_pre1980)
-  data.table::setDT(vac_pre1980_sub)
-
-  vac_pre1980_sub[, rowname := .I]  # preserve row identity
-  vac_pre1980_sub[, income_group := paste0(paste0(substr(unlist(strsplit(income_group, " |-")), 1, 1), collapse = ""), "C"),
-                  by = rowname]
-
-  setnames(vac_pre1980_sub, "disease", "disease_n")
-
-  vac_pre1980_sub <- vac_pre1980_sub[
-    tolower(disease_n) == disease &
-      who_region == paste0(get_WHO_region(iso), "O") &
-      income_group == as.character(get_income_group(iso))
-  ]
-
-  if (nrow(vac_pre1980_sub) == 0 || nrow(processed_vaccination) == 0) return(processed_vaccination)
-
-  # Remove special populations
-  processed_vaccination <- processed_vaccination[!grepl("birth|neonatal|pregnant|maternal",
-                                                        processed_vaccination$vaccine_description, ignore.case = TRUE), ]
-
-  first_year_vac <- processed_vaccination[processed_vaccination$year == min(processed_vaccination$year), ]
-
-  year_diff <- min(first_year_vac$year) - vac_pre1980_sub$introduction_year
-  if (year_diff <= 0) return(processed_vaccination)
-
-  # Precompute interpolation
-  vac_prop <- lapply(first_year_vac$coverage, function(e) {
-    seq(
-      from = vac_pre1980_sub$starting_coverage_percent,
-      to = max(vac_pre1980_sub$starting_coverage_percent, e),
-      length.out = 6
-    )
-  })
-
-  # Efficient row expansion
-  pre_1980 <- rbindlist(lapply(seq_len(year_diff), function(x) {
-    rbindlist(lapply(seq_len(nrow(first_year_vac)), function(k) {
-      row <- copy(first_year_vac[k])
-      row$year <- vac_pre1980_sub$introduction_year + (x - 1)
-      row$coverage <- vac_prop[[k]][min(x, length(vac_prop[[k]]))]
-      row
-    }))
-  }))
-
-  data.table::rbindlist(list(pre_1980, processed_vaccination))
-}
-
-
-
 #' Format Case and Vaccination Parameters for Model Input (Including Pre-1980)
 #'
 #' Wrapper function that prepares all time-varying parameters for use in an age-, vaccine-,
@@ -74,7 +9,7 @@ expand_pre1980_vaccination <- function(processed_vaccination, vaccination_pre198
 #' @param processed_vaccination_sia Data frame of SIA coverage.
 #' @param processed_case WHO case reports processed for the country of interest (years with cases).
 #' @param vaccination_schedule Full WHO vaccine schedule data frame.
-#' @param vaccination_pre1980 Data frame of historical vaccination introduction assumptions.
+#' @param vaccination_pre1980 No longer used (the back-fill uses [vaccination_pre1980_doc]); kept so that calls do not change.
 #' @param vaccine_parameters Data frame of vaccination parameters.
 #' @param disease_parameters Data frame of disease parameters.
 #' @param custom_routine_vaccination Data frame or NA indicating custom routine vaccination.
@@ -146,15 +81,11 @@ case_vaccine_to_param <- function(
 
   # Expand routine coverage pre-1980
   if (!custom_routine) {
-    processed_vaccination <- expand_pre1980_vaccination(
+    processed_vaccination <- expand_routine_coverage(
       data.table::as.data.table(processed_vaccination),
-      # an introduction before the model starts counts as an introduction in its first year (in 0.1.0 such rows
-      # were dropped, leaving coverage at zero until the first WHO estimate in 1980)
-      vaccination_pre1980 %>%
-        dplyr::mutate(introduction_year = pmax(introduction_year, demog_data$input_data$year_start)) %>%
-        subset(introduction_year <= demog_data$input_data$year_end),
       disease = disease,
-      iso = iso
+      iso = iso,
+      year_start = demog_data$input_data$year_start
     )
   }
 

@@ -1,0 +1,93 @@
+# Builds the packaged data for the pre-1980 routine coverage back-fill:
+#   vaccination_pre1980_doc, vaccination_introduction_years, vaccination_overrides.
+# Run from the package root: source("data-raw/pre1980_backfill.R")
+# Inputs (copied here from the vaccination history work): method_doc_pre1980_tables.csv and
+# measles_history.csv, diphtheria_history.csv, pertussis_history.csv.
+
+first_number <- function(x) {
+  m <- regmatches(x, regexpr("[0-9]+(\\.[0-9]+)?", x))
+  out <- rep(NA_real_, length(x))
+  out[grepl("[0-9]", x)] <- as.numeric(m)
+  out
+}
+
+# ---- the method doc tables ----
+doc <- read.csv("data-raw/method_doc_pre1980_tables.csv", stringsAsFactors = FALSE)
+pct <- function(x) {
+  v <- first_number(x)
+  # "<10%" is taken as half its bound
+  ifelse(grepl("<", x), v / 2, v)
+}
+vaccination_pre1980_doc <- data.frame(
+  disease = tolower(doc$disease),
+  income_group = trimws(paste(doc$income_group, ifelse(grepl("Income", doc$income_group), "", "Income"))),
+  who_region = doc$who_region,
+  introduction_year = first_number(doc$introduction_year),
+  starting_coverage_percent = pct(doc$starting_coverage),
+  coverage_1970_percent = pct(doc$coverage_1970),
+  introduction_text = doc$introduction_year,
+  starting_coverage_text = doc$starting_coverage,
+  coverage_1970_text = doc$coverage_1970,
+  stringsAsFactors = FALSE
+)
+
+# ---- documented country introduction years (high or medium confidence only) ----
+# (iso3, year) of the row in each history file that records the start of routine (or mass) vaccination with the
+# first dose of the antigen modelled.
+picks <- list(
+  measles = list(antigen = "MCV1", keys = c(
+    "AUS 1968", "GBR 1968", "USA 1963", "DEU 1970", "ITA 1976", "ROU 1979", "IND 1985", "CHN 1965", "THA 1984",
+    "KEN 1980", "JPN 1966", "KOR 1965", "CAN 1963", "NLD 1976", "NOR 1983", "POL 1975", "OMN 1981", "HKG 1967",
+    "SGP 1976", "LKA 1984", "NAM 1983")),
+  diphtheria = list(antigen = "D-containing primary", keys = c(
+    "SWE 1951", "FIN 1943", "NLD 1952", "IRL 1952", "DEU 1934", "POL 1960", "ITA 1939")),
+  pertussis = list(antigen = "wP primary", keys = c(
+    "BEL 1950", "CHN 1978", "DEU 1964", "FRA 1959", "GBR 1957", "IRL 1952", "KOR 1955", "NLD 1953", "NOR 1952",
+    "SVN 1959", "SWE 1953", "TUR 1968"))
+)
+intro <- do.call(rbind, lapply(names(picks), function(d) {
+  h <- read.csv(paste0("data-raw/", d, "_history.csv"), stringsAsFactors = FALSE)
+  h <- h[h$antigen == picks[[d]]$antigen & paste(h$iso3, h$year) %in% picks[[d]]$keys, ]
+  stopifnot(nrow(h) == length(picks[[d]]$keys), all(h$confidence %in% c("high", "medium")))
+  data.frame(iso3 = h$iso3, disease = d, introduction_year = h$year, confidence = h$confidence,
+             source = h$source, note = h$note, stringsAsFactors = FALSE)
+}))
+# the one other documented start: mass immunisation of children in Great Britain from 1941 (a campaign row)
+dh <- read.csv("data-raw/diphtheria_history.csv", stringsAsFactors = FALSE)
+g <- dh[dh$iso3 == "GBR" & dh$antigen == "campaign" & dh$year == 1941, ]
+stopifnot(nrow(g) == 1, g$confidence %in% c("high", "medium"))
+intro <- rbind(intro, data.frame(iso3 = "GBR", disease = "diphtheria", introduction_year = 1941,
+                                 confidence = g$confidence, source = g$source, note = g$note))
+vaccination_introduction_years <- intro[order(intro$disease, intro$iso3), ]
+rownames(vaccination_introduction_years) <- NULL
+
+# ---- antigen-specific coverage overrides from 1980 ----
+# GBR and IRL diphtheria: WUENIC DTP3 follows pertussis uptake; the diphtheria-containing (DT) coverage is higher.
+# Anchors are from diphtheria_history.csv and are interpolated linearly between years; the override applies from
+# 1980 to `override_to`, and WUENIC is used from the year it first reaches the override value.
+# SWE pertussis: no pertussis vaccine 1979-1995, so coverage is 0 for 1980-1995 although WUENIC DTP3 is 99%.
+anch <- function(iso, years) {
+  r <- dh[dh$iso3 == iso & dh$antigen == "D-containing primary" & dh$year %in% years & dh$coverage_pct != "", ]
+  stopifnot(nrow(r) == length(years))
+  r <- r[match(years, r$year), ]
+  data.frame(iso3 = iso, disease = "diphtheria", year = r$year, coverage_percent = as.numeric(r$coverage_pct),
+             override_to = 1989L, source = paste0(r$source, " (", r$confidence, "); ", r$note), stringsAsFactors = FALSE)
+}
+gbr <- anch("GBR", c(1980, 1981, 1991))
+irl <- anch("IRL", c(1980, 1985, 1990, 1995))
+# primary doses 1 and 3 take the same value (the share completing the primary course)
+both_doses <- function(x) {
+  do.call(rbind, lapply(c(1, 3), function(d) data.frame(x[, 1:2], dose_order = d, x[, -(1:2)], stringsAsFactors = FALSE)))
+}
+sw <- read.csv("data-raw/pertussis_history.csv", stringsAsFactors = FALSE)
+sw <- sw[sw$iso3 == "SWE" & sw$year == 1979 & sw$antigen == "wP primary", ]
+stopifnot(nrow(sw) == 1)
+swe <- data.frame(iso3 = "SWE", disease = "pertussis", year = c(1980L, 1995L), coverage_percent = 0,
+                  override_to = 1995L, source = paste0(sw$source, " (", sw$confidence, "); ", sw$note),
+                  stringsAsFactors = FALSE)
+vaccination_overrides <- rbind(both_doses(gbr), both_doses(irl), both_doses(swe))
+rownames(vaccination_overrides) <- NULL
+
+for (name in c("vaccination_pre1980_doc", "vaccination_introduction_years", "vaccination_overrides")) {
+  save(list = name, file = file.path("data", paste0(name, ".rda")), compress = "xz", version = 2)
+}

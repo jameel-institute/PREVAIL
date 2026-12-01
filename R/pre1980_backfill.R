@@ -1,0 +1,201 @@
+#' Documented Coverage Overrides From 1980
+#'
+#' Replaces WUENIC coverage of a dose with a documented antigen-specific series where WUENIC does not measure the
+#' antigen being modelled. The rows come from [vaccination_overrides]: values are interpolated linearly between the
+#' anchor years and used from the first anchor year to `override_to`. Where the override raises coverage, WUENIC takes
+#' over from the first year it reaches the override (they have met); where it lowers coverage (no vaccine given),
+#' WUENIC takes over only at `override_to`.
+#'
+#' @param processed_vaccination Routine coverage (percent) with columns `year`, `dose_order` and `coverage`.
+#' @param overrides Table like [vaccination_overrides].
+#' @param disease Disease name (lowercase).
+#' @param iso 3-letter ISO country code.
+#'
+#' @return `processed_vaccination` with the overridden rows replaced.
+#' @keywords internal
+apply_coverage_overrides <- function(processed_vaccination, overrides, disease, iso) {
+  ov <- overrides[overrides$iso3 == iso & overrides$disease == tolower(disease), , drop = FALSE]
+  if (nrow(ov) == 0 || nrow(processed_vaccination) == 0) return(processed_vaccination)
+  pv <- data.table::as.data.table(processed_vaccination)
+
+  for (d in unique(ov$dose_order)) {
+    o <- ov[ov$dose_order == d, , drop = FALSE]
+    o <- o[order(o$year), ]
+    years <- o$year[1]:o$override_to[1]
+    values <- stats::approx(o$year, o$coverage_percent, xout = years, rule = 2)$y
+
+    dose_rows <- pv[!is.na(pv$dose_order) & pv$dose_order == d]
+    if (nrow(dose_rows) == 0) next
+    observed <- tapply(dose_rows$coverage, dose_rows$year, max)
+    observed <- as.numeric(observed[as.character(years)])
+    start <- if (is.na(observed[1])) values[1] else observed[1]
+    met <- if (values[1] > start) {
+      which(!is.na(observed) & observed >= values)
+    } else {
+      integer(0)
+    }
+    if (length(met) > 0) {
+      keep <- seq_len(min(met) - 1)
+      years <- years[keep]
+      values <- values[keep]
+    }
+    if (length(years) == 0) next
+
+    template <- dose_rows[order(dose_rows$year)][1]
+    new_rows <- data.table::rbindlist(lapply(seq_along(years), function(i) {
+      row <- data.table::copy(template)
+      row$year <- years[i]
+      row$coverage <- values[i]
+      row
+    }))
+    pv <- pv[!(!is.na(pv$dose_order) & pv$dose_order == d & pv$year %in% years)]
+    pv <- data.table::rbindlist(list(new_rows, pv), use.names = TRUE, fill = TRUE)
+  }
+  pv[order(pv$year)]
+}
+
+#' Introduction Year, 1970 Coverage and Starting Coverage for a Country
+#'
+#' Looks up the method doc row for the country's WHO region and income group, and replaces its introduction year with
+#' a documented country year where there is one.
+#'
+#' @param disease Disease name (lowercase).
+#' @param iso 3-letter ISO country code.
+#' @param doc Table like [vaccination_pre1980_doc].
+#' @param introduction_years Table like [vaccination_introduction_years].
+#'
+#' @return A list with `introduction_year`, `coverage_1970` and `starting_coverage` (percent), or `NULL` if the doc
+#'   has no row for the country.
+#' @keywords internal
+pre1980_assumptions <- function(disease, iso, doc, introduction_years) {
+  income_names <- c("Low Income" = "LIC", "Lower-Middle Income" = "LMIC", "Upper-Middle Income" = "UMIC",
+                    "High Income" = "HIC")
+  row <- doc[doc$disease == tolower(disease) &
+               doc$who_region == paste0(get_WHO_region(iso), "O") &
+               income_names[doc$income_group] == as.character(get_income_group(iso)), , drop = FALSE]
+  if (nrow(row) == 0) return(NULL)
+  row <- row[1, ]
+  out <- list(introduction_year = row$introduction_year, coverage_1970 = row$coverage_1970_percent,
+              starting_coverage = row$starting_coverage_percent, source = "doc")
+  country <- introduction_years[introduction_years$iso3 == iso & introduction_years$disease == tolower(disease) &
+                                  introduction_years$confidence %in% c("high", "medium"), , drop = FALSE]
+  if (nrow(country) > 0) {
+    out$introduction_year <- min(country$introduction_year)
+    out$source <- "country"
+  }
+  out
+}
+
+#' Back-fill Routine Coverage Before the First WUENIC Year
+#'
+#' Adds pre-1980 rows to routine coverage, dose by dose, from each dose's own first reported year. The ramp is linear
+#' in three points: coverage 0 at the introduction year, the method doc's 1970 coverage, then the dose's first
+#' reported value at its first reported year. The introduction year is the doc's for the country's WHO region and
+#' income group, or a documented country year ([vaccination_introduction_years]). If the doc has no 1970 value or
+#' introduction is in 1970 or later, coverage ramps from 0 at introduction straight to the first reported value.
+#'
+#' Introduction years before `year_start` are moved to `year_start`. Doses whose first reported year is after
+#' `max_first_year` (1995; for example MCV2, most of which WUENIC reports from 2000) are not back-filled. Coverage of
+#' a dose does not exceed that of the dose before it in the same year. Boosters (doses 4 and over) are not
+#' back-filled.
+#'
+#' @param processed_vaccination Routine coverage (percent) with columns `year`, `dose_order` and `coverage`.
+#' @param disease Disease name (lowercase).
+#' @param iso 3-letter ISO country code.
+#' @param year_start First model year.
+#' @param doc,introduction_years Tables like [vaccination_pre1980_doc] and [vaccination_introduction_years].
+#' @param max_first_year Latest first reported year of a dose that is still back-filled.
+#' @param reported Coverage before overrides, or `NULL`; where an override lowers a dose's first value the years
+#'   before are back-filled to the reported value.
+#'
+#' @return `processed_vaccination` with extra rows before each dose's first reported year.
+#' @keywords internal
+backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_start,
+                                      doc = PREVAIL::vaccination_pre1980_doc,
+                                      introduction_years = PREVAIL::vaccination_introduction_years,
+                                      max_first_year = 1995, reported = NULL) {
+  pv <- data.table::as.data.table(processed_vaccination)
+  if (nrow(pv) == 0) return(pv)
+  if ("vaccine_description" %in% names(pv)) {
+    pv <- pv[!grepl("birth|neonatal|pregnant|maternal", pv$vaccine_description, ignore.case = TRUE), ]
+  }
+
+  assumptions <- pre1980_assumptions(disease, iso, doc, introduction_years)
+  if (is.null(assumptions)) return(pv)
+  intro <- max(assumptions$introduction_year, year_start)
+
+  generated <- list()
+  pre_rows <- list()
+  doses <- sort(unique(pv$dose_order[!is.na(pv$dose_order) & pv$dose_order <= 3]))
+  for (d in doses) {
+    sub <- pv[!is.na(pv$dose_order) & pv$dose_order == d]
+    first_year <- min(sub$year)
+    if (first_year <= intro || first_year > max_first_year) next
+    at_first <- sub[sub$year == first_year]
+    template <- at_first[which.max(at_first$coverage)]
+    first_value <- template$coverage
+    # where an override lowers the first value (Swedish pertussis, none given 1979 to 1995), the years before are
+    # still back-filled to the reported value
+    if (!is.null(reported)) {
+      r <- reported[!is.na(reported$dose_order) & reported$dose_order == d & reported$year == first_year]
+      if (nrow(r) > 0) first_value <- max(first_value, r$coverage)
+    }
+    years <- intro:(first_year - 1)
+
+    x <- c(intro, first_year)
+    y <- c(0, first_value)
+    c70 <- assumptions$coverage_1970
+    if (!is.na(c70) && intro < 1970 && first_year > 1970) {
+      x <- c(intro, 1970, first_year)
+      y <- c(0, c70, first_value)
+    }
+    values <- stats::approx(x, y, xout = years, rule = 2, ties = "ordered")$y
+
+    # a dose is not more widely given than the one before it
+    lower <- as.numeric(names(generated))
+    lower <- lower[lower < d]
+    prev_dose <- if (length(lower)) max(lower) else d - 1
+    if (d > 1) {
+      prev <- generated[[as.character(prev_dose)]]
+      prev_obs <- pv[!is.na(pv$dose_order) & pv$dose_order == prev_dose]
+      prev_obs <- tapply(prev_obs$coverage, prev_obs$year, max)
+      prev_all <- c(prev, prev_obs[!(names(prev_obs) %in% names(prev))])
+      cap <- prev_all[as.character(years)]
+      values <- ifelse(is.na(cap), values, pmin(values, cap))
+    }
+    generated[[as.character(d)]] <- stats::setNames(values, years)
+
+    pre_rows[[length(pre_rows) + 1]] <- data.table::rbindlist(lapply(seq_along(years), function(i) {
+      row <- data.table::copy(template)
+      row$year <- years[i]
+      row$coverage <- values[i]
+      row
+    }))
+  }
+
+  data.table::rbindlist(c(pre_rows, list(pv)), use.names = TRUE, fill = TRUE)[order(year)]
+}
+
+#' Pre-1980 Routine Coverage
+#'
+#' Applies the documented overrides and the pre-1980 back-fill to a country's routine coverage.
+#'
+#' @param processed_vaccination Routine coverage (percent).
+#' @param disease Disease name (lowercase).
+#' @param iso 3-letter ISO country code.
+#' @param year_start First model year.
+#' @param doc,introduction_years,overrides Tables like [vaccination_pre1980_doc], [vaccination_introduction_years] and
+#'   [vaccination_overrides].
+#'
+#' @return Routine coverage with pre-1980 rows added.
+#' @keywords internal
+expand_routine_coverage <- function(processed_vaccination, disease, iso, year_start,
+                                    doc = PREVAIL::vaccination_pre1980_doc,
+                                    introduction_years = PREVAIL::vaccination_introduction_years,
+                                    overrides = PREVAIL::vaccination_overrides) {
+  processed_vaccination <- data.table::as.data.table(processed_vaccination)
+  reported <- processed_vaccination
+  processed_vaccination <- apply_coverage_overrides(processed_vaccination, overrides, disease, iso)
+  backfill_pre1980_coverage(processed_vaccination, disease = disease, iso = iso, year_start = year_start,
+                            doc = doc, introduction_years = introduction_years, reported = reported)
+}

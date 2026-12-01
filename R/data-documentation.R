@@ -157,7 +157,7 @@
 #'   \item{who_region}{WHO region (`AFRO`, `AMRO`, `EMRO`, `EURO`, `SEARO`, `WPRO`).}
 #'   \item{introduction_year}{First number in the document's introduction year (`"1970s"` is 1970).}
 #'   \item{starting_coverage_percent}{Coverage in the introduction year, percent.}
-#'   \item{coverage_1970_percent}{Coverage in 1970, percent (`"<10%"` is taken as 5).}
+#'   \item{coverage_1970_percent}{Coverage in 1970, percent ("<10\\%" is taken as 5).}
 #'   \item{introduction_text,starting_coverage_text,coverage_1970_text}{The document's text, kept verbatim.}
 #' }
 #' @source OJ's method document, tab pre_1980.

@@ -103,8 +103,9 @@ country_region_income <- function(iso, proxies = PREVAIL::vaccination_country_pr
 #' @param proxies Table like [vaccination_country_proxies].
 #' @param epi_start Latest doc introduction year for diphtheria and pertussis.
 #'
-#' @return A list with `introduction_year`, `coverage_1970` and `starting_coverage` (percent), or `NULL` if the
-#'   country has no WHO region or income group or the doc has no row for it.
+#' @return A list with `introduction_year`, `coverage_1970` and `starting_coverage` (percent),
+#'   `fell_before_first_report`, and `later_doses`, the documented introduction years of later doses named by dose
+#'   (MCV2), or `NULL` if the country has no WHO region or income group or the doc has no row for it.
 #' @keywords internal
 pre1980_assumptions <- function(disease, iso, doc, introduction_years,
                                 proxies = PREVAIL::vaccination_country_proxies, epi_start = 1974) {
@@ -125,6 +126,10 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
               starting_coverage = row$starting_coverage_percent, source = "doc")
   country <- introduction_years[introduction_years$iso3 == iso & introduction_years$disease == tolower(disease) &
                                   introduction_years$confidence %in% c("high", "medium"), , drop = FALSE]
+  dose <- if ("dose" %in% names(country)) country$dose else rep(1, nrow(country))
+  later <- country[dose >= 2, , drop = FALSE]
+  out$later_doses <- tapply(later$introduction_year, dose[dose >= 2], min)
+  country <- country[dose == 1, , drop = FALSE]
   if (nrow(country) > 0) {
     out$introduction_year <- min(country$introduction_year)
     out$source <- "country"
@@ -148,9 +153,14 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #' diphtheria ramp from 1941 gives coverage above zero in 1950 (up to 0.2.0.9000 introduction was moved to 1950 at
 #' zero coverage, so cohorts born in the early 1950s were nearly unvaccinated). Second and later doses whose first reported
 #' year is after `max_first_year` (1995) are not back-filled; a first dose always is, as is a dose borrowed from a
-#' predecessor or parent state before the country's first report (see [borrow_proxy_coverage()]). For measles only the first dose is back-filled: the second dose
-#' (MCV2) starts at its own first report, as it was introduced decades after the first. Coverage of
-#' a dose does not exceed that of the dose before it in the same year. Boosters (doses 4 and over) are not
+#' predecessor or parent state before the country's first report (see [borrow_proxy_coverage()]).
+#'
+#' For measles only the first dose follows this ramp: the second dose (MCV2), introduced decades after the first,
+#' starts at its own first report, unless [vaccination_introduction_years] gives its introduction year. Then it rises
+#' linearly from 0 at introduction to its first reported value over `scale_up_years` (5), and is held there until its
+#' first report (WUENIC reports MCV2 from 2000, while Sweden and Finland gave it from 1982, the United States from
+#' 1989 and Great Britain from 1996). A linear scale-up from zero follows EPI50 (Shattock et al. 2024), which ramps
+#' coverage over the six years 1974-80. Coverage of a dose does not exceed that of the dose before it in the same year. Boosters (doses 4 and over) are not
 #' back-filled.
 #'
 #' @param processed_vaccination Routine coverage (percent) with columns `year`, `dose_order` and `coverage`.
@@ -159,6 +169,8 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #' @param year_start First model year.
 #' @param doc,introduction_years Tables like [vaccination_pre1980_doc] and [vaccination_introduction_years].
 #' @param max_first_year Latest first reported year of a second or later dose that is still back-filled.
+#' @param scale_up_years Years over which a later dose with a documented introduction year reaches its first reported
+#'   value.
 #' @param reported Coverage before overrides, or `NULL`; where an override lowers a dose's first value the years
 #'   before are back-filled to the reported value.
 #'
@@ -167,7 +179,7 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_start,
                                       doc = PREVAIL::vaccination_pre1980_doc,
                                       introduction_years = PREVAIL::vaccination_introduction_years,
-                                      max_first_year = 1995, reported = NULL) {
+                                      max_first_year = 1995, reported = NULL, scale_up_years = 5) {
   pv <- data.table::as.data.table(processed_vaccination)
   if (nrow(pv) == 0) return(pv)
   if ("vaccine_description" %in% names(pv)) {
@@ -182,12 +194,20 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
   generated <- list()
   pre_rows <- list()
   doses <- sort(unique(pv$dose_order[!is.na(pv$dose_order) & pv$dose_order <= 3]))
-  # the second measles dose came decades after the first, so only the first follows the ramp
-  if (tolower(disease) == "measles") doses <- doses[doses == 1]
+  # the second measles dose came decades after the first, so only the first follows the ramp; a later dose with a
+  # documented introduction year is back-filled from that year
+  later <- assumptions$later_doses
+  if (tolower(disease) == "measles") doses <- doses[doses == 1 | as.character(doses) %in% names(later)]
   for (d in doses) {
     sub <- pv[!is.na(pv$dose_order) & pv$dose_order == d]
     first_year <- min(sub$year)
-    if (first_year <= start || (d >= 2 && first_year > max_first_year)) next
+    documented <- d >= 2 && as.character(d) %in% names(later)
+    if (documented) {
+      d_start <- max(later[[as.character(d)]], year_start)
+      if (first_year <= d_start) next
+    } else if (first_year <= start || (d >= 2 && first_year > max_first_year)) {
+      next
+    }
     at_first <- sub[sub$year == first_year]
     template <- at_first[which.max(at_first$coverage)]
     first_value <- template$coverage
@@ -197,19 +217,27 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
       r <- reported[!is.na(reported$dose_order) & reported$dose_order == d & reported$year == first_year]
       if (nrow(r) > 0) first_value <- max(first_value, r$coverage)
     }
-    # an introduction before the first model year is kept, so the ramp starts at its value in that year
-    years <- start:(first_year - 1)
+    if (documented) {
+      # from its documented introduction, a later dose rises linearly to its first reported value over
+      # `scale_up_years`, and is held there until its first report
+      intro_d <- later[[as.character(d)]]
+      years <- d_start:(first_year - 1)
+      values <- stats::approx(c(intro_d, intro_d + scale_up_years), c(0, first_value), xout = years, rule = 2)$y
+    } else {
+      # an introduction before the first model year is kept, so the ramp starts at its value in that year
+      years <- start:(first_year - 1)
 
-    x <- c(intro, first_year)
-    y <- c(0, first_value)
-    c70 <- assumptions$coverage_1970
-    if (!is.na(c70) && intro < 1970 && first_year > 1970) {
-      # the ramp does not rise above the first reported value, except where coverage is documented to have fallen
-      if (!assumptions$fell_before_first_report) c70 <- min(c70, first_value)
-      x <- c(intro, 1970, first_year)
-      y <- c(0, c70, first_value)
+      x <- c(intro, first_year)
+      y <- c(0, first_value)
+      c70 <- assumptions$coverage_1970
+      if (!is.na(c70) && intro < 1970 && first_year > 1970) {
+        # the ramp does not rise above the first reported value, except where coverage is documented to have fallen
+        if (!assumptions$fell_before_first_report) c70 <- min(c70, first_value)
+        x <- c(intro, 1970, first_year)
+        y <- c(0, c70, first_value)
+      }
+      values <- stats::approx(x, y, xout = years, rule = 2, ties = "ordered")$y
     }
-    values <- stats::approx(x, y, xout = years, rule = 2, ties = "ordered")$y
 
     # a dose is not more widely given than the one before it
     lower <- as.numeric(names(generated))

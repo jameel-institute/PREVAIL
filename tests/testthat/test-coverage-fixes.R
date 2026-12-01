@@ -154,3 +154,18 @@ test_that("a ramp from before 1950 starts at its 1950 value", {
   expect_gt(out$coverage[out$year == 1950], 10)
   expect_gt(audit_coverage("GBR", "diphtheria")["1950", 1], 0.1)
 })
+
+test_that("MCV2 starts at its documented introduction year", {
+  intro <- PREVAIL::vaccination_introduction_years
+  expect_true(all(c("FIN", "IRL", "CAN", "FRA", "GBR", "SWE", "NOR", "DEU", "ITA") %in%
+                    intro$iso3[intro$disease == "measles" & intro$dose == 2]))
+  pv <- data.table::data.table(year = rep(2000:2001, 2), dose_order = rep(1:2, each = 2), vaccine = "MCV",
+                               vaccine_description = "MCV", coverage = c(95, 95, 80, 85))
+  out <- backfill_pre1980_coverage(pv, "measles", "USA", year_start = 1950)
+  d2 <- out[out$dose_order == 2]
+  expect_equal(min(d2$year), 1989)
+  expect_equal(d2$coverage[d2$year %in% c(1989, 1994, 1999)], c(0, 80, 80))
+  fin <- audit_coverage("FIN", "measles", year_end = 2020)
+  expect_gt(fin["1995", 2], 0.5)
+  expect_true(all(fin[, 2] <= fin[, 1] + 1e-9))
+})

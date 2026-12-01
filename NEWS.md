@@ -43,6 +43,10 @@ Additions for fitting diphtheria and pertussis serosurveys.
   * An introduction year before 1950 is no longer moved to 1950 at zero coverage: the ramp runs from the true
     introduction year and starts at its 1950 value (Great Britain diphtheria from 1941, West Germany from 1934,
     Finland from 1943, Italy from 1939, and the doc's 1945 for high-income countries of the Americas).
+  * MCV2 starts at its documented introduction year (29 countries, `dose` 2 in `vaccination_introduction_years`,
+    from the measles history file and `data-raw/mcv2_introduction_years.csv`), rising linearly to its first reported
+    value over five years. WUENIC reports MCV2 from 2000 at the earliest (Finland 2016, Canada 2012, France 2010),
+    so cohorts that had two doses from 1982-96 had one. Elsewhere MCV2 starts at its first report.
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

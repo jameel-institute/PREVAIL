@@ -2,7 +2,8 @@
 #   vaccination_pre1980_doc, vaccination_introduction_years, vaccination_overrides, vaccination_country_proxies.
 # Run from the package root: source("data-raw/pre1980_backfill.R")
 # Inputs (copied here from the vaccination history work): method_doc_pre1980_tables.csv and
-# measles_history.csv, diphtheria_history.csv, pertussis_history.csv.
+# measles_history.csv, diphtheria_history.csv, pertussis_history.csv; mcv2_introduction_years.csv and
+# country_proxies.csv.
 
 first_number <- function(x) {
   m <- regmatches(x, regexpr("[0-9]+(\\.[0-9]+)?", x))
@@ -58,13 +59,27 @@ g <- dh[dh$iso3 == "GBR" & dh$antigen == "campaign" & dh$year == 1941, ]
 stopifnot(nrow(g) == 1, g$confidence %in% c("high", "medium"))
 intro <- rbind(intro, data.frame(iso3 = "GBR", disease = "diphtheria", introduction_year = 1941,
                                  confidence = g$confidence, source = g$source, note = g$note))
+intro$dose <- 1L
+
+# ---- documented introduction of the second measles dose (MCV2) ----
+# Introduction rows (coverage 0) of MCV2 in measles_history.csv rated high or medium, and four years found since
+# (Finland, Ireland, France, New Zealand) in mcv2_introduction_years.csv. Without them MCV2 starts at WUENIC's first
+# MCV2 year (2000 or later), 10-30 years after the dose was introduced in many high-income countries.
+mh <- read.csv("data-raw/measles_history.csv", stringsAsFactors = FALSE)
+mcv2 <- mh[mh$antigen == "MCV2" & mh$coverage_pct %in% c("0", 0) & mh$confidence %in% c("high", "medium"), ]
+extra <- read.csv("data-raw/mcv2_introduction_years.csv", stringsAsFactors = FALSE)
+stopifnot(!any(extra$iso3 %in% mcv2$iso3), all(extra$confidence %in% c("high", "medium")))
+mcv2 <- rbind(mcv2[, c("iso3", "year", "confidence", "source", "note")], extra)
+intro <- rbind(intro, data.frame(iso3 = mcv2$iso3, disease = "measles", introduction_year = mcv2$year,
+                                 confidence = mcv2$confidence, source = mcv2$source, note = mcv2$note, dose = 2L))
+
 # Pertussis coverage fell in the 1970s after vaccine safety scares in Great Britain, Ireland, Sweden and West Germany
 # (Gangarosa et al. Lancet 1998;351:356-61, doi 10.1016/S0140-6736(97)04334-1), so their 1970 coverage was above the
 # first reported value. Elsewhere the 1970 value is capped at the first reported value.
 scare <- intro$disease == "pertussis" & intro$iso3 %in% c("GBR", "IRL", "SWE", "DEU")
 stopifnot(sum(scare) == 4)
 intro$fell_before_first_report <- scare
-vaccination_introduction_years <- intro[order(intro$disease, intro$iso3), ]
+vaccination_introduction_years <- intro[order(intro$disease, intro$dose, intro$iso3), ]
 rownames(vaccination_introduction_years) <- NULL
 
 # ---- antigen-specific coverage overrides from 1980 ----

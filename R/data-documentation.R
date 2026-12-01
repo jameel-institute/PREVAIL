@@ -180,11 +180,14 @@
 
 #' Documented Country Vaccine Introduction Years
 #'
-#' Years in which routine (or mass) vaccination started with the first dose, for countries where the evidence is of
-#' high or medium confidence. They replace the introduction year of [vaccination_pre1980_doc] for those countries.
+#' Years in which routine (or mass) vaccination started with the first dose (`dose` 1), or the second measles dose
+#' (`dose` 2), for countries where the evidence is of high or medium confidence. First-dose years replace the
+#' introduction year of [vaccination_pre1980_doc]; second-dose years start the MCV2 back-fill (see
+#' [backfill_pre1980_coverage()]).
 #' Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files.
 #'
-#' @format A data frame with columns `iso3`, `disease`, `introduction_year`, `confidence` (`"high"` or `"medium"`),
+#' @format A data frame with columns `iso3`, `disease`, `dose`, `introduction_year`, `confidence` (`"high"` or
+#'   `"medium"`),
 #'   `source`, `note` and `fell_before_first_report` (pertussis coverage fell after a 1970s vaccine scare, so the
 #'   1970 coverage of the doc is kept above the first reported value: Great Britain, Ireland, Sweden, West Germany).
 #' @source Sources are given by row in the `source` column.

@@ -105,3 +105,17 @@ test_that("the United Kingdom gets its pre-school and teenage boosters, and pert
   off <- cached_params("GBR", "diphtheria", default_R0[["diphtheria"]], dtp_boosters = FALSE)
   expect_equal(off$n_vacc, 7)
 })
+
+test_that("pertussis boosters start in their documented years", {
+  b <- data.frame(age = c(0.917, 4, 9))
+  expect_equal(PREVAIL:::booster_start_years(b, "NLD", "pertussis"), c(1953, 2001, 1980))
+  expect_equal(PREVAIL:::booster_start_years(b, "NLD", "diphtheria"), rep(1980, 3))
+  expect_equal(PREVAIL:::booster_start_years(b, "NLD", "pertussis", 1990), rep(1990, 3))
+  expect_length(PREVAIL:::booster_start_years(NULL, "NLD", "pertussis"), 0)
+
+  p <- cached_params("GBR", "pertussis", default_R0[["pertussis"]])
+  rc <- p$history$routine_coverage
+  # the preschool aP booster starts in 2001, not 1980
+  expect_equal(unname(rc["2000", "dose4"]), 0)
+  expect_gt(rc["2001", "dose4"], 0.5)
+})

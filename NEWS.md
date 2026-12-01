@@ -35,6 +35,12 @@ Additions for fitting diphtheria and pertussis serosurveys.
   booster now takes the coverage of the dose before it (DTP3 for a first booster) from `booster_since`; where WHO
   does report booster coverage it is a median 94-96% of DTP3. `dtp_booster_schedule()` returns a new column
   `coverage_reported`.
+* Pertussis boosters start in their documented years instead of all in 1980. The new `dtp_booster_history` (built by
+  `data-raw/dtp_booster_history.R`, each row sourced) gives the start year of pertussis-containing boosters by
+  country and age for 18 countries, for example the United Kingdom's preschool booster from 2001, Sweden's from 2007
+  and the Dutch 11-month dose from 1953. `booster_since` now defaults to `"history"` (see `booster_start_years()`);
+  boosters without a documented year, and all diphtheria boosters, still start in 1980. A year keeps the old
+  behaviour.
 * Routine coverage before 1980 is back-filled by a simpler, documented rule (replacing the one-row ramp from
   `vaccination_pre1980`, which is no longer used).
   * From 1980, WUENIC as is, with documented antigen-specific overrides in the new `vaccination_overrides`: United

@@ -23,7 +23,7 @@ data_load_process_wrapper(
   coverage_source = c("wuenic", "median"),
   seed_floor = 10,
   dtp_boosters = TRUE,
-  booster_since = 1980,
+  booster_since = "history",
   pertussis_vaccine = c("schedule", "acellular", "whole_cell")
 )
 }
@@ -72,7 +72,9 @@ diseases), `"table"` (the table for every disease, as in 0.1.0) or `"none"`. See
 as doses 4 to 6 (default `TRUE`). See [dtp_booster_schedule()]. `FALSE` gives the three-dose primary series only,
 as in 0.2.0.}
 
-\item{booster_since}{First year boosters are given before their coverage data start in 2018 (default 1980). See
+\item{booster_since}{First year boosters are given before their coverage data start in 2018: `"history"` (default)
+takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries)
+and 1980 otherwise; a year applies to every booster. See [booster_start_years()] and
 [backfill_booster_coverage()].}
 
 \item{pertussis_vaccine}{`"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see

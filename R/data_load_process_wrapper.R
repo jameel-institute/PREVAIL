@@ -47,7 +47,7 @@ data_load_process_wrapper <- function(
     coverage_source = c("wuenic", "median"),
     seed_floor = 10,
     dtp_boosters = TRUE,
-    booster_since = 1980,
+    booster_since = "history",
     pertussis_vaccine = c("schedule", "acellular", "whole_cell")
 ) {
 

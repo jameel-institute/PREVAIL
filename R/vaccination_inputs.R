@@ -511,6 +511,36 @@ backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1
   routine_coverage
 }
 
+#' Start Year of Each DTP Booster
+#'
+#' Booster coverage before WHO's data start in 2018 is back-filled from a start year (see
+#' [backfill_booster_coverage()]). With `booster_since = "history"` each booster takes the documented start year in
+#' [dtp_booster_history] for the disease, country and its scheduled age (for example the United Kingdom's preschool
+#' pertussis booster from 2001, Sweden's from 2007), and 1980 where there is none. A number gives every booster that
+#' year, as before.
+#'
+#' @param boosters Output of [dtp_booster_schedule()].
+#' @param iso Country code.
+#' @param disease Disease name.
+#' @param booster_since `"history"` or a year.
+#' @param history Booster history table. Default [dtp_booster_history].
+#' @param default_year Year used where the history has no row. Default 1980.
+#'
+#' @return One start year per booster.
+#' @keywords internal
+booster_start_years <- function(boosters, iso, disease, booster_since = "history",
+                                history = PREVAIL::dtp_booster_history, default_year = 1980) {
+  n <- if (is.null(boosters)) 0 else nrow(boosters)
+  if (is.numeric(booster_since)) return(rep_len(booster_since, n))
+  if (!identical(booster_since, "history")) stop("booster_since must be \"history\" or a year")
+  h <- as.data.frame(history)
+  h <- h[h$iso3 == iso & tolower(h$disease) == tolower(disease), , drop = FALSE]
+  vapply(seq_len(n), function(i) {
+    hit <- h$from_year[boosters$age[i] >= h$age_min & boosters$age[i] <= h$age_max]
+    if (length(hit)) min(hit) else default_year
+  }, numeric(1))
+}
+
 #' Whole-Cell or Acellular Pertussis Vaccine
 #'
 #' Reads the type of pertussis vaccine used for the primary series from a country's latest WHO schedule: whole-cell

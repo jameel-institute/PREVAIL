@@ -1,0 +1,28 @@
+disease,iso3,age_min,age_max,from_year,source,note
+pertussis,GBR,3,5,2001,"Amirthalingam et al. Euro Surveill 2013;18(38):20587",preschool aP booster
+pertussis,NLD,0.5,1.5,1953,"Barkoff et al. Euro Surveill 2019, Table 1","wP 3,4,5,11 months from 1953"
+pertussis,NLD,3,5,2001,"Barkoff et al. Euro Surveill 2019, Table 1",preschool aP booster
+pertussis,FIN,3,7,2003,"Barkoff et al. Euro Surveill 2019, Table 1; ECDC expert consultation 2012",preschool aP booster (6 y in 2003; 4 y later)
+pertussis,FIN,14,16,2003,"Barkoff et al. Euro Surveill 2019, Table 1; ECDC expert consultation 2012",adolescent Tdap; start year given only with the preschool booster
+pertussis,NOR,6,8,2006,"Barkoff et al. Euro Surveill 2019, Table 1; ECDC expert consultation 2012",preschool aP booster
+pertussis,NOR,14,16,2013,"Barkoff et al. Euro Surveill 2019, Table 1; ECDC expert consultation 2012",adolescent Tdap
+pertussis,DNK,4,6,2003,"Barkoff et al. Euro Surveill 2019, Table 1",preschool aP booster
+pertussis,SWE,4,7,2007,"Barkoff et al. Euro Surveill 2019, Table 1; ECDC expert consultation 2012",preschool aP booster
+pertussis,SWE,14,16,2007,"Barkoff et al. Euro Surveill 2019, Table 1; ECDC expert consultation 2012",adolescent Tdap after 2007; cohorts 1996-2001 had a booster at 10 y instead
+pertussis,DEU,9,17,2000,"BMC Infect Dis 2009;9:22 (PMC2653494)",adolescent Tdap
+pertussis,FRA,11,13,1998,"Hum Vaccin Immunother 2024 (PMC11654710), Belgium and France schedule boxes",adolescent aP booster
+pertussis,ITA,11,18,2012,"Barkoff et al. Euro Surveill 2019, Table 1",adolescent Tdap
+pertussis,BEL,4,6,1999,"Hum Vaccin Immunother 2024 (PMC11654710), Belgium and France schedule boxes","preschool aP booster (Flanders 1999, Wallonia 2002)"
+pertussis,BEL,14,16,1999,"Hum Vaccin Immunother 2024 (PMC11654710), Belgium and France schedule boxes",adolescent Tdap
+pertussis,AUT,6,9,2010,"ECDC expert consultation on pertussis 2012",school-age Tdap booster
+pertussis,CZE,9,11,2009,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",school-age Tdap booster
+pertussis,EST,6,7,2008,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",preschool aP booster
+pertussis,EST,15,16,2008,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",adolescent Tdap
+pertussis,HUN,5,7,2006,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",preschool aP booster
+pertussis,HUN,10,12,2006,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",school-age Tdap booster
+pertussis,LVA,6,8,2010,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",school-age aP booster
+pertussis,LTU,6,7,2007,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",preschool aP booster
+pertussis,LTU,15,16,2016,"PLoS One 2016 (PMC4892528), Table 1 (ten Central and Eastern European countries)",adolescent Tdap
+pertussis,USA,11,13,2005,"CDC, ACIP DTaP/Tdap recommendations 1991-2015 (stacks.cdc.gov/view/cdc/52821)",adolescent Tdap
+pertussis,KOR,11,12,2009,"Epidemiol Health 2021 (PMC8666685)",adolescent Tdap
+pertussis,JPN,1,2,1981,"Vaccine 2015, DTaP effectiveness in Japan (MHLW report 201617016B0019)",4th DTaP dose with the 1981 aP programme

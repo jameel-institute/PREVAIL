@@ -39,7 +39,9 @@
 #' @param dtp_boosters Logical; for diphtheria and pertussis, give the booster doses in the country's WHO schedule
 #'   as doses 4 to 6 (default `TRUE`). See [dtp_booster_schedule()]. `FALSE` gives the three-dose primary series only,
 #'   as in 0.2.0.
-#' @param booster_since First year boosters are given before their coverage data start in 2018 (default 1980). See
+#' @param booster_since First year boosters are given before their coverage data start in 2018: `"history"` (default)
+#'   takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries)
+#'   and 1980 otherwise; a year applies to every booster. See [booster_start_years()] and
 #'   [backfill_booster_coverage()].
 #' @param pertussis_vaccine `"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
 #'   [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
@@ -93,7 +95,7 @@ custom_data_process_wrapper <- function(
     coverage_source = c("wuenic", "median"),
     seed_floor = 10,
     dtp_boosters = TRUE,
-    booster_since = 1980,
+    booster_since = "history",
     pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
     custom_migration = NA,
     custom_fertility = NA,
@@ -210,7 +212,7 @@ custom_data_process_wrapper <- function(
     coverage_accuracy = coverage_accuracy,
     vaccine_waning = vaccine_waning,
     boosters = boosters,
-    booster_since = booster_since
+    booster_since = booster_start_years(boosters, iso, disease, booster_since)
   )
 
   disease_value <- function(name) {

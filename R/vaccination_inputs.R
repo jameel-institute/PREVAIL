@@ -354,8 +354,9 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 #' DynaMICE applies the rule to the unvaccinated people in the whole target age range at the time of the campaign. The
 #' coverage here is fixed before the model is run, so `z` is worked out for each single-year birth cohort: the share
 #' without routine dose 1 (`routine_first`, counted from the year of age that contains `first_dose_age`, in which the
-#' model gives it to the cohort's unvaccinated) times the share missed by the cohort's earlier campaigns. Repeated campaigns therefore drive each cohort's unvaccinated share
-#' down to `never_reached`, and no further. The fixed never-reached group agrees with Lessler et al. (PLoS Med
+#' model gives it to the cohort's unvaccinated) times the share missed by the cohort's earlier campaigns. Repeated
+#' campaigns therefore drive each cohort's unvaccinated share down to `never_reached`, and no further (unless a
+#' campaign has more doses than reachable children). The fixed never-reached group agrees with Lessler et al. (PLoS Med
 #' 2011;8:e1001110), who estimated that 7\% (Ghana), 23\% (Madagascar) and 31\% (Sierra Leone) of children were never
 #' accessible to routine or campaign vaccination.
 #'

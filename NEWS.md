@@ -2,6 +2,12 @@
 
 Additions for fitting diphtheria and pertussis serosurveys.
 
+* `summarise_immunity()` (and so `by_age` and `snapshots` of `run_immunity_history()`) splits `vaccinated_short` and
+  `vaccinated_long` by whether the last dose was primary (doses 1 to 3) or a booster (doses 4 to 6):
+  `vaccinated_short_primary`, `vaccinated_short_boosted`, `vaccinated_long_primary` and `vaccinated_long_boosted`.
+  Diphtheria surveys at 0.01 IU/mL put children with only the primary series well below the share ever vaccinated,
+  so fitting them needs the long-term stratum split by boosting.
+
 * `WHO_vaccination_routine` is updated to the WUENIC 2025 revision (WHO and UNICEF, released 15 July 2026), which
   reports coverage for 1980-2025 (the packaged data ended in 2023, with 2024 and later carried forward). 222 countries
   and territories gain 2024 and 2025 WUENIC; administrative and official figures now run to 2025. Only the last

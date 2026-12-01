@@ -119,7 +119,11 @@ collapse_risk <- function(x, f = sum) {
 #' Vaccine protection is also split by stratum: `immune_vaccine_short` and `immune_vaccine_long` are the parts of
 #' `immune_vaccine` in the short-term and long-term strata (for diphtheria, antitoxin at or above 0.1 IU/mL and basic
 #' protection; see [vaccine_strata_parameters()]), and `vaccinated_short` and `vaccinated_long` the shares of the age
-#' group in those strata whatever their infection history.
+#' group in those strata whatever their infection history. Each of these is split again by whether the last dose was
+#' part of the primary series (doses 1 to 3) or a booster (doses 4 to 6 for diphtheria and pertussis, see
+#' [dtp_booster_schedule()]): `vaccinated_short_primary` and `vaccinated_short_boosted` sum to `vaccinated_short`, and
+#' `vaccinated_long_primary` and `vaccinated_long_boosted` to `vaccinated_long`. Measles has no boosters, so its
+#' boosted shares are 0.
 #'
 #' @param state A list of arrays `S`, `E`, `I`, `R`, `Is` and `Rc` (age by stratum by risk group), as returned by
 #'   `dust2::dust_unpack_state()`.
@@ -148,6 +152,9 @@ summarise_immunity <- function(state, params, R0) {
   short_strata <- vaccinated_strata[vaccinated_strata %% 2 == 1]
   long_strata <- vaccinated_strata[vaccinated_strata %% 2 == 0]
   protected <- function(strata) rowSums(S[, strata, drop = FALSE] * protection[, strata, drop = FALSE])
+  # dose d sits in strata 2d (long) and 2d + 1 (short); doses 4 to 6 are the DTP boosters (measles has two doses)
+  boosted_strata <- vaccinated_strata[vaccinated_strata > 2 * 3 + 1]
+  in_strata <- function(strata) rowSums(total[, strata, drop = FALSE])
 
   age_labels <- if (!is.null(params$input_data$age_breaks) && nrow(S) > 1) {
     labs <- tryCatch(age_breaks_to_labels(params$input_data$age_breaks), error = function(e) NULL)
@@ -170,6 +177,10 @@ summarise_immunity <- function(state, params, R0) {
     immune_vaccine_long = share(protected(long_strata)),
     vaccinated_short = share(rowSums(total[, short_strata, drop = FALSE])),
     vaccinated_long = share(rowSums(total[, long_strata, drop = FALSE])),
+    vaccinated_short_primary = share(in_strata(setdiff(short_strata, boosted_strata))),
+    vaccinated_short_boosted = share(in_strata(intersect(short_strata, boosted_strata))),
+    vaccinated_long_primary = share(in_strata(setdiff(long_strata, boosted_strata))),
+    vaccinated_long_boosted = share(in_strata(intersect(long_strata, boosted_strata))),
     stringsAsFactors = FALSE
   )
 

@@ -24,6 +24,11 @@
 #' @param boosters DTP booster doses from [dtp_booster_schedule()], or `NULL`. They are doses 4 onwards, given at
 #'   their scheduled age, with coverage filled in before 2018 by [backfill_booster_coverage()].
 #' @param booster_since Passed to [backfill_booster_coverage()].
+#' @param vaccine_duration_scale,long_term_protection_odds Passed to [vaccine_strata_parameters()].
+#' @param sia_reach,sia_never_reached,sia_zero_dose_reach,sia_max_coverage Passed to [sia_stratum_coverage()] as
+#'   `rule`, `never_reached`, `zero_dose_reach` and `max_coverage`.
+#' @param infection_immunity_years Mean duration of infection-derived immunity in years (`Inf` for lifelong), or
+#'   `NULL` (default) for the disease parameter table's `natural immunity waning period`.
 #'
 #' @return A named list of parameters including the routine coverage and dose ages, SIA coverage, protection and
 #'   waning by stratum, the time-varying R0 and the seeding inputs.
@@ -52,7 +57,14 @@ case_vaccine_to_param <- function(
     coverage_accuracy = 1,
     vaccine_waning = "default",
     boosters = NULL,
-    booster_since = 1980
+    booster_since = 1980,
+    vaccine_duration_scale = 1,
+    long_term_protection_odds = 1,
+    infection_immunity_years = NULL,
+    sia_reach = "dynamice",
+    sia_never_reached = 0.077,
+    sia_zero_dose_reach = 0.65,
+    sia_max_coverage = 0.9
 ) {
 
   iso <- demog_data$input_data$iso
@@ -94,7 +106,8 @@ case_vaccine_to_param <- function(
   routine_coverage <- routine_dose_coverage(processed_vaccination, n_doses, years, percent = !custom_routine)
   dose_ages <- routine_dose_ages(schedule, n_doses, years)
   if (!is.null(boosters) && nrow(boosters) > 0) {
-    routine_coverage <- backfill_booster_coverage(routine_coverage, years, booster_since)
+    reported <- if ("coverage_reported" %in% names(boosters)) boosters$coverage_reported else TRUE
+    routine_coverage <- backfill_booster_coverage(routine_coverage, years, booster_since, reported)
     dose_ages[, boosters$dose] <- rep(boosters$age, each = nrow(dose_ages))
   }
 
@@ -109,7 +122,11 @@ case_vaccine_to_param <- function(
 
   # ---- Supplementary immunisation activities ----
   sia <- if (nrow(processed_vaccination_sia) > 0) {
-    as.data.frame(processed_vaccination_sia)[, c("year", "age", "coverage")]
+    sia_stratum_coverage(as.data.frame(processed_vaccination_sia)[, c("year", "age", "coverage")],
+                         rule = sia_reach, never_reached = sia_never_reached,
+                         zero_dose_reach = sia_zero_dose_reach, max_coverage = sia_max_coverage,
+                         routine_first = stats::setNames(routine_coverage[, 1], years),
+                         first_dose_age = stats::setNames(dose_ages[, 1], years))
   } else {
     NULL
   }
@@ -119,7 +136,9 @@ case_vaccine_to_param <- function(
     vaccine_parameters = vaccine_parameters,
     n_vacc = n_vacc,
     vaccine_waning = resolve_vaccine_waning(vaccine_waning, disease),
-    n_primary = if (tolower(disease) %in% c("diphtheria", "pertussis")) 3 else NULL
+    n_primary = if (tolower(disease) %in% c("diphtheria", "pertussis")) 3 else NULL,
+    duration_scale = vaccine_duration_scale,
+    long_term_protection_odds = long_term_protection_odds
   )
 
   age_vaccination_beta_modifier <- base::expand.grid(
@@ -137,6 +156,13 @@ case_vaccine_to_param <- function(
     tidyr::replace_na(0) %>%
     base::gsub("NA", 0, .) %>%
     base::as.numeric() * 365
+  if (!is.null(infection_immunity_years)) {
+    if (length(infection_immunity_years) != 1 || is.na(infection_immunity_years) || infection_immunity_years <= 0) {
+      stop("infection_immunity_years must be a single positive number (Inf for lifelong)")
+    }
+    # 0 is the model's code for no waning
+    nat_waning <- if (is.infinite(infection_immunity_years)) 0 else infection_immunity_years * 365
+  }
 
   # ---- Transmission and seeding ----
   history <- build_transmission_history(

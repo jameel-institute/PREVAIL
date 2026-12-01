@@ -22,7 +22,8 @@ prepare_model_inputs(
   n_age = 1,
   n_risk = 1,
   coverage_source = "wuenic",
-  boosters = NULL
+  boosters = NULL,
+  proxy_iso = NA_character_
 )
 }
 \arguments{
@@ -62,6 +63,9 @@ prepare_model_inputs(
 
 \item{boosters}{DTP booster doses to model, from [dtp_booster_schedule()] (`NULL` or zero rows for none). Each
 adds a dose after the primary series, with its coverage from the WHO booster dose given in `coverage_dose`.}
+
+\item{proxy_iso}{Country whose routine coverage is used before the country's first report of each dose (see
+[borrow_proxy_coverage()]; capped where [vaccination_proxy_caps] has a row), or `NA` (default) for none.}
 }
 \value{
 A named list containing:

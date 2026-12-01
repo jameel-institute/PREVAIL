@@ -23,6 +23,8 @@
 #' @param coverage_source Passed to [process_vaccination_routine()].
 #' @param boosters DTP booster doses to model, from [dtp_booster_schedule()] (`NULL` or zero rows for none). Each
 #'   adds a dose after the primary series, with its coverage from the WHO booster dose given in `coverage_dose`.
+#' @param proxy_iso Country whose routine coverage is used before the country's first report of each dose (see
+#'   [borrow_proxy_coverage()]; capped where [vaccination_proxy_caps] has a row), or `NA` (default) for none.
 #'
 #' @return A named list containing:
 #' \describe{
@@ -58,7 +60,8 @@ prepare_model_inputs <- function(
   n_age = 1,
   n_risk = 1,
   coverage_source = "wuenic",
-  boosters = NULL
+  boosters = NULL,
+  proxy_iso = NA_character_
 ) {
 
   #Establish the number of vaccines
@@ -122,6 +125,23 @@ prepare_model_inputs <- function(
     year_end = demographic$input_data$year_end,
     coverage_source = coverage_source
   )
+  routine <- fill_first_dose(routine)
+
+  # Successor states and territories take their predecessor's or parent's coverage before their first report
+  if (!is.na(proxy_iso)) {
+    proxy_routine <- process_vaccination_routine(
+      vaccination_data = vaccination_data_routine,
+      iso = proxy_iso,
+      vaccine = vaccine,
+      year_start = demographic$input_data$year_start,
+      year_end = demographic$input_data$year_end,
+      coverage_source = coverage_source
+    )
+    caps <- PREVAIL::vaccination_proxy_caps
+    caps <- caps[caps$iso3 == iso & caps$disease == tolower(disease), , drop = FALSE]
+    routine <- borrow_proxy_coverage(routine, fill_first_dose(proxy_routine),
+                                     cap = stats::setNames(caps$coverage_percent, caps$dose_order))
+  }
 
   # DTP boosters: WHO reports their coverage as the 4th to 6th diphtheria-containing dose (whichever disease is
   # modelled). Each modelled booster takes the coverage of the WHO dose given in `coverage_dose`. A coverage of exactly
@@ -138,6 +158,7 @@ prepare_model_inputs <- function(
       coverage_source = coverage_source
     )
     booster_routine <- booster_routine[booster_routine$dose_order %in% boosters$coverage_dose & booster_routine$coverage > 0, ]
+    booster_routine <- drop_coverage_glitches(booster_routine)
     booster_routine$dose_order <- boosters$dose[match(booster_routine$dose_order, boosters$coverage_dose)]
     routine <- rbind(routine[is.na(routine$dose_order) | routine$dose_order <= 3, ], booster_routine, fill = TRUE)
   }

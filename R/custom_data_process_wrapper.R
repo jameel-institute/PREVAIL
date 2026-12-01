@@ -39,11 +39,31 @@
 #' @param dtp_boosters Logical; for diphtheria and pertussis, give the booster doses in the country's WHO schedule
 #'   as doses 4 to 6 (default `TRUE`). See [dtp_booster_schedule()]. `FALSE` gives the three-dose primary series only,
 #'   as in 0.2.0.
-#' @param booster_since First year boosters are given before their coverage data start in 2018 (default 1980). See
+#' @param booster_since First year boosters are given before their coverage data start in 2018: `"history"` (default)
+#'   takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries),
+#'   and otherwise 1980 in high- and upper-middle-income countries and the first year of reported booster coverage
+#'   in low- and lower-middle-income countries; a year applies to every booster. See [booster_start_years()] and
 #'   [backfill_booster_coverage()].
+#' @param vaccine_duration_scale Multiplier on every waning duration of vaccine protection in the vaccine parameter
+#'   table (default 1). See [vaccine_strata_parameters()].
+#' @param long_term_protection_odds Multiplier on the odds of long-term vaccine protection (default 1). See
+#'   [vaccine_strata_parameters()].
+#' @param infection_immunity_years Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
+#'   (default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.
 #' @param pertussis_vaccine `"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
 #'   [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
 #'   parameter table pertussis uses.
+#' @param sia_reach Who campaigns reach: `"dynamice"` (default), the rule of the DynaMICE measles model of VIMC
+#'   (doses at random among the target population except a never-reached share, `sia_never_reached`), or
+#'   `"capped"`, the rule of the previous version (coverage capped at `sia_max_coverage`, zero-dose children reached
+#'   at `sia_zero_dose_reach` times the coverage of vaccinated children). See [sia_stratum_coverage()].
+#' @param sia_never_reached Share of each cohort reached by campaigns only after everyone else (default 0.077, as
+#'   DynaMICE). Used when `sia_reach = "dynamice"`.
+#' @param sia_zero_dose_reach Reach of campaigns among children with no dose, relative to vaccinated children
+#'   (default 0.65); repeated campaigns reach the same zero-dose children. `NA` gives campaigns the same reach in
+#'   every stratum, as up to 0.2.0.9000. Used when `sia_reach = "capped"`.
+#' @param sia_max_coverage Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). Used
+#'   when `sia_reach = "capped"`.
 #'
 #' @param custom_migration Optional. Data frame to override default migration data.
 #' @param custom_fertility Optional. Data frame to override default fertility data.
@@ -68,7 +88,9 @@
 #'
 #' The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
 #' cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
-#' and the protection and waning assigned to each vaccination stratum.
+#' the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
+#' single year of age (`sia`, with `coverage_vaccinated` and `coverage_zero_dose` for the vaccinated and
+#' unvaccinated strata).
 #'
 #' @inheritSection build_transmission_history Reporting assumptions
 #'
@@ -93,8 +115,15 @@ custom_data_process_wrapper <- function(
     coverage_source = c("wuenic", "median"),
     seed_floor = 10,
     dtp_boosters = TRUE,
-    booster_since = 1980,
+    booster_since = "history",
     pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+    vaccine_duration_scale = 1,
+    long_term_protection_odds = 1,
+    infection_immunity_years = NULL,
+    sia_reach = "dynamice",
+    sia_never_reached = 0.077,
+    sia_zero_dose_reach = 0.65,
+    sia_max_coverage = 0.9,
     custom_migration = NA,
     custom_fertility = NA,
     custom_mortality = NA,
@@ -185,7 +214,8 @@ custom_data_process_wrapper <- function(
     vaccination_data_sia = datasets$sia_vaccination,
     year_start = year_start, year_end = year_end,
     coverage_source = coverage_source,
-    boosters = boosters
+    boosters = boosters,
+    proxy_iso = if (all(is.na(custom_routine_vaccination))) country_proxy(iso) else NA_character_
   )
 
   # ---- Generate Parameters from Case and Vaccine Data ----
@@ -210,7 +240,15 @@ custom_data_process_wrapper <- function(
     coverage_accuracy = coverage_accuracy,
     vaccine_waning = vaccine_waning,
     boosters = boosters,
-    booster_since = booster_since
+    booster_since = booster_start_years(boosters, iso, disease, booster_since,
+                                        routine_vaccination = datasets$routine_vaccination),
+    vaccine_duration_scale = vaccine_duration_scale,
+    long_term_protection_odds = long_term_protection_odds,
+    infection_immunity_years = infection_immunity_years,
+    sia_reach = sia_reach,
+    sia_never_reached = sia_never_reached,
+    sia_zero_dose_reach = sia_zero_dose_reach,
+    sia_max_coverage = sia_max_coverage
   )
 
   disease_value <- function(name) {
@@ -329,6 +367,13 @@ custom_data_process_wrapper <- function(
     vaccine_waning   = resolve_vaccine_waning(vaccine_waning, disease),
     coverage_source  = coverage_source,
     pertussis_vaccine = pertussis_vaccine,
+    vaccine_duration_scale = vaccine_duration_scale,
+    long_term_protection_odds = long_term_protection_odds,
+    sia_reach = sia_reach,
+    sia_never_reached = sia_never_reached,
+    sia_zero_dose_reach = sia_zero_dose_reach,
+    sia_max_coverage = sia_max_coverage,
+    infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,
     demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year
   )
 
@@ -338,7 +383,8 @@ custom_data_process_wrapper <- function(
     routine_coverage = cv_params$routine_coverage,
     dose_ages = cv_params$dose_ages,
     boosters = boosters,
-    vaccine_strata = cv_params$vaccine_strata$table
+    vaccine_strata = cv_params$vaccine_strata$table,
+    sia = cv_params$sia
   )
 
   packed_params

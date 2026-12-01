@@ -17,6 +17,8 @@
 #' @param aggregate_age Logical indicating whether to aggregate data from single-year age groups into custom age intervals (default is `TRUE`).
 #' @param new_age_breaks Numeric vector specifying the breakpoints used to aggregate single-year age groups into broader age bands. Default is `c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, Inf)`.
 #'
+#' @param ... Further arguments passed to [custom_data_process_wrapper()], for example `vaccine_duration_scale`,
+#'   `long_term_protection_odds`, `infection_immunity_years` or `burn_in_years`.
 #' @inheritParams custom_data_process_wrapper
 #'
 #' @return A named list containing structured parameters ready for use in the PREVAIL dynamic transmission model.
@@ -47,8 +49,9 @@ data_load_process_wrapper <- function(
     coverage_source = c("wuenic", "median"),
     seed_floor = 10,
     dtp_boosters = TRUE,
-    booster_since = 1980,
-    pertussis_vaccine = c("schedule", "acellular", "whole_cell")
+    booster_since = "history",
+    pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+    ...
 ) {
 
   custom_data_process_wrapper(
@@ -70,7 +73,8 @@ data_load_process_wrapper <- function(
     seed_floor = seed_floor,
     dtp_boosters = dtp_boosters,
     booster_since = booster_since,
-    pertussis_vaccine = match.arg(pertussis_vaccine)
+    pertussis_vaccine = match.arg(pertussis_vaccine),
+    ...
   )
 
 }

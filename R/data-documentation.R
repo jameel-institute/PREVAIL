@@ -82,16 +82,31 @@
 
 #' Supplementary Immunization Activities (SIA) Coverage Estimates
 #'
-#' Coverage estimates for SIAs from WHO and supplementary sources, as used in Shattock et al. (2024).
+#' Campaign coverage by single year of age. Measles, diphtheria and pertussis campaigns are built from the WHO WIISE
+#' campaign file: cancelled and postponed activities and routine activities are dropped (for diphtheria and pertussis
+#' also infant-only doses and under-five vaccination weeks), doses are those reported, else coverage times target,
+#' else coverage times the population in the target ages, and are spread over the target ages by population. The
+#' target ages are parsed from the age group text, with documented defaults where it cannot be read (listed in
+#' `data-raw/sia_campaign_age_defaults.csv`). For diphtheria and pertussis, doses are shared over the rounds recorded
+#' for one campaign, which gives persons reached. A WIISE measles campaign is dropped where VIMC has measles
+#' campaigns in that country-year, in which case VIMC's are used. Rubella, MenA and polio campaigns come from the
+#' campaign data used in Shattock et al. (2024), VIMC's measles, rubella and MenA campaigns from the same
+#' repository, and a few campaigns missing from WIISE from the literature
+#' (`data-raw/sia_campaigns_literature.csv`).
+#' Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
+#' everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
+#' EPI50 pipeline. Built by `data-raw/sia_campaigns.R`.
 #'
 #' @format A data frame with columns:
 #' - area: Country
 #' - year: Year
 #' - age: Age
-#' - coverage: Coverage
+#' - coverage: Doses over the population at that age, capped at 0.996
 #' - disease: Disease
 #' - vaccine: Vaccine
-#' @source Shattock et al., 2024, The Lancet. https://doi.org/10.1016/S0140-6736(24)00850-X
+#' - source: "wiise" (WHO campaign data), "vimc" (VIMC campaign coverage) or "literature"
+#' @source WHO WIISE campaign data; Shattock et al., 2024, The Lancet. https://doi.org/10.1016/S0140-6736(24)00850-X;
+#'   VIMC coverage from https://github.com/arranhamlet/epi50-vaccine-impact
 "VIMC_vaccination_sia"
 
 #' WHO Routine Infant Immunization Coverage (WUENIC)
@@ -165,14 +180,52 @@
 
 #' Documented Country Vaccine Introduction Years
 #'
-#' Years in which routine (or mass) vaccination started with the first dose, for countries where the evidence is of
-#' high or medium confidence. They replace the introduction year of [vaccination_pre1980_doc] for those countries.
-#' Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files.
+#' Years in which routine (or mass) vaccination started with the first dose (`dose` 1), or the second measles dose
+#' (`dose` 2), for countries where the evidence is of high or medium confidence. First-dose years replace the
+#' introduction year of [vaccination_pre1980_doc]; second-dose years start the MCV2 back-fill (see
+#' [backfill_pre1980_coverage()]).
+#' Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files, with national
+#' diphtheria and pertussis starts found since in `data-raw/dtp_introduction_years.csv` (diphtheria: France 1938,
+#' Australia 1940, New Zealand 1941, Japan 1948, Denmark 1950, Norway 1952; pertussis: Australia 1942, New Zealand
+#' 1960, Denmark 1961).
 #'
-#' @format A data frame with columns `iso3`, `disease`, `introduction_year`, `confidence` (`"high"` or `"medium"`),
-#'   `source` and `note`.
+#' @format A data frame with columns `iso3`, `disease`, `dose`, `introduction_year`, `confidence` (`"high"` or
+#'   `"medium"`),
+#'   `source`, `note` and `fell_before_first_report` (pertussis coverage fell after a 1970s vaccine scare, so the
+#'   1970 coverage of the doc is kept above the first reported value: Great Britain, Ireland, Sweden, West Germany).
 #' @source Sources are given by row in the `source` column.
 "vaccination_introduction_years"
+
+#' Parent, Predecessor or Neighbour of Countries Without Their Own Data
+#'
+#' Territories, successor states and countries the World Bank does not classify, each with the country used in its
+#' place. A country takes its proxy's WHO region or income group where it has none (see [country_region_income()]),
+#' and its proxy's routine coverage of a dose in the years before its own first report of that dose (see
+#' [borrow_proxy_coverage()]): Montenegro and Kosovo from Serbia, South Sudan from Sudan, Timor-Leste from Indonesia,
+#' territories from their parent state, and Andorra, Liechtenstein, the Holy See and Western Sahara from a neighbour.
+#' Built by `data-raw/pre1980_backfill.R` from `data-raw/country_proxies.csv`.
+#'
+#' @format A data frame with columns `iso3`, `proxy_iso3`, `relation` (state in free association, successor state,
+#'   territory or neighbour) and `note`.
+#' @source Political status as listed in the UN M49 standard and the WHO country list.
+"vaccination_country_proxies"
+
+#' Documented Limits on a Proxy Country's Coverage
+#'
+#' Upper limits on the coverage a country borrows from its proxy ([vaccination_country_proxies]) before its own first
+#' report, where its own coverage is documented to have been lower (see [borrow_proxy_coverage()]). South Sudan takes
+#' Sudan's national coverage before 2007, but the 2006 Southern Sudan Household Health Survey found 43.6\% DTP1,
+#' 24.0\% DTP3 and 43.3\% measles vaccination among children aged 12-23 months (card or mother's report; 10.3\% DTP3
+#' by card), against 55\% DTP3 for Sudan as a whole and 80-90\% in Sudan's WUENIC series. South Sudan's first WUENIC
+#' values (2007: DTP1 35\%, DTP3 25\%, MCV1 36\%) agree with the survey. The borrowed series is capped at the survey
+#' values, so it follows Sudan's lower coverage of the 1980s and holds the survey level from when Sudan's rises above
+#' it. Built by `data-raw/pre1980_backfill.R` from `data-raw/proxy_coverage_caps.csv`.
+#'
+#' @format A data frame with columns `iso3`, `disease`, `dose_order`, `coverage_percent`, `source` and `note`.
+#' @source Government of Southern Sudan Ministry of Health and Southern Sudan Centre for Census, Statistics and
+#'   Evaluation. Southern Sudan Household Health Survey 2006 report, Table CH.1; Mbabazi et al. Pan Afr Med J
+#'   2013;16:110.
+"vaccination_proxy_caps"
 
 #' Documented Coverage Overrides From 1980
 #'
@@ -187,19 +240,47 @@
 #' @source Sources are given by row in the `source` column.
 "vaccination_overrides"
 
+#' Start Years of DTP Booster Doses
+#'
+#' Documented years from which a country gave a pertussis-containing booster dose at a given age, used to set when
+#' each modelled booster starts (see [booster_start_years()]). A booster in the latest WHO schedule matches a row when
+#' its age is within `age_min` to `age_max`; for boosters without a row see [booster_start_years()]. Built by
+#' `data-raw/dtp_booster_history.R` from the pertussis vaccination history notes.
+#'
+#' @format A data frame with columns `disease`, `iso3`, `age_min`, `age_max` (years), `from_year`, `source` and
+#'   `note`.
+#' @source Sources are given by row in the `source` column.
+"dtp_booster_history"
+
+#' Year of the Switch to Acellular Pertussis Vaccine
+#'
+#' The first year acellular pertussis vaccine was used for the infant series, by country, used to split recent
+#' pertussis doses into whole-cell and acellular (see [recent_doses()]). Countries without a row keep the vaccine
+#' type of their latest WHO schedule in every year. Built by `data-raw/pertussis_ap_history.R` from the pertussis
+#' vaccination history notes; low-confidence years (Greece, Croatia) are left out.
+#'
+#' @format A data frame with columns `iso3`, `ap_from`, `confidence` and `source`.
+#' @source Sources are given by row in the `source` column.
+"pertussis_ap_history"
+
 #' Vaccine Efficacy and Duration Parameters
 #'
 #' Dose-specific efficacy and duration estimates for measles, diphtheria, and pertussis.
 #'
-#' For diphtheria and pertussis, `dose` is the number of doses received when the estimate applies: the first row
-#' (diphtheria 1, pertussis 3) is the three-dose primary series and the second (diphtheria 6, pertussis 5) the full
-#' schedule with boosters, used for booster doses (see [vaccine_strata_parameters()]). The pertussis rows tagged `DTP`
+#' For diphtheria and pertussis, `dose` is the number of doses received when the estimate applies (see
+#' [vaccine_strata_parameters()]). Pertussis has a three-dose primary series row (3) and a booster row (5).
+#' Diphtheria has rows for three doses (the primary series), four doses (one booster) and five or more, built by
+#' `data-raw/immunity_parameters.R`: the short-term stratum is antitoxin at or above 0.1 IU/mL, lasting on average
+#' 2.5, 10.3 and 25.1 years divided by log(2) (the time for the geometric mean to fall below 0.1 IU/mL, Kitamura et al.
+#' 2022, so that half have left by then); the long-term stratum is basic protection, which does not wane back to
+#' unvaccinated, with long-term protection 0.5, 0.7 and 0.9 (the share still at or above 0.01 IU/mL; Kitamura et al.
+#' 2022, Hammarlund et al. 2016). The pertussis rows tagged `DTP`
 #' come from studies of acellular vaccine. The rows tagged `DTwP` are the primary series of whole-cell vaccine, used
 #' where the country's schedule is whole-cell (see [select_pertussis_vaccine()]): the same protection as acellular
 #' (WHO position paper 2015) with the waning durations doubled (acellular priming roughly doubled the odds of pertussis
 #' against whole-cell priming, Schwartz et al. 2016; vaccine immunity lasts 4 to 12 years, Wendelboe et al. 2005).
-#' These whole-cell values are provisional, meant to be estimated by fitting to serosurveys. Sources are in the second
-#' sheet of `inst/extdata/data-raw/vaccine_protection.xlsx`.
+#' These whole-cell values are provisional, meant to be estimated by fitting to serosurveys. Sources of the other rows
+#' are in the second sheet of `inst/extdata/data-raw/vaccine_protection.xlsx`; the `source` column says which.
 #'
 #' @format A data frame with columns:
 #' - vaccine: Vaccine name (`DTwP`: whole-cell pertussis primary series)
@@ -208,12 +289,16 @@
 #' - value: Value of parameter
 #' - unit: Unit of measurement
 #' - dose: Dose number
+#' - source: Source of the row
 #' @source Literature estimates from peer-reviewed sources
 "vaccine_parameters"
 
 #' Disease Natural History Parameters
 #'
 #' Epidemiological parameters such as R0, incubation period, infectious period, and duration of immunity for key diseases.
+#'
+#' A `natural immunity waning period` of 0 means lifelong infection immunity: measles, and diphtheria (set by
+#' `data-raw/immunity_parameters.R`; Galazka 2000, Swart et al. 2016). Pertussis infection immunity lasts 10 years.
 #'
 #' @format A data frame with columns:
 #' - disease: Disease name

@@ -33,4 +33,9 @@ Everyone falls into one of four groups, which sum to one within each age group:
   \item{`immune_infection`}{Infected now or in the past (whether or not vaccinated).}
 }
 `susceptible` is the sum of the first two (effective susceptibility).
+
+Vaccine protection is also split by stratum: `immune_vaccine_short` and `immune_vaccine_long` are the parts of
+`immune_vaccine` in the short-term and long-term strata (for diphtheria, antitoxin at or above 0.1 IU/mL and basic
+protection; see [vaccine_strata_parameters()]), and `vaccinated_short` and `vaccinated_long` the shares of the age
+group in those strata whatever their infection history.
 }

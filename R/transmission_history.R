@@ -23,6 +23,13 @@
 #'   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.}
 #' }
 #'
+#' A year with no report is not a year with no cases. Missing years between two reported years take cases
+#' interpolated linearly between them, and years after the last report carry the last reported value forward (as
+#' routine coverage is carried forward); see [impute_missing_cases()]. A reported zero stays zero. Years before the
+#' first report have no cases. The imputed cases are seeded (and, under `"reported_cases_only"`, are the only
+#' infections) in the same way as reported ones; whether transmission is on is still set by reported cases only.
+#' Up to 0.2.0.9000 a missing year seeded no infections, as if zero cases had been reported.
+#'
 #' Seeded infections enter the exposed compartment, placed across ages and vaccination strata in proportion to the
 #' effective number of susceptibles on the day.
 #'
@@ -44,7 +51,8 @@
 #' @param seed_floor Minimum number of infections introduced each year under `"circulating_years"` (default 10).
 #'
 #' @return A list with `R0` and `tt_R0` (days), `seed_data` (long format, by single year of age), `tt_seeded`
-#'   (days), and `summary`, a data frame by year of reported cases, seeded infections and whether transmission was
+#'   (days), and `summary`, a data frame by year of reported cases (`NA` where none were reported), the cases used
+#'   (`cases_used`, with `cases_imputed` marking years filled in), seeded infections and whether transmission was
 #'   on.
 #' @keywords internal
 build_transmission_history <- function(case_reports, population, years, R0, disease,
@@ -65,7 +73,8 @@ build_transmission_history <- function(case_reports, population, years, R0, dise
     }
   }
   fraction <- expand_reporting_fraction(reporting_fraction, years)
-  infections_reported <- ifelse(is.na(reported), 0, round(reported / fraction))
+  cases_used <- impute_missing_cases(reported)
+  infections_reported <- ifelse(is.na(cases_used), 0, round(cases_used / fraction))
 
   pop_rows <- pmin(seq_len(n_years), nrow(population))
   pop_total <- unname(rowSums(population)[pop_rows]) * 1000
@@ -144,12 +153,38 @@ build_transmission_history <- function(case_reports, population, years, R0, dise
     summary = data.frame(
       year = years,
       reported_cases = reported,
+      cases_used = cases_used,
+      cases_imputed = is.na(reported) & !is.na(cases_used),
       reporting_fraction = fraction,
       seeded_infections = seeds,
       transmission_on = on,
       population = pop_total
     )
   )
+}
+
+#' Fill in Missing Years of Case Reports
+#'
+#' WHO case reports have gaps: a country that reports in most years may not report in some. A gap is not zero
+#' cases. Missing years between two reported years are interpolated linearly between them; missing years after the
+#' last report take the last reported value. Reported values, including zeros, are kept, and years before the first
+#' report stay missing.
+#'
+#' @param reported Reported cases by consecutive year, `NA` where nothing was reported.
+#'
+#' @return The cases with gaps filled, the same length as `reported`.
+#' @keywords internal
+impute_missing_cases <- function(reported) {
+  have <- which(!is.na(reported))
+  if (length(have) == 0) return(reported)
+  out <- reported
+  idx <- seq_along(reported)
+  fill <- idx > min(have) & is.na(reported)
+  if (any(fill)) {
+    out[fill] <- if (length(have) == 1) reported[have] else
+      stats::approx(have, reported[have], xout = idx[fill], method = "linear", rule = 2)$y
+  }
+  out
 }
 
 #' Diseases Treated as Circulating Every Year

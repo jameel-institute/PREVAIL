@@ -218,32 +218,46 @@ routine_dose_ages <- function(schedule, n_doses, years) {
 #' The model has one unvaccinated stratum (1) and two strata per dose. Dose `d` is given into its short-term
 #' stratum (index `2d + 1`), which wanes at `short_term_waning` into its long-term stratum (index `2d`), which in
 #' turn wanes at `long_term_waning` to unvaccinated.
-#' So short-term protection belongs on the odd strata and long-term protection on the even strata.
+#' So short-term protection belongs on the odd strata and long-term protection on the even strata. A waning duration
+#' of `Inf` means no waning: diphtheria's long-term strata never return to unvaccinated.
 #'
 #' In 0.1.0 the two were swapped, the row of the table was chosen by comparing the stratum index (not the dose) with
 #' the table's `dose`, so that both measles doses used the second-dose row and one pertussis stratum was given the
 #' sum of two rows (a protection of 1.75), and a single waning rate (the slowest in the table) was used for every
 #' stratum.
 #'
-#' The table has two rows of doses per disease (measles 1 and 2; diphtheria 1 and 6; pertussis 3 and 5). For
-#' measles each modelled dose uses its own row. For DTP the `dose` tag is the number of doses received when the
-#' estimate applies: the first row (diphtheria 1, pertussis 3) is the three-dose primary series and the second
-#' (diphtheria 6, pertussis 5) the full schedule including boosters. So the three primary doses (`n_primary`) get the
-#' first row and every booster (doses 4 to 6, see [dtp_booster_schedule()]) the second. That overstates protection
-#' after one or two primary doses, and after a first booster; values for partial courses belong in the table as their
-#' own rows, not in code.
+#' A dose takes the table row tagged with its own number where there is one. For measles (rows 1 and 2) that is every
+#' dose. For DTP the `dose` tag is the number of doses received when the estimate applies (diphtheria 3, 4 and 5;
+#' pertussis 3 and 5). A dose without its own row takes the first row if it is one of the `n_primary` primary doses
+#' and the last row if it is a booster (doses 4 to 6, see [dtp_booster_schedule()]): diphtheria doses 1 and 2 take the
+#' three-dose row and dose 6 the five-dose row, pertussis dose 4 the booster row. That overstates protection after one
+#' or two primary doses; values for partial courses belong in the table as their own rows, not in code.
+#'
+#' `duration_scale` multiplies every waning duration (short- and long-term) and `long_term_protection_odds`
+#' multiplies the odds of long-term protection, so that fitting can vary waning and long-term protection with one
+#' number each, keeping the differences between doses in the table.
 #'
 #' @param vaccine_parameters Vaccine parameter table for one disease, with columns `parameter`, `value`, `dose`.
 #' @param n_vacc Number of vaccination strata in the model.
 #' @param vaccine_waning Logical; if `FALSE` vaccine protection does not wane (both waning rates are zero and
 #'   everyone stays in the short-term stratum of their last dose).
-#' @param n_primary Number of doses in the primary series (3 for DTP), which take the table's first row while later
-#'   doses take its last. `NULL` (measles): each dose takes its own row, or the first row if it has none.
+#' @param n_primary Number of doses in the primary series (3 for DTP): doses without their own row take the table's
+#'   first row if primary and its last otherwise. `NULL` (measles): each dose takes its own row, or the first row if it
+#'   has none.
+#' @param duration_scale Multiplier on every waning duration in the table. Default 1.
+#' @param long_term_protection_odds Multiplier on the odds of long-term protection. Default 1.
 #'
 #' @return A list with `protection`, `short_term_waning` and `long_term_waning` (vectors of length `n_vacc`; waning
 #'   as daily probabilities) and `table`, a data frame describing each dose.
 #' @keywords internal
-vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning = TRUE, n_primary = NULL) {
+vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning = TRUE, n_primary = NULL,
+                                      duration_scale = 1, long_term_protection_odds = 1) {
+  if (length(duration_scale) != 1 || !is.finite(duration_scale) || duration_scale <= 0) {
+    stop("duration_scale must be a single positive number")
+  }
+  if (length(long_term_protection_odds) != 1 || !is.finite(long_term_protection_odds) || long_term_protection_odds <= 0) {
+    stop("long_term_protection_odds must be a single positive number")
+  }
 
   n_doses <- (n_vacc - 1) / 2
   protection <- short_w <- long_w <- rep(0, n_vacc)
@@ -260,18 +274,23 @@ vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning
   }
 
   rows <- lapply(seq_len(n_doses), function(d) {
-    table_dose <- if (!is.null(n_primary)) {
+    table_dose <- if (d %in% table_doses) {
+      d
+    } else if (!is.null(n_primary)) {
       if (d <= n_primary) min(table_doses) else max(table_doses)
-    } else if (d %in% table_doses) d else min(table_doses)
+    } else {
+      min(table_doses)
+    }
+    long_p <- get(table_dose, "long_term_protection")
     data.frame(
       dose = d,
       table_dose = table_dose,
       short_stratum = 2 * d + 1,
       long_stratum = 2 * d,
       short_term_protection = get(table_dose, "short_term_protection"),
-      long_term_protection = get(table_dose, "long_term_protection"),
-      short_term_waning_years = if (vaccine_waning) get(table_dose, "short_term_waning") else NA_real_,
-      long_term_waning_years = if (vaccine_waning) get(table_dose, "long_term_waning") else NA_real_
+      long_term_protection = long_term_protection_odds * long_p / (1 - long_p + long_term_protection_odds * long_p),
+      short_term_waning_years = if (vaccine_waning) duration_scale * get(table_dose, "short_term_waning") else NA_real_,
+      long_term_waning_years = if (vaccine_waning) duration_scale * get(table_dose, "long_term_waning") else NA_real_
     )
   })
   tab <- do.call(rbind, rows)
@@ -279,6 +298,7 @@ vaccine_strata_parameters <- function(vaccine_parameters, n_vacc, vaccine_waning
   protection[tab$short_stratum] <- tab$short_term_protection
   protection[tab$long_stratum] <- tab$long_term_protection
   if (vaccine_waning) {
+    # an infinite duration is no waning (1 / Inf = 0)
     short_w[tab$short_stratum] <- 1 / (tab$short_term_waning_years * 365)
     long_w[tab$long_stratum] <- 1 / (tab$long_term_waning_years * 365)
   }
@@ -311,6 +331,135 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
          none = FALSE)
 }
 
+#' Campaign Coverage of Vaccinated and Unvaccinated Children
+#'
+#' Campaign (SIA) coverage is doses over the target population. Given to every vaccination stratum alike, repeated
+#' campaigns took cohorts with 20-50\% routine coverage to 95\% or more ever vaccinated. The default rule
+#' (`rule = "dynamice"`) is that of DynaMICE, the LSHTM measles model of the Vaccine Impact Modelling Consortium
+#' (Auzenbergs et al. Lancet Glob Health 2023;11:e1194-204, Methods; code `SIAcov` in
+#' github.com/lshtm-vimc/dynamice, `vaccine2019_sia_adjBeta_mcv2_siaNever.F95`):
+#'
+#' * Campaign doses are distributed at random among the target population, except for a share `never_reached`
+#'   (7.7\%, the mean share of 1-year-olds in 92 low- and middle-income countries in 2010-19 who had none of DTP,
+#'   BCG, measles or polio vaccine; Cata-Preta et al. Vaccine 2021;39:4564-70) who are reached only once everybody
+#'   else has had a campaign dose. With `z` the share of the cohort with no dose and `h = never_reached`, the
+#'   reachable children all have coverage `c / (1 - h)`: the unvaccinated stratum takes `c / (1 - h) * (z - h) / z`
+#'   and the vaccinated strata `c / (1 - h)`. If `z <= h`, every dose goes to the vaccinated strata (`c / (1 - z)`),
+#'   and the unvaccinated stratum takes none. Both are capped at 1. A campaign with more doses than reachable
+#'   children (`c > 1 - h` where all are unvaccinated) also reaches the never-reached group.
+#' * Coverage above 1 (more doses than the target population) is set to 0.95, as DynaMICE does; lower coverage is
+#'   used as reported. The packaged campaign coverage ([VIMC_vaccination_sia]) is capped at EPI50's 0.996, so 0.996
+#'   and above count as above 1.
+#'
+#' DynaMICE applies the rule to the unvaccinated people in the whole target age range at the time of the campaign. The
+#' coverage here is fixed before the model is run, so `z` is worked out for each single-year birth cohort: the share
+#' without routine dose 1 (`routine_first`, counted from the year of age that contains `first_dose_age`, in which the
+#' model gives it to the cohort's unvaccinated) times the share missed by the cohort's earlier campaigns. Repeated
+#' campaigns therefore drive each cohort's unvaccinated share down to `never_reached`, and no further (unless a
+#' campaign has more doses than reachable children). The fixed never-reached group agrees with Lessler et al. (PLoS Med
+#' 2011;8:e1001110), who estimated that 7\% (Ghana), 23\% (Madagascar) and 31\% (Sierra Leone) of children were never
+#' accessible to routine or campaign vaccination.
+#'
+#' `rule = "capped"` keeps the rule of the previous version, for sensitivity: coverage is capped at `max_coverage`
+#' (0.9; post-campaign surveys find lower coverage than the administrative figures in 20 of 22 measles campaigns of
+#' 2019-24, Danovaro-Holliday et al. Vaccines 2024;12:1257), children with no dose are reached at `zero_dose_reach`
+#' (0.65) times the coverage of vaccinated children (Portnoy et al. Vaccine 2018;36:170-8: a mean 66\% of zero-dose
+#' children reached in 14 countries), and later campaigns reach the same zero-dose children as earlier ones. With
+#' `zero_dose_reach = NA` and `max_coverage = 0.996` it gives every stratum the same coverage, as up to 0.2.0.9000.
+#'
+#' @param sia Data frame of campaign coverage with columns `year`, `age` (single years) and `coverage` (proportion),
+#'   or `NULL`.
+#' @param rule `"dynamice"` (default) or `"capped"`.
+#' @param never_reached Share of each cohort reached by campaigns only after everyone else (`rule = "dynamice"`).
+#' @param zero_dose_reach Reach of children with no dose relative to vaccinated children (`rule = "capped"`). `NA`
+#'   gives every stratum the capped coverage.
+#' @param max_coverage Cap on campaign coverage (`rule = "capped"`).
+#' @param routine_first Coverage (proportion) of routine dose 1 by year, named by year, or `NULL` (no routine dose).
+#' @param first_dose_age Age (years) of routine dose 1: one value, or one per year named by year.
+#'
+#' @return `sia` with one row per year and age, `coverage` (after the cap of the rule), `coverage_vaccinated`, the
+#'   share of the vaccinated strata each campaign vaccinates, and `coverage_zero_dose`, the share of the
+#'   unvaccinated stratum.
+#' @keywords internal
+sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reached = 0.077,
+                                 zero_dose_reach = 0.65, max_coverage = 0.9, routine_first = NULL,
+                                 first_dose_age = 0.75) {
+  if (is.null(sia) || nrow(sia) == 0) return(sia)
+  rule <- match.arg(rule)
+  if (length(never_reached) != 1 || is.na(never_reached) || never_reached < 0 || never_reached >= 1) {
+    stop("sia_never_reached must be a single number in [0, 1)")
+  }
+  if (length(zero_dose_reach) != 1 || (!is.na(zero_dose_reach) && (zero_dose_reach < 0 || zero_dose_reach > 1))) {
+    stop("sia_zero_dose_reach must be NA or a single number between 0 and 1")
+  }
+  if (length(max_coverage) != 1 || is.na(max_coverage) || max_coverage <= 0 || max_coverage > 1) {
+    stop("sia_max_coverage must be a single number in (0, 1]")
+  }
+  sia <- as.data.frame(sia)
+  sia <- sia[!is.na(sia$coverage) & sia$coverage > 0, c("year", "age", "coverage"), drop = FALSE]
+  if (nrow(sia) == 0) return(sia)
+  sia <- stats::aggregate(coverage ~ year + age, data = sia, FUN = max)
+  sia <- sia[order(sia$year, sia$age), ]
+
+  if (rule == "dynamice") {
+    # the packaged campaign coverage is capped at EPI50's 0.996 (data-raw/sia_campaigns.R), which marks more doses
+    # than people
+    sia$coverage[sia$coverage >= 0.996] <- 0.95
+    h <- never_reached
+    # value of a by-year vector in a year (the nearest year outside its range)
+    at_year <- function(x, yr) {
+      if (length(x) == 1 && is.null(names(x))) return(x)
+      yrs <- as.numeric(names(x))
+      x[[which.min(abs(yrs - yr))]]
+    }
+    missed <- numeric(0)
+    sia$coverage_vaccinated <- 0
+    sia$coverage_zero_dose <- 0
+    for (i in seq_len(nrow(sia))) {
+      cohort <- sia$year[i] - sia$age[i]
+      key <- as.character(cohort)
+      routine <- 0
+      if (!is.null(routine_first) && length(routine_first) > 0) {
+        # the model gives routine dose 1 to the cohort's unvaccinated in the year of age that contains the dose age,
+        # whatever the order of the campaign within that year, so it counts from that year of age
+        dose_age <- at_year(first_dose_age, cohort)
+        if (sia$age[i] >= floor(dose_age)) routine <- at_year(routine_first, cohort + floor(dose_age))
+      }
+      before <- if (is.na(missed[key])) 1 else missed[[key]]
+      z <- (1 - routine) * before
+      c <- sia$coverage[i]
+      if (z <= h) {
+        zero <- 0
+        vacc <- if (z < 1) c / (1 - z) else 0
+      } else {
+        zero <- c / (1 - h) * (z - h) / z
+        vacc <- c / (1 - h)
+      }
+      sia$coverage_zero_dose[i] <- min(zero, 1)
+      sia$coverage_vaccinated[i] <- min(vacc, 1)
+      missed[key] <- before * (1 - sia$coverage_zero_dose[i])
+    }
+  } else {
+    sia$coverage <- pmin(sia$coverage, max_coverage)
+    sia$coverage_vaccinated <- sia$coverage
+    if (is.na(zero_dose_reach)) {
+      sia$coverage_zero_dose <- sia$coverage
+    } else {
+      reached <- numeric(0)
+      sia$coverage_zero_dose <- 0
+      for (i in seq_len(nrow(sia))) {
+        cohort <- as.character(sia$year[i] - sia$age[i])
+        before <- if (is.na(reached[cohort])) 0 else reached[[cohort]]
+        after <- max(before, zero_dose_reach * sia$coverage[i])
+        sia$coverage_zero_dose[i] <- if (before < 1) (after - before) / (1 - before) else 0
+        reached[cohort] <- after
+      }
+    }
+  }
+  rownames(sia) <- NULL
+  sia
+}
+
 #' Build the Vaccination Rate Array
 #'
 #' Converts routine coverage by dose and supplementary immunisation activity (SIA) coverage into the daily
@@ -324,12 +473,13 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 #'
 #' An SIA is applied in its year at the rate that reaches its coverage within the year, in every stratum that can
 #' still receive a dose. Its coverage by single year of age is averaged over the model age group, weighted by
-#' population, before it is converted to a rate.
+#' population, before it is converted to a rate. Where `sia` has `coverage_zero_dose` and `coverage_vaccinated`
+#' columns (see [sia_stratum_coverage()]), the unvaccinated and vaccinated strata take those coverages instead.
 #'
 #' @param routine_coverage Matrix from [routine_dose_coverage()].
 #' @param dose_ages Matrix from [routine_dose_ages()].
-#' @param sia Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), or
-#'   `NULL`.
+#' @param sia Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), and
+#'   optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.
 #' @param years Model years.
 #' @param n_vacc Number of vaccination strata.
 #' @param population Matrix of population by year (rows) and single year of age (columns, 0 to 100).
@@ -376,15 +526,21 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
     for (yr in unique(sia$year)) {
       y <- match(yr, years)
       this <- sia[sia$year == yr, , drop = FALSE]
-      by_age <- rep(0, 101)
-      cov_age <- tapply(this$coverage, pmin(this$age, 100), max)
-      by_age[as.integer(names(cov_age)) + 1] <- adjust_coverage_odds(as.numeric(cov_age), coverage_accuracy)
       pop <- population[min(y, nrow(population)), ]
       groups <- group_of_age(0:100)
-      coverage_group <- tapply(by_age * pop, groups, sum) / pmax(tapply(pop, groups, sum), 1e-12)
-      daily_group <- 1 - (1 - pmin(coverage_group, 0.99))^(1 / 365)
-      for (g in as.integer(names(daily_group))[daily_group > 0]) {
-        rate[g, eligible, y] <- 1 - (1 - rate[g, eligible, y]) * (1 - daily_group[[as.character(g)]])
+      daily <- function(coverage) {
+        by_age <- rep(0, 101)
+        cov_age <- tapply(coverage, pmin(this$age, 100), max)
+        by_age[as.integer(names(cov_age)) + 1] <- adjust_coverage_odds(as.numeric(cov_age), coverage_accuracy)
+        coverage_group <- tapply(by_age * pop, groups, sum) / pmax(tapply(pop, groups, sum), 1e-12)
+        1 - (1 - pmin(coverage_group, 0.99))^(1 / 365)
+      }
+      daily_group <- daily(if ("coverage_vaccinated" %in% names(this)) this$coverage_vaccinated else this$coverage)
+      daily_zero <- if ("coverage_zero_dose" %in% names(this)) daily(this$coverage_zero_dose) else daily_group
+      for (g in unique(groups)) {
+        k <- as.character(g)
+        p <- c(daily_zero[[k]], rep(daily_group[[k]], length(eligible) - 1))
+        rate[g, eligible, y] <- 1 - (1 - rate[g, eligible, y]) * (1 - p)
       }
     }
   }
@@ -412,21 +568,27 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
 #' antigen (DTwP, DTaP, Tdap): a school-age Td booster boosts diphtheria but not pertussis.
 #'
 #' WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the `coverage_dose` of each
-#' booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. A booster whose WHO
-#' dose has no coverage data for the country is left out (the United States, for example, reports only the 4th), as
-#' it would otherwise add strata that nobody enters.
+#' booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
+#' boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
+#' the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
+#' (`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it 0.95 times the coverage of the dose
+#' before it. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
+#' nobody received them.
 #'
 #' @param vaccination_schedule WHO schedule data (all countries or one).
 #' @param iso Country code.
 #' @param disease `"diphtheria"` or `"pertussis"`.
-#' @param routine_vaccination WHO routine coverage data, used to drop boosters without coverage. `NULL` keeps all.
+#'
+#' @param routine_vaccination WHO routine coverage data, used to flag boosters without coverage. `NULL` takes every
+#'   booster as reported.
 #'
 #' @return A data frame with one row per modelled booster: `dose` (4, 5, 6), `age` (years), `pertussis` (logical),
-#'   `coverage_dose` and `vaccine_codes`. Zero rows if the schedule has no boosters.
+#'   `coverage_dose`, `vaccine_codes` and `coverage_reported` (does WHO report coverage of `coverage_dose` for the
+#'   country). Zero rows if the schedule has no boosters.
 #' @keywords internal
 dtp_booster_schedule <- function(vaccination_schedule, iso, disease, routine_vaccination = NULL) {
   none <- data.frame(dose = integer(0), age = numeric(0), pertussis = logical(0), coverage_dose = integer(0),
-                     vaccine_codes = character(0))
+                     vaccine_codes = character(0), coverage_reported = logical(0))
   s <- as.data.frame(vaccination_schedule)
   if (!all(c("iso3", "year", "vaccine_code", "age_administered") %in% names(s))) return(none)
   s <- s[s$iso3 == iso & !is.na(s$age_administered) & grepl("^(DT|TD|DIP)", s$vaccine_code), , drop = FALSE]
@@ -449,14 +611,15 @@ dtp_booster_schedule <- function(vaccination_schedule, iso, disease, routine_vac
                            character(1))
   )
   if (identical(tolower(disease), "pertussis")) out <- out[out$pertussis, , drop = FALSE]
+  if (nrow(out) == 0) return(none)
+  out$coverage_reported <- TRUE
   rv <- as.data.frame(routine_vaccination)
   if (nrow(rv) && all(c("iso3", "vaccine", "coverage") %in% names(rv))) {
     reported <- unique(rv$vaccine[rv$iso3 == iso & !is.na(rv$coverage) & rv$coverage > 0])
-    out <- out[paste0("DIPHCV", out$coverage_dose) %in% reported, , drop = FALSE]
+    out$coverage_reported <- paste0("DIPHCV", out$coverage_dose) %in% reported
   }
-  if (nrow(out) == 0) return(none)
   out$dose <- 3L + seq_len(nrow(out))
-  out[, c("dose", "age", "pertussis", "coverage_dose", "vaccine_codes")]
+  out[, c("dose", "age", "pertussis", "coverage_dose", "vaccine_codes", "coverage_reported")]
 }
 
 #' Coverage of DTP Booster Doses
@@ -467,28 +630,93 @@ dtp_booster_schedule <- function(vaccination_schedule, iso, disease, routine_vac
 #' routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster was introduced recently, set
 #' `booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.
 #'
+#' A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
+#' takes `unreported_share` (0.95) of the coverage of the dose before it from `booster_since` on: where WHO does
+#' report booster coverage (2018 onwards), it is a median 94-96\% of DTP3 coverage (interquartile range about
+#' 81-100\%).
+#'
 #' @param routine_coverage Matrix from [routine_dose_coverage()] (proportions; doses 1 to 3 then the boosters).
 #' @param years Model years.
-#' @param booster_since First year in which boosters can be given before their coverage data start.
+#' @param booster_since First year in which boosters can be given before their coverage data start: one year for
+#'   every booster, or one per booster (doses 4 onwards, in order).
+#' @param reported Logical, one per booster: does WHO report its coverage? Default `TRUE` for all.
+#' @param unreported_share Coverage of a booster without reported coverage, as a share of the dose before it.
 #'
 #' @return `routine_coverage` with booster coverage filled in before its data, and no dose above the one before it.
 #' @keywords internal
-backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1980) {
+backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1980, reported = TRUE,
+                                      unreported_share = 0.95) {
   last <- attr(routine_coverage, "last_data_year")
   n_doses <- ncol(routine_coverage)
   if (n_doses <= 3) return(routine_coverage)
+  booster_since <- rep_len(booster_since, n_doses - 3)
+  reported <- rep_len(reported, n_doses - 3)
   for (d in 4:n_doses) {
+    if (!reported[d - 3]) {
+      routine_coverage[, d] <- ifelse(years >= booster_since[d - 3], unreported_share * routine_coverage[, d - 1], 0)
+      next
+    }
     with_data <- which(routine_coverage[, d] > 0 & routine_coverage[, 3] > 0)
     if (!length(with_data)) next
     first <- with_data[seq_len(min(3, length(with_data)))]
     share <- mean(routine_coverage[first, d] / routine_coverage[first, 3])
     before <- seq_len(min(with_data) - 1)
-    before <- before[years[before] >= booster_since]
+    before <- before[years[before] >= booster_since[d - 3]]
     routine_coverage[before, d] <- pmin(share * routine_coverage[before, 3], routine_coverage[before, d - 1])
   }
   for (d in 2:n_doses) routine_coverage[, d] <- pmin(routine_coverage[, d], routine_coverage[, d - 1])
   attr(routine_coverage, "last_data_year") <- last
   routine_coverage
+}
+
+#' Start Year of Each DTP Booster
+#'
+#' Booster coverage before WHO's data start in 2018 is back-filled from a start year (see
+#' [backfill_booster_coverage()]). With `booster_since = "history"` each booster takes the documented start year in
+#' [dtp_booster_history] for the disease, country and its scheduled age (for example the United Kingdom's preschool
+#' pertussis booster from 2001, Sweden's from 2007). A booster without a documented year starts in `default_year`
+#' (1980) in high- and upper-middle-income countries, and in low- and lower-middle-income countries in the first
+#' year with reported coverage of that booster (of any booster of the country if it has none reported; 2018, the
+#' first year of WHO's booster coverage data, if the country reports none). Most low- and lower-middle-income
+#' countries added the second-year, school-entry and adolescent boosters after 2005, and WHO recommended all three
+#' only in 2017 (WHO, Wkly Epidemiol Rec 2017;92:417-36), so a 1980 start gave school-age Td at DTP3 coverage to
+#' cohorts that never had it. A number gives every booster that year, as before.
+#'
+#' @param boosters Output of [dtp_booster_schedule()].
+#' @param iso Country code.
+#' @param disease Disease name.
+#' @param booster_since `"history"` or a year.
+#' @param history Booster history table. Default [dtp_booster_history].
+#' @param default_year Year used where the history has no row, in high- and upper-middle-income countries. Default
+#'   1980.
+#' @param routine_vaccination WHO routine coverage data, for the first year of reported booster coverage.
+#'
+#' @return One start year per booster.
+#' @keywords internal
+booster_start_years <- function(boosters, iso, disease, booster_since = "history",
+                                history = PREVAIL::dtp_booster_history, default_year = 1980,
+                                routine_vaccination = PREVAIL::WHO_vaccination_routine) {
+  n <- if (is.null(boosters)) 0 else nrow(boosters)
+  if (is.numeric(booster_since)) return(rep_len(booster_since, n))
+  if (!identical(booster_since, "history")) stop("booster_since must be \"history\" or a year")
+  h <- as.data.frame(history)
+  h <- h[h$iso3 == iso & tolower(h$disease) == tolower(disease), , drop = FALSE]
+  if (country_region_income(iso)$income %in% c("LIC", "LMIC")) {
+    rv <- as.data.frame(routine_vaccination)
+    rv <- rv[rv$iso3 == iso & grepl("^DIPHCV[4-6]$", rv$vaccine) & !is.na(rv$coverage) & rv$coverage > 0, ,
+             drop = FALSE]
+    first_any <- if (nrow(rv)) min(rv$year) else 2018
+    fallback <- vapply(seq_len(n), function(i) {
+      y <- rv$year[rv$vaccine == paste0("DIPHCV", boosters$coverage_dose[i])]
+      if (length(y)) min(y) else first_any
+    }, numeric(1))
+  } else {
+    fallback <- rep(default_year, n)
+  }
+  vapply(seq_len(n), function(i) {
+    hit <- h$from_year[boosters$age[i] >= h$age_min & boosters$age[i] <= h$age_max]
+    if (length(hit)) min(hit) else fallback[i]
+  }, numeric(1))
 }
 
 #' Whole-Cell or Acellular Pertussis Vaccine

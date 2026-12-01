@@ -11,7 +11,12 @@ test_that("protection is a proportion and short-term is at least long-term, for 
     # short-term strata (odd) wane at the short-term rate, long-term strata (even) at the long-term rate
     expect_true(all(s$short_term_waning[seq(3, n_vacc, 2)] > 0))
     expect_true(all(s$short_term_waning[c(1, seq(2, n_vacc, 2))] == 0))
-    expect_true(all(s$long_term_waning[seq(2, n_vacc, 2)] > 0))
+    # diphtheria's long-term strata do not wane (antitoxin above 0.01 IU/mL for decades)
+    if (disease == "diphtheria") {
+      expect_true(all(s$long_term_waning == 0))
+    } else {
+      expect_true(all(s$long_term_waning[seq(2, n_vacc, 2)] > 0))
+    }
     expect_true(all(s$long_term_waning[seq(1, n_vacc, 2)] == 0))
   }
 })

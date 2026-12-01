@@ -4,7 +4,7 @@
 #' @name prevail-globals
 #' @importFrom utils globalVariables
 #' @keywords internal
-utils::globalVariables(c(
+utils::globalVariables(c("last_wuenic", 
   "age", "age_administered", "age_group", "age_group_label", "age_years",
   "area", "cases", "coverage", "crude_death", "cum_lower", "cum_median",
   "cum_upper", "data", "death", "deaths", "dim1", "dim2", "dim3", "dim4",

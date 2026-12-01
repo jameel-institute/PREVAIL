@@ -22,12 +22,36 @@ test_that("boosters are the scheduled ages after the primary series, and only pe
   expect_equal(p2$coverage_dose, 5L)
 })
 
-test_that("boosters without WHO coverage data and adult doses are left out", {
+test_that("boosters without WHO coverage data are flagged and adult doses are left out", {
   s <- toy_schedule(c("DTAP", "DTAP", "DTAP", "DTAP", "TDAP_S", "TD_S"), c("M2", "M4", "M6", "M15", "Y11", "Y25"))
   routine <- data.frame(iso3 = "XXX", vaccine = c("DIPHCV4", "DIPHCV5"), coverage = c(90, NA))
   d <- PREVAIL:::dtp_booster_schedule(s, "XXX", "diphtheria", routine)
-  expect_equal(d$age, 1.25)
+  expect_equal(d$age, c(1.25, 11))
+  expect_equal(d$coverage_reported, c(TRUE, FALSE))
   expect_equal(nrow(PREVAIL:::dtp_booster_schedule(s[1:3, ], "XXX", "diphtheria")), 0)
+})
+
+test_that("a booster without coverage data takes 0.95 of the coverage of the dose before it", {
+  years <- 1995:2020
+  cov <- cbind(dose1 = rep(0.95, length(years)), dose2 = 0.9, dose3 = 0.85, dose4 = 0, dose5 = 0)
+  out <- PREVAIL:::backfill_booster_coverage(cov, years, booster_since = 2000, reported = c(FALSE, FALSE))
+  expect_equal(unname(out[years >= 2000, 4]), rep(0.95 * 0.85, 21))
+  expect_equal(unname(out[years >= 2000, 5]), rep(0.95^2 * 0.85, 21))
+  expect_true(all(out[years < 2000, 4:5] == 0))
+  # booster start years can differ by booster
+  out2 <- PREVAIL:::backfill_booster_coverage(cov, years, booster_since = c(2000, 2010), reported = FALSE)
+  expect_equal(unname(out2[years == 2005, 4:5]), c(0.95 * 0.85, 0))
+})
+
+test_that("France, Austria and Ireland get their scheduled boosters at 0.95 of DTP3 coverage", {
+  for (iso in c("FRA", "AUT", "IRL")) {
+    p <- cached_params(iso, "diphtheria", default_R0[["diphtheria"]])
+    b <- p$history$boosters
+    expect_gt(nrow(b), 0)
+    expect_false(any(b$coverage_reported))
+    rc <- p$history$routine_coverage
+    expect_equal(unname(rc["2015", "dose4"]), 0.95 * unname(rc["2015", "dose3"]))
+  }
 })
 
 test_that("booster coverage before its data is the same share of DTP3, from booster_since", {
@@ -39,11 +63,44 @@ test_that("booster coverage before its data is the same share of DTP3, from boos
   expect_equal(out[years >= 2018, ], cov[years >= 2018, ])
 })
 
-test_that("boosters take the table's booster row and the primary doses its first row", {
+test_that("each dose takes its own row of the table, else the primary or the last booster row", {
   vp <- PREVAIL::vaccine_parameters[PREVAIL::vaccine_parameters$disease == "diphtheria", ]
-  s <- PREVAIL:::vaccine_strata_parameters(vp, 11, vaccine_waning = TRUE, n_primary = 3)
-  expect_equal(s$table$table_dose, c(1, 1, 1, 6, 6))
-  expect_equal(s$protection, c(0, rep(c(0.5, 0.97), 3), rep(c(0.8, 0.99), 2)))
+  s <- PREVAIL:::vaccine_strata_parameters(vp, 13, vaccine_waning = TRUE, n_primary = 3)
+  expect_equal(s$table$table_dose, c(3, 3, 3, 4, 5, 5))
+  expect_equal(s$protection, c(0, rep(c(0.5, 0.97), 3), 0.7, 0.99, rep(c(0.9, 0.99), 2)))
+  # diphtheria: time above 0.1 IU/mL from Kitamura et al. 2022, and no return to the unvaccinated stratum
+  expect_equal(s$table$short_term_waning_years, c(2.5, 2.5, 2.5, 10.3, 25.1, 25.1) / log(2))
+  expect_true(all(s$long_term_waning == 0))
+  expect_true(all(s$short_term_waning[c(3, 5, 7, 9, 11, 13)] > 0))
+
+  pv <- PREVAIL::vaccine_parameters[PREVAIL::vaccine_parameters$disease == "pertussis" &
+                                      PREVAIL::vaccine_parameters$vaccine == "DTP", ]
+  sp <- PREVAIL:::vaccine_strata_parameters(pv, 11, vaccine_waning = TRUE, n_primary = 3)
+  expect_equal(sp$table$table_dose, c(3, 3, 3, 5, 5))
+})
+
+test_that("waning durations and long-term protection can be scaled", {
+  vp <- PREVAIL::vaccine_parameters[PREVAIL::vaccine_parameters$disease == "diphtheria", ]
+  base <- PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3)
+  s <- PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3, duration_scale = 2, long_term_protection_odds = 3)
+  expect_equal(s$short_term_waning, base$short_term_waning / 2)
+  expect_equal(s$table$long_term_protection[1], 0.75)  # odds 1 -> 3
+  expect_equal(s$table$long_term_protection[4], 0.7 * 3 / (0.3 + 0.7 * 3))
+  expect_equal(s$table$short_term_protection, base$table$short_term_protection)
+  expect_error(PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3, duration_scale = 0))
+  expect_error(PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3, long_term_protection_odds = -1))
+})
+
+test_that("infection immunity is lifelong for diphtheria by default and can be set", {
+  d <- cached_params("GBR", "diphtheria", default_R0[["diphtheria"]])
+  expect_equal(d$natural_immunity_waning, 0)
+  expect_equal(d$input_data$infection_immunity_years, Inf)
+  p <- cached_params("GBR", "pertussis", default_R0[["pertussis"]])
+  expect_equal(p$natural_immunity_waning, 1 / (10 * 365))
+  p50 <- cached_params("GBR", "pertussis", default_R0[["pertussis"]], infection_immunity_years = 50)
+  expect_equal(p50$natural_immunity_waning, 1 / (50 * 365))
+  pinf <- cached_params("GBR", "pertussis", default_R0[["pertussis"]], infection_immunity_years = Inf)
+  expect_equal(pinf$natural_immunity_waning, 0)
 })
 
 test_that("whole-cell pertussis uses its own primary-series rows and shares the booster row", {
@@ -80,4 +137,18 @@ test_that("the United Kingdom gets its pre-school and teenage boosters, and pert
 
   off <- cached_params("GBR", "diphtheria", default_R0[["diphtheria"]], dtp_boosters = FALSE)
   expect_equal(off$n_vacc, 7)
+})
+
+test_that("pertussis boosters start in their documented years", {
+  b <- data.frame(age = c(0.917, 4, 9))
+  expect_equal(PREVAIL:::booster_start_years(b, "NLD", "pertussis"), c(1953, 2001, 1980))
+  expect_equal(PREVAIL:::booster_start_years(b, "NLD", "diphtheria"), rep(1980, 3))
+  expect_equal(PREVAIL:::booster_start_years(b, "NLD", "pertussis", 1990), rep(1990, 3))
+  expect_length(PREVAIL:::booster_start_years(NULL, "NLD", "pertussis"), 0)
+
+  p <- cached_params("GBR", "pertussis", default_R0[["pertussis"]])
+  rc <- p$history$routine_coverage
+  # the preschool aP booster starts in 2001, not 1980
+  expect_equal(unname(rc["2000", "dose4"]), 0)
+  expect_gt(rc["2001", "dose4"], 0.5)
 })

@@ -32,7 +32,8 @@ Additions for fitting diphtheria and pertussis serosurveys.
   * Campaigns follow the rule of DynaMICE, the LSHTM measles model of VIMC (`sia_stratum_coverage()`, new
     arguments `sia_reach` and `sia_never_reached` of the wrappers; Auzenbergs et al. Lancet Glob Health 2023): doses
     go at random to the target population, except 7.7% of each cohort (`sia_never_reached`) who are reached only
-    once everyone else has had a campaign dose, and coverage above 1 is set to 0.95. The zero-dose share of a cohort
+    once everyone else has had a campaign dose, and coverage above 1 (0.996, the cap of the packaged data) is set to
+    0.95. The zero-dose share of a cohort
     is worked out from its routine dose 1 and earlier campaigns, so repeated campaigns take it down to 7.7% and no
     further. Given to every stratum alike and capped only at 0.996, repeated campaigns took cohorts with 20-50%
     routine coverage to 95-100% ever vaccinated in 58 countries (Chad, Somalia, DRC, Afghanistan, Haiti); under

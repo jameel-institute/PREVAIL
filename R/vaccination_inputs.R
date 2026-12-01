@@ -347,13 +347,14 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 #'   and the vaccinated strata `c / (1 - h)`. If `z <= h`, every dose goes to the vaccinated strata (`c / (1 - z)`),
 #'   and the unvaccinated stratum takes none. Both are capped at 1. A campaign with more doses than reachable
 #'   children (`c > 1 - h` where all are unvaccinated) also reaches the never-reached group.
-#' * Coverage above 1 (more doses than the target population) is set to 0.95, as DynaMICE does; coverage at or below
-#'   1 is used as reported.
+#' * Coverage above 1 (more doses than the target population) is set to 0.95, as DynaMICE does; lower coverage is
+#'   used as reported. The packaged campaign coverage ([VIMC_vaccination_sia]) is capped at EPI50's 0.996, so 0.996
+#'   and above count as above 1.
 #'
 #' DynaMICE applies the rule to the unvaccinated people in the whole target age range at the time of the campaign. The
 #' coverage here is fixed before the model is run, so `z` is worked out for each single-year birth cohort: the share
-#' without routine dose 1 (`routine_first`, counted for the share of the year of age past `first_dose_age`) times the
-#' share missed by the cohort's earlier campaigns. Repeated campaigns therefore drive each cohort's unvaccinated share
+#' without routine dose 1 (`routine_first`, counted from the year of age that contains `first_dose_age`, in which the
+#' model gives it to the cohort's unvaccinated) times the share missed by the cohort's earlier campaigns. Repeated campaigns therefore drive each cohort's unvaccinated share
 #' down to `never_reached`, and no further. The fixed never-reached group agrees with Lessler et al. (PLoS Med
 #' 2011;8:e1001110), who estimated that 7\% (Ghana), 23\% (Madagascar) and 31\% (Sierra Leone) of children were never
 #' accessible to routine or campaign vaccination.
@@ -400,7 +401,9 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
   sia <- sia[order(sia$year, sia$age), ]
 
   if (rule == "dynamice") {
-    sia$coverage[sia$coverage > 1] <- 0.95
+    # the packaged campaign coverage is capped at EPI50's 0.996 (data-raw/sia_campaigns.R), which marks more doses
+    # than people
+    sia$coverage[sia$coverage >= 0.996] <- 0.95
     h <- never_reached
     # value of a by-year vector in a year (the nearest year outside its range)
     at_year <- function(x, yr) {
@@ -416,9 +419,10 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
       key <- as.character(cohort)
       routine <- 0
       if (!is.null(routine_first) && length(routine_first) > 0) {
+        # the model gives routine dose 1 to the cohort's unvaccinated in the year of age that contains the dose age,
+        # whatever the order of the campaign within that year, so it counts from that year of age
         dose_age <- at_year(first_dose_age, cohort)
-        past_dose_age <- min(max(sia$age[i] + 1 - dose_age, 0), 1)
-        routine <- at_year(routine_first, cohort + floor(dose_age)) * past_dose_age
+        if (sia$age[i] >= floor(dose_age)) routine <- at_year(routine_first, cohort + floor(dose_age))
       }
       before <- if (is.na(missed[key])) 1 else missed[[key]]
       z <- (1 - routine) * before

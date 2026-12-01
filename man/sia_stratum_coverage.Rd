@@ -52,14 +52,15 @@ reachable children all have coverage `c / (1 - h)`: the unvaccinated stratum tak
 and the vaccinated strata `c / (1 - h)`. If `z <= h`, every dose goes to the vaccinated strata (`c / (1 - z)`),
 and the unvaccinated stratum takes none. Both are capped at 1. A campaign with more doses than reachable
 children (`c > 1 - h` where all are unvaccinated) also reaches the never-reached group.
-\item Coverage above 1 (more doses than the target population) is set to 0.95, as DynaMICE does; coverage at or below
-1 is used as reported.
+\item Coverage above 1 (more doses than the target population) is set to 0.95, as DynaMICE does; lower coverage is
+used as reported. The packaged campaign coverage ([VIMC_vaccination_sia]) is capped at EPI50's 0.996, so 0.996
+and above count as above 1.
 }
 
 DynaMICE applies the rule to the unvaccinated people in the whole target age range at the time of the campaign. The
 coverage here is fixed before the model is run, so `z` is worked out for each single-year birth cohort: the share
-without routine dose 1 (`routine_first`, counted for the share of the year of age past `first_dose_age`) times the
-share missed by the cohort's earlier campaigns. Repeated campaigns therefore drive each cohort's unvaccinated share
+without routine dose 1 (`routine_first`, counted from the year of age that contains `first_dose_age`, in which the
+model gives it to the cohort's unvaccinated) times the share missed by the cohort's earlier campaigns. Repeated campaigns therefore drive each cohort's unvaccinated share
 down to `never_reached`, and no further. The fixed never-reached group agrees with Lessler et al. (PLoS Med
 2011;8:e1001110), who estimated that 7\% (Ghana), 23\% (Madagascar) and 31\% (Sierra Leone) of children were never
 accessible to routine or campaign vaccination.

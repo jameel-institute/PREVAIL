@@ -110,6 +110,8 @@ test_that("campaigns follow DynaMICE: doses at random except a never-reached 7.7
   sia <- data.frame(year = c(2000, 2002, 2004), age = c(1, 3, 5), coverage = c(1.2, 0.8, 0.8))
   out <- sia_stratum_coverage(sia)
   expect_equal(out$coverage[1], 0.95)                      # more doses than children: 0.95, as DynaMICE
+  # the packaged coverage is capped at 0.996, which marks more doses than children too
+  expect_equal(sia_stratum_coverage(data.frame(year = 2000, age = 1, coverage = 0.996))$coverage, 0.95)
   expect_equal(out$coverage_zero_dose[1], 0.95)
   # the same cohort (born 1999) again in 2002: 5% left with no dose, below 7.7%, so all doses go to the vaccinated
   expect_equal(out$coverage_zero_dose[2], 0)

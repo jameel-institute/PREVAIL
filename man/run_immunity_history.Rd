@@ -19,6 +19,7 @@ run_immunity_history(
   seed = 1,
   keep_params = FALSE,
   snapshot_years = NULL,
+  burn_in_years = "default",
   ...
 )
 }
@@ -37,6 +38,10 @@ run_immunity_history(
 which mainly sets where in its epidemic cycle a setting is at the end.}
 
 \item{keep_params}{Logical; return the parameter list too? Default `FALSE`.}
+
+\item{burn_in_years}{Years of endemic transmission without vaccination run before the first year, so that people
+alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
+for diphtheria and pertussis, 0 (none) for measles.}
 
 \item{snapshot_years}{Years at whose start to record immunity by age (as in `by_age`), for example the years of
 several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.

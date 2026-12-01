@@ -40,6 +40,12 @@ Additions for fitting diphtheria and pertussis serosurveys.
   odds of long-term vaccine protection) and `infection_immunity_years` (`Inf` for lifelong; `NULL` uses the table).
   They are recorded in the run's `assumptions`. `data_load_process_wrapper()` passes further arguments on with `...`.
 * `write_immunity_json()` writes `null` for a waning duration that is infinite.
+* Endemic burn-in before 1950. New argument `burn_in_years` in `run_immunity_history()` (default 100 years for
+  diphtheria and pertussis, none for measles): the model is run before 1950 with the 1950 population, no vaccination
+  and transmission at `R0`, and the run starts from each age group's resulting immunity (`endemic_burn_in()`).
+  Without it everyone alive in 1950 started susceptible and the first epidemic overshot the endemic state (98% of
+  every age group of the United Kingdom infected with diphtheria by 1951 at R0 4). Measles keeps no burn-in: at its
+  R0 the overshoot gives nearly the same state within a few years.
 * Missing case years are no longer zero cases. A year with no WHO report between two reported years takes cases
   interpolated linearly between them, and years after the last report carry the last reported value forward, as
   coverage is; a reported zero stays zero (`impute_missing_cases()`). This applies to every disease and to both

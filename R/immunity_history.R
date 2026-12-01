@@ -186,6 +186,9 @@ summarise_immunity <- function(state, params, R0) {
 #' @param seed Seed for the model's random number stream. Different seeds give different stochastic histories,
 #'   which mainly sets where in its epidemic cycle a setting is at the end.
 #' @param keep_params Logical; return the parameter list too? Default `FALSE`.
+#' @param burn_in_years Years of endemic transmission without vaccination run before the first year, so that people
+#'   alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
+#'   for diphtheria and pertussis, 0 (none) for measles.
 #' @param snapshot_years Years at whose start to record immunity by age (as in `by_age`), for example the years of
 #'   several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
 #'   Default `NULL`, none.
@@ -237,6 +240,7 @@ run_immunity_history <- function(iso, disease, R0,
                                  seed = 1,
                                  keep_params = FALSE,
                                  snapshot_years = NULL,
+                                 burn_in_years = "default",
                                  ...) {
 
   transmission_history <- match.arg(transmission_history)
@@ -248,6 +252,9 @@ run_immunity_history <- function(iso, disease, R0,
     reporting_fraction = reporting_fraction, coverage_accuracy = coverage_accuracy,
     vaccine_waning = vaccine_waning, coverage_source = coverage_source, seed_floor = seed_floor, ...
   )
+
+  burn_in_years <- resolve_burn_in_years(burn_in_years, disease)
+  params <- endemic_burn_in(params, R0 = R0, years = burn_in_years, seed = seed)
 
   year_start <- params$input_data$year_start
   year_end <- params$input_data$year_end
@@ -335,6 +342,7 @@ run_immunity_history <- function(iso, disease, R0,
       vaccine_duration_scale = params$input_data$vaccine_duration_scale,
       long_term_protection_odds = params$input_data$long_term_protection_odds,
       infection_immunity_years = params$input_data$infection_immunity_years,
+      burn_in_years = burn_in_years,
       coverage_source = coverage_source,
       seed_floor = seed_floor,
       demography_last_year = params$input_data$demography_last_year

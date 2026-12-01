@@ -53,9 +53,10 @@ A list of class `prevail_immunity_history` with:
   \item{`summary`}{`reff` (the effective reproduction number at `R0`, see [effective_reproduction_number()]),
   `population`, `susceptible` (effective susceptibility), `vaccinated` and `infected`.}
   \item{`by_age`}{Immunity by age group and source; see [summarise_immunity()].}
-  \item{`infections`}{By year: modelled infections (all ages and under five), reported cases, the reporting
-  fraction this implies (reported cases over modelled infections), seeded infections and whether transmission was
-  on.}
+  \item{`infections`}{By year: modelled infections (all ages and under five), reported cases (`NA` in years
+  without a report), the cases used for seeding (`cases_used`: missing years filled in, see
+  [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
+  seeded infections and whether transmission was on.}
   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
   `year` column first, or `NULL` if none were asked for.}

@@ -29,11 +29,25 @@ test_that("reported cases only: transmission stops at the first reported case an
                                             transmission_history = "reported_cases_only")
   expect_equal(h$R0, c(15, 0))
   expect_equal(h$tt_R0, c(0, 2 * 365))
-  expect_equal(h$summary$seeded_infections, c(0, 0, 100, 0, 40, 0))
+  # 2005 is not reported, so the last report (40) is carried forward
+  expect_equal(h$summary$seeded_infections, c(0, 0, 100, 0, 40, 40))
   # pulses last one day
-  expect_equal(h$tt_seeded, c(0, 730, 731, 1460, 1461))
+  expect_equal(h$tt_seeded, c(0, 730, 731, 1460, 1461, 1825, 1826))
   per_slice <- tapply(h$seed_data$value, h$seed_data$dim4, sum)
-  expect_equal(as.numeric(per_slice), c(1, 100, 0, 40, 0))
+  expect_equal(as.numeric(per_slice), c(1, 100, 0, 40, 0, 40, 0))
+})
+
+test_that("missing case years are interpolated, not taken as zero", {
+  expect_equal(PREVAIL:::impute_missing_cases(c(NA, 10, NA, NA, 40, 0, NA)), c(NA, 10, 20, 30, 40, 0, 0))
+  expect_equal(PREVAIL:::impute_missing_cases(c(NA, 5, NA)), c(NA, 5, 5))
+  expect_equal(PREVAIL:::impute_missing_cases(c(NA, NA)), c(NA, NA))
+  reports <- data.frame(year = c(2000, 2001, 2003, 2004), cases = c(10, 100, 300, 0))
+  h <- PREVAIL:::build_transmission_history(reports, population, years, R0 = 15, disease = "measles",
+                                            transmission_history = "reported_cases_only")
+  # 2002 is missing (interpolated to 200); 2004 is a reported zero; 2005 carries 2004's zero forward
+  expect_equal(h$summary$seeded_infections, c(10, 100, 200, 300, 0, 0))
+  expect_equal(h$summary$cases_imputed, c(FALSE, FALSE, TRUE, FALSE, FALSE, TRUE))
+  expect_true(is.na(h$summary$reported_cases[3]))
 })
 
 test_that("a reporting fraction scales the seeded infections", {
@@ -64,7 +78,10 @@ test_that("the original assumption is reproduced for the United Kingdom", {
   reported <- PREVAIL::WHO_disease_reports
   reported <- reported[reported$iso3 == "GBR" & reported$disease_short == "measles" & !is.na(reported$cases) & reported$year < 2025, ]
   pulses <- apply(p$seeded, 4, sum)
-  expect_equal(sum(pulses[-1]), sum(reported$cases))
+  tr <- p$history$transmission
+  # reported years seed exactly their cases; missing years are filled in
+  expect_equal(sum(pulses[-1]), sum(round(tr$cases_used), na.rm = TRUE))
+  expect_equal(sum(tr$cases_used[!tr$cases_imputed & tr$year < 2025], na.rm = TRUE), sum(reported$cases))
   expect_equal(p$input_data$transmission_history, "reported_cases_only")
 })
 

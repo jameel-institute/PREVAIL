@@ -40,7 +40,8 @@ to be circulating. Default 2.}
 }
 \value{
 A list with `R0` and `tt_R0` (days), `seed_data` (long format, by single year of age), `tt_seeded`
-  (days), and `summary`, a data frame by year of reported cases, seeded infections and whether transmission was
+  (days), and `summary`, a data frame by year of reported cases (`NA` where none were reported), the cases used
+  (`cases_used`, with `cases_imputed` marking years filled in), seeded infections and whether transmission was
   on.
 }
 \description{
@@ -67,6 +68,13 @@ chosen with `transmission_history`:
   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.}
 }
+
+A year with no report is not a year with no cases. Missing years between two reported years take cases
+interpolated linearly between them, and years after the last report carry the last reported value forward (as
+routine coverage is carried forward); see [impute_missing_cases()]. A reported zero stays zero. Years before the
+first report have no cases. The imputed cases are seeded (and, under `"reported_cases_only"`, are the only
+infections) in the same way as reported ones; whether transmission is on is still set by reported cases only.
+Up to 0.2.0.9000 a missing year seeded no infections, as if zero cases had been reported.
 
 Seeded infections enter the exposed compartment, placed across ages and vaccination strata in proportion to the
 effective number of susceptibles on the day.

@@ -24,6 +24,12 @@ Additions for fitting diphtheria and pertussis serosurveys.
       NIC 1998 return).
     * Two Russian adult Td campaign years (1993-94) from the literature are added, with the other 1990s Newly
       Independent States placeholders left out (`data-raw/sia_campaigns_literature.csv`).
+* Missing case years are no longer zero cases. A year with no WHO report between two reported years takes cases
+  interpolated linearly between them, and years after the last report carry the last reported value forward, as
+  coverage is; a reported zero stays zero (`impute_missing_cases()`). This applies to every disease and to both
+  `transmission_history` options (under `"reported_cases_only"` a missing year used to give no infections at all).
+  Whether transmission is on is still set by reported years only. The `infections` table of `run_immunity_history()`
+  has a new column `cases_used`.
 * Routine coverage before 1980 is back-filled by a simpler, documented rule (replacing the one-row ramp from
   `vaccination_pre1980`, which is no longer used).
   * From 1980, WUENIC as is, with documented antigen-specific overrides in the new `vaccination_overrides`: United

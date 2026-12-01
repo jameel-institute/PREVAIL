@@ -2,6 +2,11 @@
 
 Additions for fitting diphtheria and pertussis serosurveys.
 
+* Routine and campaign coverage fixes from an audit of every country and disease:
+  * The Cook Islands and Niue, which the World Bank does not classify, and territories without a WHO region take
+    the region or income group of a parent, predecessor or neighbour (new `vaccination_country_proxies`), so they
+    run.
+
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the
     routine schedule (2 for measles and rubella, 3 for diphtheria and pertussis, 4 for polio). PREVAIL gives a

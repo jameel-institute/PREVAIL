@@ -54,26 +54,63 @@ apply_coverage_overrides <- function(processed_vaccination, overrides, disease, 
   pv[order(pv$year)]
 }
 
+#' Parent, Predecessor or Neighbour Country Used as a Proxy
+#'
+#' @param iso 3-letter ISO country code.
+#' @param proxies Table like [vaccination_country_proxies].
+#' @return The proxy's ISO code, or `NA` if the country has none.
+#' @keywords internal
+country_proxy <- function(iso, proxies = PREVAIL::vaccination_country_proxies) {
+  p <- proxies$proxy_iso3[proxies$iso3 == iso]
+  if (length(p)) p[1] else NA_character_
+}
+
+#' WHO Region and Income Group of a Country
+#'
+#' The WHO region from [get_WHO_region()] and the World Bank income group from [get_income_group()]. A country with
+#' neither (territories, and the Cook Islands and Niue, which the World Bank does not classify) takes the missing one
+#' from its parent, predecessor or neighbour in [vaccination_country_proxies].
+#'
+#' @param iso 3-letter ISO country code.
+#' @param proxies Table like [vaccination_country_proxies].
+#' @return A list with `region` (for example `"EUR"`) and `income` (`"HIC"`, `"UMIC"`, `"LMIC"` or `"LIC"`), either
+#'   `NA` if neither the country nor its proxy has one.
+#' @keywords internal
+country_region_income <- function(iso, proxies = PREVAIL::vaccination_country_proxies) {
+  region <- suppressWarnings(get_WHO_region(iso))
+  income <- suppressWarnings(as.character(get_income_group(iso)))
+  proxy <- country_proxy(iso, proxies)
+  if (!is.na(proxy)) {
+    if (is.na(region)) region <- suppressWarnings(get_WHO_region(proxy))
+    if (is.na(income)) income <- suppressWarnings(as.character(get_income_group(proxy)))
+  }
+  list(region = region, income = income)
+}
+
 #' Introduction Year, 1970 Coverage and Starting Coverage for a Country
 #'
-#' Looks up the method doc row for the country's WHO region and income group, and replaces its introduction year with
-#' a documented country year where there is one.
+#' Looks up the method doc row for the country's WHO region and income group (see [country_region_income()]), and
+#' replaces its introduction year with a documented country year where there is one.
 #'
 #' @param disease Disease name (lowercase).
 #' @param iso 3-letter ISO country code.
 #' @param doc Table like [vaccination_pre1980_doc].
 #' @param introduction_years Table like [vaccination_introduction_years].
+#' @param proxies Table like [vaccination_country_proxies].
 #'
-#' @return A list with `introduction_year`, `coverage_1970` and `starting_coverage` (percent), or `NULL` if the doc
-#'   has no row for the country.
+#' @return A list with `introduction_year`, `coverage_1970` and `starting_coverage` (percent), or `NULL` if the
+#'   country has no WHO region or income group or the doc has no row for it.
 #' @keywords internal
-pre1980_assumptions <- function(disease, iso, doc, introduction_years) {
+pre1980_assumptions <- function(disease, iso, doc, introduction_years,
+                                proxies = PREVAIL::vaccination_country_proxies) {
   income_names <- c("Low Income" = "LIC", "Lower-Middle Income" = "LMIC", "Upper-Middle Income" = "UMIC",
                     "High Income" = "HIC")
+  group <- country_region_income(iso, proxies)
+  if (is.na(group$region) || is.na(group$income)) return(NULL)
   row <- doc[doc$disease == tolower(disease) &
-               doc$who_region == paste0(get_WHO_region(iso), "O") &
-               income_names[doc$income_group] == as.character(get_income_group(iso)), , drop = FALSE]
-  if (nrow(row) == 0) return(NULL)
+               doc$who_region == paste0(group$region, "O") &
+               income_names[doc$income_group] %in% group$income, , drop = FALSE]
+  if (nrow(row) == 0 || is.na(row$introduction_year[1])) return(NULL)
   row <- row[1, ]
   out <- list(introduction_year = row$introduction_year, coverage_1970 = row$coverage_1970_percent,
               starting_coverage = row$starting_coverage_percent, source = "doc")

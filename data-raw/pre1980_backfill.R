@@ -1,5 +1,5 @@
 # Builds the packaged data for the pre-1980 routine coverage back-fill:
-#   vaccination_pre1980_doc, vaccination_introduction_years, vaccination_overrides.
+#   vaccination_pre1980_doc, vaccination_introduction_years, vaccination_overrides, vaccination_country_proxies.
 # Run from the package root: source("data-raw/pre1980_backfill.R")
 # Inputs (copied here from the vaccination history work): method_doc_pre1980_tables.csv and
 # measles_history.csv, diphtheria_history.csv, pertussis_history.csv.
@@ -88,6 +88,11 @@ swe <- data.frame(iso3 = "SWE", disease = "pertussis", year = c(1980L, 1995L), c
 vaccination_overrides <- rbind(both_doses(gbr), both_doses(irl), both_doses(swe))
 rownames(vaccination_overrides) <- NULL
 
-for (name in c("vaccination_pre1980_doc", "vaccination_introduction_years", "vaccination_overrides")) {
+# ---- parent, predecessor or neighbour of countries without their own region, income group or early data ----
+vaccination_country_proxies <- read.csv("data-raw/country_proxies.csv", stringsAsFactors = FALSE)
+stopifnot(!anyDuplicated(vaccination_country_proxies$iso3), all(nzchar(vaccination_country_proxies$note)))
+
+for (name in c("vaccination_pre1980_doc", "vaccination_introduction_years", "vaccination_overrides",
+               "vaccination_country_proxies")) {
   save(list = name, file = file.path("data", paste0(name, ".rda")), compress = "xz", version = 2)
 }

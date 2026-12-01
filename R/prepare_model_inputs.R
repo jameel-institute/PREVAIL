@@ -155,6 +155,7 @@ prepare_model_inputs <- function(
       coverage_source = coverage_source
     )
     booster_routine <- booster_routine[booster_routine$dose_order %in% boosters$coverage_dose & booster_routine$coverage > 0, ]
+    booster_routine <- drop_coverage_glitches(booster_routine)
     booster_routine$dose_order <- boosters$dose[match(booster_routine$dose_order, boosters$coverage_dose)]
     routine <- rbind(routine[is.na(routine$dose_order) | routine$dose_order <= 3, ], booster_routine, fill = TRUE)
   }

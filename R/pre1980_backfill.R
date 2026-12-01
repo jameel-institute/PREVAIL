@@ -303,3 +303,23 @@ borrow_proxy_coverage <- function(routine, proxy_routine) {
   if (nrow(add) == 0) return(pv)
   data.table::rbindlist(list(pv, add), use.names = TRUE, fill = TRUE)[order(year)]
 }
+
+#' Drop One-Year Drops in Reported Coverage
+#'
+#' Booster coverage comes from administrative and official figures where WUENIC has none, and some of these fall for
+#' a single year and recover the next (Armenia's 4th diphtheria dose: 92\% in 2019, 4\% in 2020, back in 2021). A
+#' value less than half of both the previous and the next year's value of the same dose is taken as a reporting error
+#' and dropped, so the year is interpolated between its neighbours.
+#'
+#' @param routine Processed routine coverage with columns `year`, `dose_order` and `coverage`.
+#' @return `routine` without the one-year drops.
+#' @keywords internal
+drop_coverage_glitches <- function(routine) {
+  pv <- data.table::as.data.table(routine)
+  if (nrow(pv) < 3) return(pv)
+  pv <- pv[order(pv$dose_order, pv$year)]
+  key <- paste(pv$dose_order, pv$year)
+  value <- function(dy) pv$coverage[match(paste(pv$dose_order, pv$year + dy), key)]
+  glitch <- !is.na(value(-1)) & !is.na(value(1)) & pv$coverage < 0.5 * value(-1) & pv$coverage < 0.5 * value(1)
+  pv[!glitch]
+}

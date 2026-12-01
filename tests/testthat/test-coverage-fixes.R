@@ -93,3 +93,13 @@ test_that("DTP ramps start no later than the EPI in 1974", {
     expect_lt(max(diff(rc[as.character(1970:1981), 1])), 0.3, label = iso)
   }
 })
+
+test_that("a one-year drop in booster coverage is treated as missing", {
+  pv <- data.table::data.table(year = c(2019:2022, 2019:2021), dose_order = c(4, 4, 4, 4, 5, 5, 5),
+                               coverage = c(92, 4, 90, 91, 80, 30, 35))
+  out <- drop_coverage_glitches(pv)
+  expect_false(any(out$dose_order == 4 & out$year == 2020))
+  expect_equal(nrow(out), 6)
+  rc <- audit_coverage("ARM", "diphtheria", year_end = 2023)
+  expect_gt(rc["2020", 4], 0.8)
+})

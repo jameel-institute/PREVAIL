@@ -4,8 +4,24 @@
 
 Additions for fitting diphtheria and pertussis serosurveys.
 
+- `WHO_vaccination_routine` is updated to the WUENIC 2025 revision (WHO
+  and UNICEF, released 15 July 2026), which reports coverage for
+  1980-2025 (the packaged data ended in 2023, with 2024 and later
+  carried forward). 222 countries and territories gain 2024 and 2025
+  WUENIC; administrative and official figures now run to 2025. Only the
+  last WUENIC year is carried forward from 2026. The revision also
+  revises earlier years (by more than 5 points in Tajikistan,
+  Kazakhstan, Azerbaijan, Angola, Lao PDR, Somalia and Honduras, among
+  others). WHO no longer publishes the polio 3rd dose (`POL3`) or the
+  earlier meningococcal A code (`MENA_C`; `MEN_A_CONJ` now carries
+  WUENIC), and has dropped four development-group aggregates; polio is
+  not modelled. The dataset is built by the new
+  `data-raw/WHO_vaccination_routine.R` from
+  `inst/extdata/data-raw/coverage-data.xlsx`.
+
 - Routine and campaign coverage fixes from an audit of every country and
   disease:
+
   - The Cook Islands and Niue, which the World Bank does not classify,
     and territories without a WHO region take the region or income group
     of a parent, predecessor or neighbour (new
@@ -94,13 +110,15 @@ Additions for fitting diphtheria and pertussis serosurveys.
     earliest (Finland 2016, Canada 2012, France 2010), so cohorts that
     had two doses from 1982-96 had one. Elsewhere MCV2 starts at its
     first report.
-  - After a vaccine’s last WUENIC year (2023 in the packaged release)
-    its last WUENIC value is carried forward, and administrative and
-    official figures for 2024 are no longer used (they moved coverage by
-    more than 5 points in Azerbaijan, Madagascar, Sudan, Syria,
-    Nicaragua and San Marino). A WUENIC 2024 release would replace this.
+  - After a vaccine’s last WUENIC year its last WUENIC value is carried
+    forward, and administrative and official figures after it are no
+    longer used (for 2024 they moved coverage by more than 5 points in
+    Azerbaijan, Madagascar, Sudan, Syria, Nicaragua and San Marino). A
+    later WUENIC release replaces this.
+
 - Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now
   built by `data-raw/sia_campaigns.R`.
+
   - The table came from the EPI50 pipeline, which counts fully
     vaccinated persons: campaign doses were divided by the routine
     schedule (2 for measles and rubella, 3 for diphtheria and pertussis,
@@ -133,9 +151,11 @@ Additions for fitting diphtheria and pertussis serosurveys.
     - Two Russian adult Td campaign years (1993-94) from the literature
       are added, with the other 1990s Newly Independent States
       placeholders left out (`data-raw/sia_campaigns_literature.csv`).
+
 - Diphtheria immunity, rebuilt on the existing strata (see
   [`?vaccine_parameters`](https://jameel-institute.github.io/PREVAIL/reference/vaccine_parameters.md)
   and `data-raw/immunity_parameters.R`):
+
   - The short-term stratum of a dose is antitoxin at or above 0.1 IU/mL.
     Its mean duration now depends on the number of doses: 3.6 years
     after the primary series, 14.9 after one booster and 36.2 after two
@@ -154,6 +174,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
     maintained by repeated exposure, and 82% of Dutch adults born before
     vaccination still had at least 0.01 IU/mL in 2006-07 (Swart et
     al. 2016).
+
 - New arguments for fitting, in
   [`custom_data_process_wrapper()`](https://jameel-institute.github.io/PREVAIL/reference/custom_data_process_wrapper.md)
   and so
@@ -164,8 +185,10 @@ Additions for fitting diphtheria and pertussis serosurveys.
   uses the table). They are recorded in the run’s `assumptions`.
   [`data_load_process_wrapper()`](https://jameel-institute.github.io/PREVAIL/reference/data_load_process_wrapper.md)
   passes further arguments on with `...`.
+
 - [`write_immunity_json()`](https://jameel-institute.github.io/PREVAIL/reference/write_immunity_json.md)
   writes `null` for a waning duration that is infinite.
+
 - Endemic burn-in before 1950. New argument `burn_in_years` in
   [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
   (default 100 years for diphtheria and pertussis, none for measles):
@@ -178,8 +201,10 @@ Additions for fitting diphtheria and pertussis serosurveys.
   United Kingdom infected with diphtheria by 1951 at R0 4). Measles
   keeps no burn-in: at its R0 the overshoot gives nearly the same state
   within a few years.
+
 - New outputs for the final diphtheria and pertussis banks (existing
   outputs are unchanged):
+
   - `by_age` and `snapshots` split vaccine protection by stratum:
     `immune_vaccine_short` and `immune_vaccine_long` (for diphtheria, at
     or above 0.1 IU/mL and basic protection), and `vaccinated_short` and
@@ -195,6 +220,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
     `data-raw/pertussis_ap_history.R`) gives the year each of 28
     countries switched to acellular vaccine for infants.
   - `params$history$sia` holds the campaign coverage used.
+
 - Missing case years are no longer zero cases. A year with no WHO report
   between two reported years takes cases interpolated linearly between
   them, and years after the last report carry the last reported value
@@ -206,6 +232,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
   reported years only. The `infections` table of
   [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
   has a new column `cases_used`.
+
 - Scheduled DTP boosters without WHO coverage are no longer dropped.
   France, Austria and Ireland report no booster coverage, and the United
   States, Finland and Germany only the 4th dose, although their
@@ -214,6 +241,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
   does report booster coverage it is a median 94-96% of DTP3.
   [`dtp_booster_schedule()`](https://jameel-institute.github.io/PREVAIL/reference/dtp_booster_schedule.md)
   returns a new column `coverage_reported`.
+
 - Pertussis boosters start in their documented years instead of all
   in 1980. The new `dtp_booster_history` (built by
   `data-raw/dtp_booster_history.R`, each row sourced) gives the start
@@ -224,9 +252,11 @@ Additions for fitting diphtheria and pertussis serosurveys.
   [`booster_start_years()`](https://jameel-institute.github.io/PREVAIL/reference/booster_start_years.md));
   boosters without a documented year, and all diphtheria boosters, still
   start in 1980. A year keeps the old behaviour.
+
 - Routine coverage before 1980 is back-filled by a simpler, documented
   rule (replacing the one-row ramp from `vaccination_pre1980`, which is
   no longer used).
+
   - From 1980, WUENIC as is, with documented antigen-specific overrides
     in the new `vaccination_overrides`: United Kingdom and Ireland
     diphtheria from 1980 from diphtheria-containing coverage (WUENIC
@@ -247,6 +277,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
     Boosters are not given before 1980.
   - Tables are built by `data-raw/pre1980_backfill.R` from the CSVs in
     `data-raw/`.
+
 - New
   [`modelled_seroprevalence()`](https://jameel-institute.github.io/PREVAIL/reference/modelled_seroprevalence.md):
   the share of a serosurvey age band expected to test seropositive, from
@@ -254,21 +285,25 @@ Additions for fitting diphtheria and pertussis serosurveys.
   [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md),
   allowing for assay sensitivity and specificity, vaccine-protected
   people without detectable antibody and maternal antibody in infants.
+
 - New
   [`serosurvey_loglik()`](https://jameel-institute.github.io/PREVAIL/reference/serosurvey_loglik.md):
   binomial or beta-binomial log-likelihood of seropositive counts by age
   band. Together these are what fitting `reporting_fraction` and
   `coverage_accuracy` to serosurveys needs.
+
 - [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
   has a new argument `snapshot_years`, and returns immunity by age at
   the start of each of those years (`snapshots`), so that one run serves
   every serosurvey in a country. It also returns modelled infections by
   year and age group (`infections_by_age`).
+
 - DTP booster doses. Diphtheria and pertussis now give the booster doses
   in the country’s latest WHO schedule as doses 4 to 6 after the primary
   series (`dtp_boosters = TRUE`, the default; `FALSE` gives the primary
   series only, as in 0.2.0). Each booster adds two vaccination strata,
   so the odin model is unchanged.
+
   - Boosters are the scheduled ages after the first three, before age 18
     (adult, pregnancy, travel and catch-up doses are excluded). For
     pertussis only boosters with pertussis antigen count (DTwP, DTaP,
@@ -289,6 +324,7 @@ Additions for fitting diphtheria and pertussis serosurveys.
     settings have no boosters in their WHO schedule and are unchanged.
     Diphtheria R is still above 1 in most settings, which is for the
     serosurvey fits to resolve.
+
 - Whole-cell pertussis vaccine. The pertussis rows of the vaccine table
   are from studies of acellular vaccine. New rows tagged `DTwP` give a
   whole-cell primary series the same protection and twice the waning
@@ -301,11 +337,13 @@ Additions for fitting diphtheria and pertussis serosurveys.
   applied to every year. Pertussis R stays at 1 (it is taken to
   circulate every year); infections in 2015 to 2024 fall by 2 to 7% in
   the 13 settings.
+
 - Natural immunity and vaccine waning can be varied for fitting with the
   existing `custom_disease_parameters`
   (`natural immunity waning period`) and `custom_vaccine_parameters`,
   both passed through
   [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md).
+
 - Countries with an empty age group (nobody aged 100 and over in Mali,
   Niger and the Central African Republic, or the oldest years in
   Bonaire, Micronesia and Niue) no longer fail with “missing value where

@@ -50,7 +50,7 @@ process_vaccination_routine(
   the median of the administrative and official figures otherwise. Years
   after a vaccine's last WUENIC year take no administrative or official
   figure, so its last WUENIC value is carried forward (the packaged
-  WUENIC ends in 2023; a later WUENIC release would replace this).
+  WUENIC ends in 2025; a later WUENIC release would replace this).
   \`"median"\` takes the median of all three, as 0.1.0 did (which in
   practice follows the administrative figure whenever the administrative
   and official figures agree).

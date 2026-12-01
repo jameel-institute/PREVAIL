@@ -502,8 +502,8 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
 #' booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
 #' boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
 #' the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
-#' (`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it the coverage of the dose before it, so
-#' DTP3 coverage for a first booster. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
+#' (`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it 0.95 times the coverage of the dose
+#' before it. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
 #' nobody received them.
 #'
 #' @param vaccination_schedule WHO schedule data (all countries or one).
@@ -562,19 +562,21 @@ dtp_booster_schedule <- function(vaccination_schedule, iso, disease, routine_vac
 #' `booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.
 #'
 #' A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
-#' takes the coverage of the dose before it from `booster_since` on: everyone who had the previous dose has the
-#' booster, so a first booster has DTP3 coverage. Where WHO does report booster coverage (2018 onwards), it is a
-#' median 94-96\% of DTP3 coverage (interquartile range about 81-100\%), so this overstates coverage a little.
+#' takes `unreported_share` (0.95) of the coverage of the dose before it from `booster_since` on: where WHO does
+#' report booster coverage (2018 onwards), it is a median 94-96\% of DTP3 coverage (interquartile range about
+#' 81-100\%).
 #'
 #' @param routine_coverage Matrix from [routine_dose_coverage()] (proportions; doses 1 to 3 then the boosters).
 #' @param years Model years.
 #' @param booster_since First year in which boosters can be given before their coverage data start: one year for
 #'   every booster, or one per booster (doses 4 onwards, in order).
 #' @param reported Logical, one per booster: does WHO report its coverage? Default `TRUE` for all.
+#' @param unreported_share Coverage of a booster without reported coverage, as a share of the dose before it.
 #'
 #' @return `routine_coverage` with booster coverage filled in before its data, and no dose above the one before it.
 #' @keywords internal
-backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1980, reported = TRUE) {
+backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1980, reported = TRUE,
+                                      unreported_share = 0.95) {
   last <- attr(routine_coverage, "last_data_year")
   n_doses <- ncol(routine_coverage)
   if (n_doses <= 3) return(routine_coverage)
@@ -582,7 +584,7 @@ backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1
   reported <- rep_len(reported, n_doses - 3)
   for (d in 4:n_doses) {
     if (!reported[d - 3]) {
-      routine_coverage[, d] <- ifelse(years >= booster_since[d - 3], routine_coverage[, d - 1], 0)
+      routine_coverage[, d] <- ifelse(years >= booster_since[d - 3], unreported_share * routine_coverage[, d - 1], 0)
       next
     }
     with_data <- which(routine_coverage[, d] > 0 & routine_coverage[, 3] > 0)
@@ -603,28 +605,47 @@ backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1
 #' Booster coverage before WHO's data start in 2018 is back-filled from a start year (see
 #' [backfill_booster_coverage()]). With `booster_since = "history"` each booster takes the documented start year in
 #' [dtp_booster_history] for the disease, country and its scheduled age (for example the United Kingdom's preschool
-#' pertussis booster from 2001, Sweden's from 2007), and 1980 where there is none. A number gives every booster that
-#' year, as before.
+#' pertussis booster from 2001, Sweden's from 2007). A booster without a documented year starts in `default_year`
+#' (1980) in high- and upper-middle-income countries, and in low- and lower-middle-income countries in the first
+#' year with reported coverage of that booster (of any booster of the country if it has none reported; 2018, the
+#' first year of WHO's booster coverage data, if the country reports none). Most low- and lower-middle-income
+#' countries added the second-year, school-entry and adolescent boosters after 2005, and WHO recommended all three
+#' only in 2017 (WHO, Wkly Epidemiol Rec 2017;92:417-36), so a 1980 start gave school-age Td at DTP3 coverage to
+#' cohorts that never had it. A number gives every booster that year, as before.
 #'
 #' @param boosters Output of [dtp_booster_schedule()].
 #' @param iso Country code.
 #' @param disease Disease name.
 #' @param booster_since `"history"` or a year.
 #' @param history Booster history table. Default [dtp_booster_history].
-#' @param default_year Year used where the history has no row. Default 1980.
+#' @param default_year Year used where the history has no row, in high- and upper-middle-income countries. Default
+#'   1980.
+#' @param routine_vaccination WHO routine coverage data, for the first year of reported booster coverage.
 #'
 #' @return One start year per booster.
 #' @keywords internal
 booster_start_years <- function(boosters, iso, disease, booster_since = "history",
-                                history = PREVAIL::dtp_booster_history, default_year = 1980) {
+                                history = PREVAIL::dtp_booster_history, default_year = 1980,
+                                routine_vaccination = PREVAIL::WHO_vaccination_routine) {
   n <- if (is.null(boosters)) 0 else nrow(boosters)
   if (is.numeric(booster_since)) return(rep_len(booster_since, n))
   if (!identical(booster_since, "history")) stop("booster_since must be \"history\" or a year")
   h <- as.data.frame(history)
   h <- h[h$iso3 == iso & tolower(h$disease) == tolower(disease), , drop = FALSE]
+  if (country_region_income(iso)$income %in% c("LIC", "LMIC")) {
+    rv <- as.data.frame(routine_vaccination)
+    rv <- rv[rv$iso3 == iso & grepl("^DIPHCV[4-6]$", rv$vaccine) & !is.na(rv$coverage) & rv$coverage > 0, , drop = FALSE]
+    first_any <- if (nrow(rv)) min(rv$year) else 2018
+    fallback <- vapply(seq_len(n), function(i) {
+      y <- rv$year[rv$vaccine == paste0("DIPHCV", boosters$coverage_dose[i])]
+      if (length(y)) min(y) else first_any
+    }, numeric(1))
+  } else {
+    fallback <- rep(default_year, n)
+  }
   vapply(seq_len(n), function(i) {
     hit <- h$from_year[boosters$age[i] >= h$age_min & boosters$age[i] <= h$age_max]
-    if (length(hit)) min(hit) else default_year
+    if (length(hit)) min(hit) else fallback[i]
   }, numeric(1))
 }
 

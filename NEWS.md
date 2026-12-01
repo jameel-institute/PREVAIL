@@ -35,6 +35,11 @@ Additions for fitting diphtheria and pertussis serosurveys.
     (Lessler et al. 2011: 7-31% of children never reached by routine or campaigns). Repeated campaigns took
     cohorts with 20-50% routine coverage to 95% or more ever vaccinated in 58 countries (Chad, Somalia, DRC,
     Afghanistan, Haiti). `sia_zero_dose_reach = NA, sia_max_coverage = 0.996` gives the old behaviour.
+  * In low- and lower-middle-income countries a booster without a documented start year now starts in the first
+    year of its reported coverage (2018 or later) instead of 1980 (`booster_start_years()`); most added their
+    boosters after 2005, and WHO recommended all three in 2017. High- and upper-middle-income countries keep 1980.
+    A booster with no reported coverage takes 0.95 of the dose before it (the median ratio where coverage is
+    reported) instead of all of it.
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

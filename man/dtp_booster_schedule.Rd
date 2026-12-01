@@ -41,8 +41,8 @@ WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose,
 booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
 boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
 the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
-(`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it the coverage of the dose before it, so
-DTP3 coverage for a first booster. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
+(`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it 0.95 times the coverage of the dose
+before it. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
 nobody received them.
 }
 \keyword{internal}

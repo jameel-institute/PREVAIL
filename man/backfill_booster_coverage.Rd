@@ -8,7 +8,8 @@ backfill_booster_coverage(
   routine_coverage,
   years,
   booster_since = 1980,
-  reported = TRUE
+  reported = TRUE,
+  unreported_share = 0.95
 )
 }
 \arguments{
@@ -20,6 +21,8 @@ backfill_booster_coverage(
   every booster, or one per booster (doses 4 onwards, in order).}
 
 \item{reported}{Logical, one per booster: does WHO report its coverage? Default `TRUE` for all.}
+
+\item{unreported_share}{Coverage of a booster without reported coverage, as a share of the dose before it.}
 }
 \value{
 `routine_coverage` with booster coverage filled in before its data, and no dose above the one before it.
@@ -32,8 +35,8 @@ routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster
 `booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.
 
 A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
-takes the coverage of the dose before it from `booster_since` on: everyone who had the previous dose has the
-booster, so a first booster has DTP3 coverage. Where WHO does report booster coverage (2018 onwards), it is a
-median 94-96\% of DTP3 coverage (interquartile range about 81-100\%), so this overstates coverage a little.
+takes `unreported_share` (0.95) of the coverage of the dose before it from `booster_since` on: where WHO does
+report booster coverage (2018 onwards), it is a median 94-96\% of DTP3 coverage (interquartile range about
+81-100\%).
 }
 \keyword{internal}

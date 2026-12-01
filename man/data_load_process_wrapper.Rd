@@ -74,8 +74,9 @@ as doses 4 to 6 (default `TRUE`). See [dtp_booster_schedule()]. `FALSE` gives th
 as in 0.2.0.}
 
 \item{booster_since}{First year boosters are given before their coverage data start in 2018: `"history"` (default)
-takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries)
-and 1980 otherwise; a year applies to every booster. See [booster_start_years()] and
+takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries),
+and otherwise 1980 in high- and upper-middle-income countries and the first year of reported booster coverage
+in low- and lower-middle-income countries; a year applies to every booster. See [booster_start_years()] and
 [backfill_booster_coverage()].}
 
 \item{pertussis_vaccine}{`"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see

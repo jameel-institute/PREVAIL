@@ -136,3 +136,13 @@ test_that("campaigns no longer close the zero-dose gap in low-coverage countries
   reach <- tapply(s$coverage_zero_dose, s$cohort, function(x) 1 - prod(1 - x))
   expect_lte(max(reach), 0.65 * 0.9 + 1e-9)
 })
+
+test_that("boosters without a documented start begin at their first report in low- and lower-middle-income countries", {
+  b <- data.frame(age = c(1.5, 7, 13), coverage_dose = 4:6)
+  rv <- data.frame(iso3 = "PNG", vaccine = c("DIPHCV4", "DIPHCV5"), year = c(2019, 2020), coverage = c(40, 30))
+  expect_equal(booster_start_years(b, "PNG", "diphtheria", routine_vaccination = rv), c(2019, 2020, 2019))
+  expect_equal(booster_start_years(b, "PNG", "diphtheria", routine_vaccination = rv[0, ]), rep(2018, 3))
+  expect_equal(booster_start_years(b, "FRA", "diphtheria", routine_vaccination = rv), rep(1980, 3))
+  rc <- audit_coverage("PNG", "diphtheria", year_end = 2023)
+  if (ncol(rc) > 3) expect_true(all(rc[as.character(1980:2015), 4:ncol(rc)] == 0))
+})

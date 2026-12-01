@@ -31,26 +31,26 @@ test_that("boosters without WHO coverage data are flagged and adult doses are le
   expect_equal(nrow(PREVAIL:::dtp_booster_schedule(s[1:3, ], "XXX", "diphtheria")), 0)
 })
 
-test_that("a booster without coverage data takes the coverage of the dose before it", {
+test_that("a booster without coverage data takes 0.95 of the coverage of the dose before it", {
   years <- 1995:2020
   cov <- cbind(dose1 = rep(0.95, length(years)), dose2 = 0.9, dose3 = 0.85, dose4 = 0, dose5 = 0)
   out <- PREVAIL:::backfill_booster_coverage(cov, years, booster_since = 2000, reported = c(FALSE, FALSE))
-  expect_equal(unname(out[years >= 2000, 4]), rep(0.85, 21))
-  expect_equal(unname(out[years >= 2000, 5]), rep(0.85, 21))
+  expect_equal(unname(out[years >= 2000, 4]), rep(0.95 * 0.85, 21))
+  expect_equal(unname(out[years >= 2000, 5]), rep(0.95^2 * 0.85, 21))
   expect_true(all(out[years < 2000, 4:5] == 0))
   # booster start years can differ by booster
   out2 <- PREVAIL:::backfill_booster_coverage(cov, years, booster_since = c(2000, 2010), reported = FALSE)
-  expect_equal(unname(out2[years == 2005, 4:5]), c(0.85, 0))
+  expect_equal(unname(out2[years == 2005, 4:5]), c(0.95 * 0.85, 0))
 })
 
-test_that("France, Austria and Ireland get their scheduled boosters at DTP3 coverage", {
+test_that("France, Austria and Ireland get their scheduled boosters at 0.95 of DTP3 coverage", {
   for (iso in c("FRA", "AUT", "IRL")) {
     p <- cached_params(iso, "diphtheria", default_R0[["diphtheria"]])
     b <- p$history$boosters
     expect_gt(nrow(b), 0)
     expect_false(any(b$coverage_reported))
     rc <- p$history$routine_coverage
-    expect_equal(unname(rc["2015", "dose4"]), unname(rc["2015", "dose3"]))
+    expect_equal(unname(rc["2015", "dose4"]), 0.95 * unname(rc["2015", "dose3"]))
   }
 })
 

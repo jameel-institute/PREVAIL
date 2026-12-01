@@ -40,8 +40,9 @@
 #'   as doses 4 to 6 (default `TRUE`). See [dtp_booster_schedule()]. `FALSE` gives the three-dose primary series only,
 #'   as in 0.2.0.
 #' @param booster_since First year boosters are given before their coverage data start in 2018: `"history"` (default)
-#'   takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries)
-#'   and 1980 otherwise; a year applies to every booster. See [booster_start_years()] and
+#'   takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries),
+#'   and otherwise 1980 in high- and upper-middle-income countries and the first year of reported booster coverage
+#'   in low- and lower-middle-income countries; a year applies to every booster. See [booster_start_years()] and
 #'   [backfill_booster_coverage()].
 #' @param vaccine_duration_scale Multiplier on every waning duration of vaccine protection in the vaccine parameter
 #'   table (default 1). See [vaccine_strata_parameters()].
@@ -230,7 +231,8 @@ custom_data_process_wrapper <- function(
     coverage_accuracy = coverage_accuracy,
     vaccine_waning = vaccine_waning,
     boosters = boosters,
-    booster_since = booster_start_years(boosters, iso, disease, booster_since),
+    booster_since = booster_start_years(boosters, iso, disease, booster_since,
+                                        routine_vaccination = datasets$routine_vaccination),
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
     infection_immunity_years = infection_immunity_years,

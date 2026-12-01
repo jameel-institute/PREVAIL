@@ -318,14 +318,17 @@ fill_first_dose <- function(routine) {
 #' Successor states and territories have no data for the years before their first report (Montenegro to 2005, South
 #' Sudan to 2006, Timor-Leste to 2001, Kosovo to 2019; several territories to 2017), when their children were
 #' vaccinated by the predecessor or parent state's programme. For each primary dose, the years before the country's
-#' own first report of that dose take the proxy's reported coverage (see [vaccination_country_proxies]). The pre-1980
-#' back-fill then applies as for any country.
+#' own first report of that dose take the proxy's reported coverage (see [vaccination_country_proxies]). Where the
+#' country's own coverage is documented to have been lower than the proxy's ([vaccination_proxy_caps]: South Sudan,
+#' whose 2006 household survey found DTP3 24\% against Sudan's 55\%), the borrowed coverage of a dose is capped at the
+#' documented value. The pre-1980 back-fill then applies as for any country.
 #'
 #' @param routine Processed routine coverage of the country (percent).
 #' @param proxy_routine Processed routine coverage of the proxy country.
+#' @param cap Upper limit (percent) on the borrowed coverage, named by dose order, or `NULL` for none.
 #' @return `routine` with the proxy's rows added before each dose's first report.
 #' @keywords internal
-borrow_proxy_coverage <- function(routine, proxy_routine) {
+borrow_proxy_coverage <- function(routine, proxy_routine, cap = NULL) {
   pv <- data.table::as.data.table(routine)
   px <- data.table::as.data.table(proxy_routine)
   if (nrow(px) == 0) return(pv)
@@ -334,6 +337,10 @@ borrow_proxy_coverage <- function(routine, proxy_routine) {
   first <- vapply(px$dose_order, function(d) suppressWarnings(min(own$year[own$dose_order == d])), numeric(1))
   add <- px[px$year < first]
   if (nrow(add) == 0) return(pv)
+  if (length(cap)) {
+    limit <- cap[as.character(add$dose_order)]
+    add$coverage <- ifelse(is.na(limit), add$coverage, pmin(add$coverage, limit))
+  }
   data.table::rbindlist(list(pv, add), use.names = TRUE, fill = TRUE)[order(year)]
 }
 

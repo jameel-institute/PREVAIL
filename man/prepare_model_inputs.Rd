@@ -65,7 +65,7 @@ prepare_model_inputs(
 adds a dose after the primary series, with its coverage from the WHO booster dose given in `coverage_dose`.}
 
 \item{proxy_iso}{Country whose routine coverage is used before the country's first report of each dose (see
-[borrow_proxy_coverage()]), or `NA` (default) for none.}
+[borrow_proxy_coverage()]; capped where [vaccination_proxy_caps] has a row), or `NA` (default) for none.}
 }
 \value{
 A named list containing:

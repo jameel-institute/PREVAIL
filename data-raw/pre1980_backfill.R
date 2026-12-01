@@ -1,9 +1,10 @@
 # Builds the packaged data for the pre-1980 routine coverage back-fill:
-#   vaccination_pre1980_doc, vaccination_introduction_years, vaccination_overrides, vaccination_country_proxies.
+#   vaccination_pre1980_doc, vaccination_introduction_years, vaccination_overrides, vaccination_country_proxies and
+#   vaccination_proxy_caps.
 # Run from the package root: source("data-raw/pre1980_backfill.R")
 # Inputs (copied here from the vaccination history work): method_doc_pre1980_tables.csv and
 # measles_history.csv, diphtheria_history.csv, pertussis_history.csv; mcv2_introduction_years.csv,
-# dtp_introduction_years.csv and country_proxies.csv.
+# dtp_introduction_years.csv, country_proxies.csv and proxy_coverage_caps.csv.
 
 first_number <- function(x) {
   m <- regmatches(x, regexpr("[0-9]+(\\.[0-9]+)?", x))
@@ -120,7 +121,14 @@ rownames(vaccination_overrides) <- NULL
 vaccination_country_proxies <- read.csv("data-raw/country_proxies.csv", stringsAsFactors = FALSE)
 stopifnot(!anyDuplicated(vaccination_country_proxies$iso3), all(nzchar(vaccination_country_proxies$note)))
 
+# ---- documented upper limits on a borrowed proxy series ----
+# South Sudan borrows Sudan's national coverage before its first report (2007), but the south's coverage was far
+# lower: the 2006 Southern Sudan Household Health Survey found DTP3 24% against 55% for Sudan as a whole.
+vaccination_proxy_caps <- read.csv("data-raw/proxy_coverage_caps.csv", stringsAsFactors = FALSE)
+stopifnot(all(vaccination_proxy_caps$iso3 %in% vaccination_country_proxies$iso3),
+          !anyDuplicated(vaccination_proxy_caps[, c("iso3", "disease", "dose_order")]))
+
 for (name in c("vaccination_pre1980_doc", "vaccination_introduction_years", "vaccination_overrides",
-               "vaccination_country_proxies")) {
+               "vaccination_country_proxies", "vaccination_proxy_caps")) {
   save(list = name, file = file.path("data", paste0(name, ".rda")), compress = "xz", version = 2)
 }

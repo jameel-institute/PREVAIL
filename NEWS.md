@@ -19,6 +19,9 @@ Additions for fitting diphtheria and pertussis serosurveys.
     before their own first report (`borrow_proxy_coverage()`, `vaccination_country_proxies`): Montenegro and Kosovo
     from Serbia, South Sudan from Sudan, Timor-Leste from Indonesia, territories from their parent state, and
     Andorra from Spain. Everyone born before their first report (2002-2020) was unvaccinated.
+  * South Sudan's borrowed Sudan coverage is capped at its 2006 household survey (new `vaccination_proxy_caps`:
+    DTP1 43.6%, DTP3 24.0%, measles 43.3%), so it no longer sits at Sudan's 0.8-0.9 and falls to 0.35 at its first
+    report in 2007.
   * A first dose is back-filled before 1980 however late its first report; the 1995 limit (`max_first_year`)
     applies to second and later doses only (Nauru measles, first reported 1997).
   * Diphtheria and pertussis back-fills start no later than 1974, when the Expanded Programme on Immunization began

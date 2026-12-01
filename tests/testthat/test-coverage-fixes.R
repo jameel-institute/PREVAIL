@@ -238,3 +238,15 @@ test_that("documented national diphtheria and pertussis starts replace the doc's
   # and Norway, which started in 1952, has none in 1950
   expect_equal(audit_coverage("NOR", "diphtheria")["1950", 1], 0)
 })
+
+test_that("South Sudan's borrowed Sudan coverage is capped at its 2006 household survey", {
+  px <- data.table::data.table(year = 2000:2001, dose_order = c(1, 3), coverage = c(90, 80))
+  own <- data.table::data.table(year = 2007, dose_order = c(1, 3), coverage = c(35, 25))
+  out <- borrow_proxy_coverage(own, px, cap = c("3" = 24))
+  expect_equal(out$coverage[out$year == 2000], 90)
+  expect_equal(out$coverage[out$year == 2001], 24)
+  rc <- audit_coverage("SSD", "diphtheria", year_end = 2010)
+  expect_lte(max(rc[as.character(1980:2006), 3]), 0.24 + 1e-9)
+  expect_lte(max(rc[as.character(1980:2006), 1]), 0.436 + 1e-9)
+  expect_lte(max(audit_coverage("SSD", "measles", year_end = 2010)[as.character(1980:2006), 1]), 0.433 + 1e-9)
+})

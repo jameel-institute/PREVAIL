@@ -24,7 +24,7 @@
 #' @param boosters DTP booster doses to model, from [dtp_booster_schedule()] (`NULL` or zero rows for none). Each
 #'   adds a dose after the primary series, with its coverage from the WHO booster dose given in `coverage_dose`.
 #' @param proxy_iso Country whose routine coverage is used before the country's first report of each dose (see
-#'   [borrow_proxy_coverage()]), or `NA` (default) for none.
+#'   [borrow_proxy_coverage()]; capped where [vaccination_proxy_caps] has a row), or `NA` (default) for none.
 #'
 #' @return A named list containing:
 #' \describe{
@@ -137,7 +137,10 @@ prepare_model_inputs <- function(
       year_end = demographic$input_data$year_end,
       coverage_source = coverage_source
     )
-    routine <- borrow_proxy_coverage(routine, fill_first_dose(proxy_routine))
+    caps <- PREVAIL::vaccination_proxy_caps
+    caps <- caps[caps$iso3 == iso & caps$disease == tolower(disease), , drop = FALSE]
+    routine <- borrow_proxy_coverage(routine, fill_first_dose(proxy_routine),
+                                     cap = stats::setNames(caps$coverage_percent, caps$dose_order))
   }
 
   # DTP boosters: WHO reports their coverage as the 4th to 6th diphtheria-containing dose (whichever disease is

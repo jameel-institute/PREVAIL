@@ -76,7 +76,8 @@
 #'
 #' The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
 #' cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
-#' and the protection and waning assigned to each vaccination stratum.
+#' the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
+#' single year of age (`sia`).
 #'
 #' @inheritSection build_transmission_history Reporting assumptions
 #'
@@ -355,7 +356,8 @@ custom_data_process_wrapper <- function(
     routine_coverage = cv_params$routine_coverage,
     dose_ages = cv_params$dose_ages,
     boosters = boosters,
-    vaccine_strata = cv_params$vaccine_strata$table
+    vaccine_strata = cv_params$vaccine_strata$table,
+    sia = cv_params$sia
   )
 
   packed_params

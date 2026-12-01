@@ -46,6 +46,15 @@ Additions for fitting diphtheria and pertussis serosurveys.
   Without it everyone alive in 1950 started susceptible and the first epidemic overshot the endemic state (98% of
   every age group of the United Kingdom infected with diphtheria by 1951 at R0 4). Measles keeps no burn-in: at its
   R0 the overshoot gives nearly the same state within a few years.
+* New outputs for the final diphtheria and pertussis banks (existing outputs are unchanged):
+  * `by_age` and `snapshots` split vaccine protection by stratum: `immune_vaccine_short` and `immune_vaccine_long`
+    (for diphtheria, at or above 0.1 IU/mL and basic protection), and `vaccinated_short` and `vaccinated_long`.
+  * `run_immunity_history()` returns `recent_doses`: by single year of age at the start of each snapshot year, the
+    share who had a dose (routine or campaign) in the past 1, 2 and 5 years, and for pertussis the same for
+    acellular and whole-cell doses (`recent_doses()`). It is computed from the model's inputs, since the strata
+    lose time since dose. The new `pertussis_ap_history` (built by `data-raw/pertussis_ap_history.R`) gives the year
+    each of 28 countries switched to acellular vaccine for infants.
+  * `params$history$sia` holds the campaign coverage used.
 * Missing case years are no longer zero cases. A year with no WHO report between two reported years takes cases
   interpolated linearly between them, and years after the last report carry the last reported value forward, as
   coverage is; a reported zero stays zero (`impute_missing_cases()`). This applies to every disease and to both

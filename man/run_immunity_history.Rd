@@ -65,6 +65,9 @@ A list of class `prevail_immunity_history` with:
   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
   `year` column first, or `NULL` if none were asked for.}
+  \item{`recent_doses`}{By single year of age at the start of each of `snapshot_years` (or of `year_end` if none
+  were asked for): the share who had a dose in the past 1, 2 and 5 years, and for pertussis the same for
+  acellular and whole-cell doses; see [recent_doses()].}
   \item{`coverage`}{By age group and dose: the share of the age group that has had at least that many doses at
   the end of the run (`achieved`) against the mean reported routine coverage in the years its birth cohorts were
   due the dose (`reported`). Campaign doses, the coverage accuracy and, where vaccine protection wanes, waning

@@ -116,6 +116,11 @@ collapse_risk <- function(x, f = sum) {
 #' }
 #' `susceptible` is the sum of the first two (effective susceptibility).
 #'
+#' Vaccine protection is also split by stratum: `immune_vaccine_short` and `immune_vaccine_long` are the parts of
+#' `immune_vaccine` in the short-term and long-term strata (for diphtheria, antitoxin at or above 0.1 IU/mL and basic
+#' protection; see [vaccine_strata_parameters()]), and `vaccinated_short` and `vaccinated_long` the shares of the age
+#' group in those strata whatever their infection history.
+#'
 #' @param state A list of arrays `S`, `E`, `I`, `R`, `Is` and `Rc` (age by stratum by risk group), as returned by
 #'   `dust2::dust_unpack_state()`.
 #' @param params The parameter list the state was produced with (for the contact matrix and vaccine protection).
@@ -140,6 +145,9 @@ summarise_immunity <- function(state, params, R0) {
   susceptible_vaccinated <- rowSums(S[, vaccinated_strata, drop = FALSE] * (1 - protection[, vaccinated_strata, drop = FALSE]))
   immune_vaccine <- rowSums(S[, vaccinated_strata, drop = FALSE] * protection[, vaccinated_strata, drop = FALSE])
   immune_infection <- rowSums(infected + recovered)
+  short_strata <- vaccinated_strata[vaccinated_strata %% 2 == 1]
+  long_strata <- vaccinated_strata[vaccinated_strata %% 2 == 0]
+  protected <- function(strata) rowSums(S[, strata, drop = FALSE] * protection[, strata, drop = FALSE])
 
   age_labels <- if (!is.null(params$input_data$age_breaks) && nrow(S) > 1) {
     labs <- tryCatch(age_breaks_to_labels(params$input_data$age_breaks), error = function(e) NULL)
@@ -158,6 +166,10 @@ summarise_immunity <- function(state, params, R0) {
     immune_vaccine = share(immune_vaccine),
     immune_infection = share(immune_infection),
     vaccinated = share(rowSums(total[, vaccinated_strata, drop = FALSE])),
+    immune_vaccine_short = share(protected(short_strata)),
+    immune_vaccine_long = share(protected(long_strata)),
+    vaccinated_short = share(rowSums(total[, short_strata, drop = FALSE])),
+    vaccinated_long = share(rowSums(total[, long_strata, drop = FALSE])),
     stringsAsFactors = FALSE
   )
 
@@ -209,6 +221,9 @@ summarise_immunity <- function(state, params, R0) {
 #'   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
 #'   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
 #'   `year` column first, or `NULL` if none were asked for.}
+#'   \item{`recent_doses`}{By single year of age at the start of each of `snapshot_years` (or of `year_end` if none
+#'   were asked for): the share who had a dose in the past 1, 2 and 5 years, and for pertussis the same for
+#'   acellular and whole-cell doses; see [recent_doses()].}
 #'   \item{`coverage`}{By age group and dose: the share of the age group that has had at least that many doses at
 #'   the end of the run (`achieved`) against the mean reported routine coverage in the years its birth cohorts were
 #'   due the dose (`reported`). Campaign doses, the coverage accuracy and, where vaccine protection wanes, waning
@@ -297,6 +312,7 @@ run_immunity_history <- function(iso, disease, R0,
 
   compartments <- current_compartments()
   immunity <- summarise_immunity(compartments, params, R0)
+  recent <- recent_doses(params, if (length(snapshot_years)) snapshot_years else year_end)
 
   history <- params$history$transmission[seq_len(n_years), , drop = FALSE]
   infections_df <- data.frame(
@@ -354,6 +370,7 @@ run_immunity_history <- function(iso, disease, R0,
     infections = infections_df,
     infections_by_age = infections_by_age,
     snapshots = if (length(snapshots)) do.call(rbind, snapshots) else NULL,
+    recent_doses = recent,
     coverage = cohort_coverage(compartments, params),
     state = list(
       S0 = round(compartments$S),
@@ -377,6 +394,106 @@ run_immunity_history <- function(iso, disease, R0,
   if (keep_params) out$params <- params
   class(out) <- "prevail_immunity_history"
   out
+}
+
+#' Recent Doses by Single Year of Age
+#'
+#' The share of each single year of age that received a dose (routine or campaign) in the past 1, 2 and 5 years, at
+#' the start of each of `years`. Time since a dose is lost in the model's strata, which wane at a constant rate, so it
+#' is computed from the same inputs the model uses: routine coverage by dose and year, the scheduled age of each dose,
+#' campaign coverage by year and age, and the coverage accuracy (applied to the odds of each dose, as in the model).
+#'
+#' Someone aged `a` at the start of year `Y` is taken to be `a + 0.5` years old. A routine dose scheduled at age `s`
+#' was given `a + 0.5 - s` years ago, in the year that many years before `Y`, and is recent if that is more than 0
+#' and at most the window. Doses form a chain, so the share with a recent routine dose is the cumulative coverage of
+#' the earliest recent dose. A campaign in year `y` reached those it covered at that age `Y - y - 0.5` years ago.
+#' Routine and campaign doses are taken as independent.
+#'
+#' For pertussis, doses are also split by vaccine: whole-cell before the country's switch to acellular vaccine for
+#' infants ([pertussis_ap_history]), the country's current type from then on (and in every year where no switch
+#' year is documented), and boosters by the product in the schedule where it names one type (DTaP and Tdap are
+#' acellular). The model itself uses one set of pertussis vaccine parameters for every year.
+#'
+#' @param params Parameter list from [custom_data_process_wrapper()] (with its `history` element).
+#' @param years Years at whose start the shares are computed.
+#' @param windows Windows in years. Default 1, 2 and 5.
+#' @param max_age Oldest single year of age. Default 100.
+#'
+#' @return A data frame with columns `year`, `age` (0 to `max_age`) and, for each window `w`, `dose_<w>y`; for
+#'   pertussis also `ap_<w>y` and `wp_<w>y`.
+#' @keywords internal
+recent_doses <- function(params, years, windows = c(1, 2, 5), max_age = 100) {
+  h <- params$history
+  pertussis <- tolower(params$input_data$disease) == "pertussis"
+  accuracy <- params$input_data$coverage_accuracy
+  cov <- h$routine_coverage
+  cov_years <- as.numeric(rownames(cov))
+  n_doses <- ncol(cov)
+  ages <- 0:max_age
+  types <- if (pertussis) c("dose", "ap", "wp") else "dose"
+
+  # cumulative coverage of each dose, with the coverage accuracy applied to each conditional step as in the model
+  cum <- cov
+  cum[, 1] <- adjust_coverage_odds(cov[, 1], accuracy)
+  if (n_doses > 1) for (d in 2:n_doses) {
+    cond <- ifelse(cov[, d - 1] > 0, pmin(cov[, d] / cov[, d - 1], 1), 0)
+    cum[, d] <- cum[, d - 1] * adjust_coverage_odds(cond, accuracy)
+  }
+  schedule_age <- h$dose_ages[nrow(h$dose_ages), ]
+
+  # pertussis vaccine type of dose d given in year y
+  current <- if (identical(params$input_data$pertussis_vaccine, "whole_cell")) "wp" else "ap"
+  switch_year <- PREVAIL::pertussis_ap_history$ap_from[PREVAIL::pertussis_ap_history$iso3 == params$input_data$iso]
+  booster_codes <- if (is.null(h$boosters)) character(0) else h$boosters$vaccine_codes
+  dose_type <- function(d, y) {
+    if (!pertussis) return("dose")
+    if (length(switch_year) && y < switch_year[1]) return("wp")
+    if (d > 3 && d - 3 <= length(booster_codes)) {
+      codes <- booster_codes[d - 3]
+      if (grepl("AP", codes) && !grepl("WP", codes)) return("ap")
+      if (grepl("WP", codes) && !grepl("AP", codes)) return("wp")
+    }
+    current
+  }
+
+  sia <- h$sia
+  rows <- list()
+  for (Y in years) {
+    out <- data.frame(year = Y, age = ages)
+    for (w in windows) {
+      share <- matrix(0, length(ages), length(types), dimnames = list(NULL, types))
+      for (i in seq_along(ages)) {
+        a <- ages[i] + 0.5
+        routine <- setNames(rep(0, length(types)), types)
+        # routine doses form a chain: the share with a recent dose is the coverage of the earliest recent dose
+        for (d in seq_len(n_doses)) {
+          since <- a - schedule_age[d]
+          if (since <= 0 || since > w) next
+          y_dose <- floor(Y - since)
+          row <- match(y_dose, cov_years)
+          if (is.na(row)) next
+          for (t in intersect(unique(c("dose", dose_type(d, y_dose))), types)) {
+            if (routine[[t]] == 0) routine[[t]] <- cum[row, d]
+          }
+        }
+        none <- 1 - routine
+        if (!is.null(sia) && nrow(sia)) {
+          for (y_c in (Y - w):(Y - 1)) {
+            age_then <- ages[i] - (Y - y_c)
+            if (age_then < 0) next
+            c_y <- sia$coverage[sia$year == y_c & sia$age == age_then]
+            if (!length(c_y)) next
+            p_c <- adjust_coverage_odds(max(c_y), accuracy)
+            for (t in intersect(unique(c("dose", dose_type(1, y_c))), types)) none[[t]] <- none[[t]] * (1 - p_c)
+          }
+        }
+        share[i, ] <- 1 - none
+      }
+      for (t in types) out[[paste0(t, "_", w, "y")]] <- share[, t]
+    }
+    rows[[length(rows) + 1]] <- out
+  }
+  do.call(rbind, rows)
 }
 
 #' Achieved Against Reported Coverage by Cohort

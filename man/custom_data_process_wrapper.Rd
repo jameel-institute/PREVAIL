@@ -152,7 +152,8 @@ Routine coverage is likewise carried forward from its last year with data.
 
 The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
 cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
-and the protection and waning assigned to each vaccination stratum.
+the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
+single year of age (`sia`).
 }
 \section{Reporting assumptions}{
 

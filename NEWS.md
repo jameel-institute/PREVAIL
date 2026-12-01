@@ -5,8 +5,8 @@ Additions for fitting diphtheria and pertussis serosurveys.
 * Routine coverage before 1980 is back-filled by a simpler, documented rule (replacing the one-row ramp from
   `vaccination_pre1980`, which is no longer used).
   * From 1980, WUENIC as is, with documented antigen-specific overrides in the new `vaccination_overrides`: United
-    Kingdom and Ireland diphtheria 1980-1989 from diphtheria-containing coverage (WUENIC DTP3 follows pertussis
-    uptake; joined to WUENIC when they meet), and Swedish pertussis 1980-1995 set to 0 (no vaccine). Each row has a
+    Kingdom and Ireland diphtheria from 1980 from diphtheria-containing coverage (WUENIC DTP3 follows pertussis
+    uptake; used until WUENIC DTP3 reaches it, then WUENIC), and Swedish pertussis 1980-1995 set to 0 (no vaccine). Each row has a
     source.
   * Before 1980, per dose, linear from 0 at the introduction year to the method doc's 1970 coverage
     (`vaccination_pre1980_doc`, by disease, income group and WHO region) to the dose's first reported value. The

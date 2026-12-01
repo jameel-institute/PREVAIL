@@ -28,6 +28,16 @@ test_that("a country with no coverage before its first WUENIC dose now has some 
   expect_true(all(d3 <= d1 + 1e-9))
 })
 
+test_that("GBR and IRL diphtheria join WUENIC without a drop", {
+  for (iso in c("GBR", "IRL")) {
+    for (dose in c(1, 3)) {
+      series <- pre1980_coverage(iso, "diphtheria", dose = dose, years = 1980:2000)
+      expect_gte(min(diff(series)), -10, label = paste(iso, "dose", dose))
+    }
+  }
+  expect_equal(unname(pre1980_coverage("IRL", "diphtheria", years = 1990)), 85, tolerance = 0.01)
+})
+
 test_that("Swedish pertussis coverage is zero while the vaccine was not given", {
   expect_true(all(pre1980_coverage("SWE", "pertussis", years = 1980:1995) == 0))
   expect_equal(unname(pre1980_coverage("SWE", "pertussis", years = 1985)), 0)

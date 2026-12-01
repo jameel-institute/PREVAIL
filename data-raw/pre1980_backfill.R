@@ -63,15 +63,15 @@ rownames(vaccination_introduction_years) <- NULL
 
 # ---- antigen-specific coverage overrides from 1980 ----
 # GBR and IRL diphtheria: WUENIC DTP3 follows pertussis uptake; the diphtheria-containing (DT) coverage is higher.
-# Anchors are from diphtheria_history.csv and are interpolated linearly between years; the override applies from
-# 1980 to `override_to`, and WUENIC is used from the year it first reaches the override value.
+# Anchors are from diphtheria_history.csv and are interpolated linearly between years (the last value is held); the override applies from
+# 1980 to `override_to` (2030 for diphtheria: no fixed end), and WUENIC is used from the year it first reaches the override value.
 # SWE pertussis: no pertussis vaccine 1979-1995, so coverage is 0 for 1980-1995 although WUENIC DTP3 is 99%.
 anch <- function(iso, years) {
   r <- dh[dh$iso3 == iso & dh$antigen == "D-containing primary" & dh$year %in% years & dh$coverage_pct != "", ]
   stopifnot(nrow(r) == length(years))
   r <- r[match(years, r$year), ]
   data.frame(iso3 = iso, disease = "diphtheria", year = r$year, coverage_percent = as.numeric(r$coverage_pct),
-             override_to = 1989L, source = paste0(r$source, " (", r$confidence, "); ", r$note), stringsAsFactors = FALSE)
+             override_to = 2030L, source = paste0(r$source, " (", r$confidence, "); ", r$note), stringsAsFactors = FALSE)
 }
 gbr <- anch("GBR", c(1980, 1981, 1991))
 irl <- anch("IRL", c(1980, 1985, 1990, 1995))

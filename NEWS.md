@@ -6,6 +6,8 @@ Additions for fitting diphtheria and pertussis serosurveys.
   * The Cook Islands and Niue, which the World Bank does not classify, and territories without a WHO region take
     the region or income group of a parent, predecessor or neighbour (new `vaccination_country_proxies`), so they
     run.
+  * Only the first measles dose is back-filled before its first report. MCV2 was back-filled from the measles
+    introduction year where WUENIC reports it from 1980 (Russia, Croatia, the Netherlands, Singapore).
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

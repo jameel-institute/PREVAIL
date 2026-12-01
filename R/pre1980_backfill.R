@@ -132,7 +132,8 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #' introduction is in 1970 or later, coverage ramps from 0 at introduction straight to the first reported value.
 #'
 #' Introduction years before `year_start` are moved to `year_start`. Doses whose first reported year is after
-#' `max_first_year` (1995; for example MCV2, most of which WUENIC reports from 2000) are not back-filled. Coverage of
+#' `max_first_year` (1995) are not back-filled. For measles only the first dose is back-filled: the second dose
+#' (MCV2) starts at its own first report, as it was introduced decades after the first. Coverage of
 #' a dose does not exceed that of the dose before it in the same year. Boosters (doses 4 and over) are not
 #' back-filled.
 #'
@@ -164,6 +165,8 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
   generated <- list()
   pre_rows <- list()
   doses <- sort(unique(pv$dose_order[!is.na(pv$dose_order) & pv$dose_order <= 3]))
+  # the second measles dose came decades after the first, so only the first follows the ramp
+  if (tolower(disease) == "measles") doses <- doses[doses == 1]
   for (d in doses) {
     sub <- pv[!is.na(pv$dose_order) & pv$dose_order == d]
     first_year <- min(sub$year)

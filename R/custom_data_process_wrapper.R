@@ -53,11 +53,17 @@
 #' @param pertussis_vaccine `"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
 #'   [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
 #'   parameter table pertussis uses.
+#' @param sia_reach Who campaigns reach: `"dynamice"` (default), the rule of the DynaMICE measles model of VIMC
+#'   (doses at random among the target population except a never-reached share, `sia_never_reached`), or
+#'   `"capped"`, the rule of the previous version (coverage capped at `sia_max_coverage`, zero-dose children reached
+#'   at `sia_zero_dose_reach` times the coverage of vaccinated children). See [sia_stratum_coverage()].
+#' @param sia_never_reached Share of each cohort reached by campaigns only after everyone else (default 0.077, as
+#'   DynaMICE). Used when `sia_reach = "dynamice"`.
 #' @param sia_zero_dose_reach Reach of campaigns among children with no dose, relative to vaccinated children
 #'   (default 0.65); repeated campaigns reach the same zero-dose children. `NA` gives campaigns the same reach in
-#'   every stratum, as up to 0.2.0.9000. See [sia_stratum_coverage()].
-#' @param sia_max_coverage Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). See
-#'   [sia_stratum_coverage()].
+#'   every stratum, as up to 0.2.0.9000. Used when `sia_reach = "capped"`.
+#' @param sia_max_coverage Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). Used
+#'   when `sia_reach = "capped"`.
 #'
 #' @param custom_migration Optional. Data frame to override default migration data.
 #' @param custom_fertility Optional. Data frame to override default fertility data.
@@ -83,7 +89,8 @@
 #' The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
 #' cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
 #' the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
-#' single year of age (`sia`, with `coverage_zero_dose` for the unvaccinated stratum).
+#' single year of age (`sia`, with `coverage_vaccinated` and `coverage_zero_dose` for the vaccinated and
+#' unvaccinated strata).
 #'
 #' @inheritSection build_transmission_history Reporting assumptions
 #'
@@ -113,6 +120,8 @@ custom_data_process_wrapper <- function(
     vaccine_duration_scale = 1,
     long_term_protection_odds = 1,
     infection_immunity_years = NULL,
+    sia_reach = "dynamice",
+    sia_never_reached = 0.077,
     sia_zero_dose_reach = 0.65,
     sia_max_coverage = 0.9,
     custom_migration = NA,
@@ -236,6 +245,8 @@ custom_data_process_wrapper <- function(
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
     infection_immunity_years = infection_immunity_years,
+    sia_reach = sia_reach,
+    sia_never_reached = sia_never_reached,
     sia_zero_dose_reach = sia_zero_dose_reach,
     sia_max_coverage = sia_max_coverage
   )
@@ -358,6 +369,8 @@ custom_data_process_wrapper <- function(
     pertussis_vaccine = pertussis_vaccine,
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
+    sia_reach = sia_reach,
+    sia_never_reached = sia_never_reached,
     sia_zero_dose_reach = sia_zero_dose_reach,
     sia_max_coverage = sia_max_coverage,
     infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,

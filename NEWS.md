@@ -26,15 +26,17 @@ Additions for fitting diphtheria and pertussis serosurveys.
     Malaysia, Fiji, Sri Lanka, Tonga and Tuvalu.
   * A booster coverage below half of both the previous and the next year's value is a one-year reporting error and
     is interpolated (`drop_coverage_glitches()`; Armenia 2020, 4% between 92% and 90%).
-  * Campaigns no longer reach children at random (`sia_stratum_coverage()`, new arguments `sia_zero_dose_reach` and
-    `sia_max_coverage` of the wrappers). Campaign coverage is capped at 0.9, the level post-campaign coverage
-    surveys find (they are below the administrative figures in 20 of 22 recent measles campaigns, Danovaro-Holliday
-    et al. 2024). Children with no dose are reached at 0.65 times the coverage of vaccinated children (Portnoy et
-    al. 2018: 66% of zero-dose children reached), and later campaigns reach the same zero-dose children as earlier
-    ones, so a cohort's zero-dose children reached by campaigns rise only with a campaign of higher coverage
-    (Lessler et al. 2011: 7-31% of children never reached by routine or campaigns). Repeated campaigns took
-    cohorts with 20-50% routine coverage to 95% or more ever vaccinated in 58 countries (Chad, Somalia, DRC,
-    Afghanistan, Haiti). `sia_zero_dose_reach = NA, sia_max_coverage = 0.996` gives the old behaviour.
+  * Campaigns follow the rule of DynaMICE, the LSHTM measles model of VIMC (`sia_stratum_coverage()`, new
+    arguments `sia_reach` and `sia_never_reached` of the wrappers; Auzenbergs et al. Lancet Glob Health 2023): doses
+    go at random to the target population, except 7.7% of each cohort (`sia_never_reached`) who are reached only
+    once everyone else has had a campaign dose, and coverage above 1 is set to 0.95. The zero-dose share of a cohort
+    is worked out from its routine dose 1 and earlier campaigns, so repeated campaigns take it down to 7.7% and no
+    further. Given to every stratum alike and capped only at 0.996, repeated campaigns took cohorts with 20-50%
+    routine coverage to 95-100% ever vaccinated in 58 countries (Chad, Somalia, DRC, Afghanistan, Haiti); under
+    DynaMICE's rule they level off at about 92% (1 - 0.077). `sia_reach = "capped"` keeps the
+    rule this branch first used, for sensitivity: coverage capped at `sia_max_coverage` (0.9) and zero-dose
+    children reached at `sia_zero_dose_reach` (0.65) times the coverage of vaccinated children, the same ones in
+    each campaign; with `sia_zero_dose_reach = NA, sia_max_coverage = 0.996` it gives the old behaviour.
   * In low- and lower-middle-income countries a booster without a documented start year now starts in the first
     year of its reported coverage (2018 or later) instead of 1980 (`booster_start_years()`); most added their
     boosters after 2005, and WHO recommended all three in 2017. High- and upper-middle-income countries keep 1980.

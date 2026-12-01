@@ -4,40 +4,71 @@
 \alias{sia_stratum_coverage}
 \title{Campaign Coverage of Vaccinated and Unvaccinated Children}
 \usage{
-sia_stratum_coverage(sia, zero_dose_reach = 0.65, max_coverage = 0.9)
+sia_stratum_coverage(
+  sia,
+  rule = c("dynamice", "capped"),
+  never_reached = 0.077,
+  zero_dose_reach = 0.65,
+  max_coverage = 0.9,
+  routine_first = NULL,
+  first_dose_age = 0.75
+)
 }
 \arguments{
 \item{sia}{Data frame of campaign coverage with columns `year`, `age` (single years) and `coverage` (proportion),
 or `NULL`.}
 
-\item{zero_dose_reach}{Reach of children with no dose relative to vaccinated children. `NA` gives every stratum
-the capped coverage, with repeated campaigns independent, as up to 0.2.0.9000.}
+\item{rule}{`"dynamice"` (default) or `"capped"`.}
 
-\item{max_coverage}{Cap on campaign coverage.}
+\item{never_reached}{Share of each cohort reached by campaigns only after everyone else (`rule = "dynamice"`).}
+
+\item{zero_dose_reach}{Reach of children with no dose relative to vaccinated children (`rule = "capped"`). `NA`
+gives every stratum the capped coverage.}
+
+\item{max_coverage}{Cap on campaign coverage (`rule = "capped"`).}
+
+\item{routine_first}{Coverage (proportion) of routine dose 1 by year, named by year, or `NULL` (no routine dose).}
+
+\item{first_dose_age}{Age (years) of routine dose 1: one value, or one per year named by year.}
 }
 \value{
-`sia` with one row per year and age, `coverage` capped, and `coverage_zero_dose`, the share of the
-unvaccinated stratum each campaign vaccinates.
+`sia` with one row per year and age, `coverage` (after the cap of the rule), `coverage_vaccinated`, the
+share of the vaccinated strata each campaign vaccinates, and `coverage_zero_dose`, the share of the
+unvaccinated stratum.
 }
 \description{
-Campaign (SIA) coverage is administrative doses over the target population, and the model gave it to every
-vaccination stratum alike, so repeated campaigns took cohorts with 20-50\% routine coverage to 95\% or more ever
-vaccinated. Two rules make it closer to what surveys find.
+Campaign (SIA) coverage is doses over the target population. Given to every vaccination stratum alike, repeated
+campaigns took cohorts with 20-50\% routine coverage to 95\% or more ever vaccinated. The default rule
+(`rule = "dynamice"`) is that of DynaMICE, the LSHTM measles model of the Vaccine Impact Modelling Consortium
+(Auzenbergs et al. Lancet Glob Health 2023;11:e1194-204, Methods; code `SIAcov` in
+github.com/lshtm-vimc/dynamice, `vaccine2019_sia_adjBeta_mcv2_siaNever.F95`):
 
 \itemize{
-\item Coverage is capped at `max_coverage` (0.9). Post-campaign coverage surveys find lower coverage than the
-administrative figures in 20 of 22 measles campaigns of 2019-24, by a median of about 12 points, and
-administrative coverage is often 100\% or more (Danovaro-Holliday et al. Vaccines 2024;12:1257).
-\item Children with no dose are reached at `zero_dose_reach` (0.65) times the coverage of vaccinated children, and
-later campaigns reach the same zero-dose children as earlier ones: in each birth cohort, the share of unvaccinated
-children reached by campaigns rises only when a campaign's coverage exceeds that of the earlier campaigns in
-that cohort. Measles campaigns reached a mean 66\% of children without a routine dose in 14 countries (Portnoy
-et al. Vaccine 2018;36:170-8), and post-campaign surveys report 12-92\% (median about 60\%) of previously
-zero-dose children vaccinated (Danovaro-Holliday et al. 2024; in Somalia in 2023, 37\% of zero-dose against
-93\% of vaccinated children). Children missed by routine and campaigns alike are a fixed
-group: 7-31\% of children in Ghana, Madagascar and Sierra Leone were never reached by either (Lessler et al.
-PLoS Med 2011;8:e1001110), and the DynaMICE model of VIMC leaves 7.7\% never reached by any vaccination (Fu et
-al. BMC Med 2021;19:281).
+\item Campaign doses are distributed at random among the target population, except for a share `never_reached`
+(7.7\%, the mean share of 1-year-olds in 92 low- and middle-income countries in 2010-19 who had none of DTP,
+BCG, measles or polio vaccine; Cata-Preta et al. Vaccine 2021;39:4564-70) who are reached only once everybody
+else has had a campaign dose. With `z` the share of the cohort with no dose and `h = never_reached`, the
+reachable children all have coverage `c / (1 - h)`: the unvaccinated stratum takes `c / (1 - h) * (z - h) / z`
+and the vaccinated strata `c / (1 - h)`. If `z <= h`, every dose goes to the vaccinated strata (`c / (1 - z)`),
+and the unvaccinated stratum takes none. Both are capped at 1. A campaign with more doses than reachable
+children (`c > 1 - h` where all are unvaccinated) also reaches the never-reached group.
+\item Coverage above 1 (more doses than the target population) is set to 0.95, as DynaMICE does; coverage at or below
+1 is used as reported.
 }
+
+DynaMICE applies the rule to the unvaccinated people in the whole target age range at the time of the campaign. The
+coverage here is fixed before the model is run, so `z` is worked out for each single-year birth cohort: the share
+without routine dose 1 (`routine_first`, counted for the share of the year of age past `first_dose_age`) times the
+share missed by the cohort's earlier campaigns. Repeated campaigns therefore drive each cohort's unvaccinated share
+down to `never_reached`, and no further. The fixed never-reached group agrees with Lessler et al. (PLoS Med
+2011;8:e1001110), who estimated that 7\% (Ghana), 23\% (Madagascar) and 31\% (Sierra Leone) of children were never
+accessible to routine or campaign vaccination.
+
+`rule = "capped"` keeps the rule of the previous version, for sensitivity: coverage is capped at `max_coverage`
+(0.9; post-campaign surveys find lower coverage than the administrative figures in 20 of 22 measles campaigns of
+2019-24, Danovaro-Holliday et al. Vaccines 2024;12:1257), children with no dose are reached at `zero_dose_reach`
+(0.65) times the coverage of vaccinated children (Portnoy et al. Vaccine 2018;36:170-8: a mean 66\% of zero-dose
+children reached in 14 countries), and later campaigns reach the same zero-dose children as earlier ones. With
+`zero_dose_reach = NA` and `max_coverage = 0.996` it gives every stratum the same coverage, as up to 0.2.0.9000.
 }
 \keyword{internal}

@@ -28,6 +28,8 @@ custom_data_process_wrapper(
   vaccine_duration_scale = 1,
   long_term_protection_odds = 1,
   infection_immunity_years = NULL,
+  sia_reach = "dynamice",
+  sia_never_reached = 0.077,
   sia_zero_dose_reach = 0.65,
   sia_max_coverage = 0.9,
   custom_migration = NA,
@@ -107,12 +109,20 @@ table (default 1). See [vaccine_strata_parameters()].}
 \item{infection_immunity_years}{Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
 (default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.}
 
+\item{sia_reach}{Who campaigns reach: `"dynamice"` (default), the rule of the DynaMICE measles model of VIMC
+(doses at random among the target population except a never-reached share, `sia_never_reached`), or
+`"capped"`, the rule of the previous version (coverage capped at `sia_max_coverage`, zero-dose children reached
+at `sia_zero_dose_reach` times the coverage of vaccinated children). See [sia_stratum_coverage()].}
+
+\item{sia_never_reached}{Share of each cohort reached by campaigns only after everyone else (default 0.077, as
+DynaMICE). Used when `sia_reach = "dynamice"`.}
+
 \item{sia_zero_dose_reach}{Reach of campaigns among children with no dose, relative to vaccinated children
 (default 0.65); repeated campaigns reach the same zero-dose children. `NA` gives campaigns the same reach in
-every stratum, as up to 0.2.0.9000. See [sia_stratum_coverage()].}
+every stratum, as up to 0.2.0.9000. Used when `sia_reach = "capped"`.}
 
-\item{sia_max_coverage}{Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). See
-[sia_stratum_coverage()].}
+\item{sia_max_coverage}{Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). Used
+when `sia_reach = "capped"`.}
 
 \item{custom_migration}{Optional. Data frame to override default migration data.}
 
@@ -163,7 +173,8 @@ Routine coverage is likewise carried forward from its last year with data.
 The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
 cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
 the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
-single year of age (`sia`, with `coverage_zero_dose` for the unvaccinated stratum).
+single year of age (`sia`, with `coverage_vaccinated` and `coverage_zero_dose` for the vaccinated and
+unvaccinated strata).
 }
 \section{Reporting assumptions}{
 

@@ -333,35 +333,60 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 
 #' Campaign Coverage of Vaccinated and Unvaccinated Children
 #'
-#' Campaign (SIA) coverage is administrative doses over the target population, and the model gave it to every
-#' vaccination stratum alike, so repeated campaigns took cohorts with 20-50\% routine coverage to 95\% or more ever
-#' vaccinated. Two rules make it closer to what surveys find.
+#' Campaign (SIA) coverage is doses over the target population. Given to every vaccination stratum alike, repeated
+#' campaigns took cohorts with 20-50\% routine coverage to 95\% or more ever vaccinated. The default rule
+#' (`rule = "dynamice"`) is that of DynaMICE, the LSHTM measles model of the Vaccine Impact Modelling Consortium
+#' (Auzenbergs et al. Lancet Glob Health 2023;11:e1194-204, Methods; code `SIAcov` in
+#' github.com/lshtm-vimc/dynamice, `vaccine2019_sia_adjBeta_mcv2_siaNever.F95`):
 #'
-#' * Coverage is capped at `max_coverage` (0.9). Post-campaign coverage surveys find lower coverage than the
-#'   administrative figures in 20 of 22 measles campaigns of 2019-24, by a median of about 12 points, and
-#'   administrative coverage is often 100\% or more (Danovaro-Holliday et al. Vaccines 2024;12:1257).
-#' * Children with no dose are reached at `zero_dose_reach` (0.65) times the coverage of vaccinated children, and
-#'   later campaigns reach the same zero-dose children as earlier ones: in each birth cohort, the share of unvaccinated
-#'   children reached by campaigns rises only when a campaign's coverage exceeds that of the earlier campaigns in
-#'   that cohort. Measles campaigns reached a mean 66\% of children without a routine dose in 14 countries (Portnoy
-#'   et al. Vaccine 2018;36:170-8), and post-campaign surveys report 12-92\% (median about 60\%) of previously
-#'   zero-dose children vaccinated (Danovaro-Holliday et al. 2024; in Somalia in 2023, 37\% of zero-dose against
-#'   93\% of vaccinated children). Children missed by routine and campaigns alike are a fixed
-#'   group: 7-31\% of children in Ghana, Madagascar and Sierra Leone were never reached by either (Lessler et al.
-#'   PLoS Med 2011;8:e1001110), and the DynaMICE model of VIMC leaves 7.7\% never reached by any vaccination (Fu et
-#'   al. BMC Med 2021;19:281).
+#' * Campaign doses are distributed at random among the target population, except for a share `never_reached`
+#'   (7.7\%, the mean share of 1-year-olds in 92 low- and middle-income countries in 2010-19 who had none of DTP,
+#'   BCG, measles or polio vaccine; Cata-Preta et al. Vaccine 2021;39:4564-70) who are reached only once everybody
+#'   else has had a campaign dose. With `z` the share of the cohort with no dose and `h = never_reached`, the
+#'   reachable children all have coverage `c / (1 - h)`: the unvaccinated stratum takes `c / (1 - h) * (z - h) / z`
+#'   and the vaccinated strata `c / (1 - h)`. If `z <= h`, every dose goes to the vaccinated strata (`c / (1 - z)`),
+#'   and the unvaccinated stratum takes none. Both are capped at 1. A campaign with more doses than reachable
+#'   children (`c > 1 - h` where all are unvaccinated) also reaches the never-reached group.
+#' * Coverage above 1 (more doses than the target population) is set to 0.95, as DynaMICE does; coverage at or below
+#'   1 is used as reported.
+#'
+#' DynaMICE applies the rule to the unvaccinated people in the whole target age range at the time of the campaign. The
+#' coverage here is fixed before the model is run, so `z` is worked out for each single-year birth cohort: the share
+#' without routine dose 1 (`routine_first`, counted for the share of the year of age past `first_dose_age`) times the
+#' share missed by the cohort's earlier campaigns. Repeated campaigns therefore drive each cohort's unvaccinated share
+#' down to `never_reached`, and no further. The fixed never-reached group agrees with Lessler et al. (PLoS Med
+#' 2011;8:e1001110), who estimated that 7\% (Ghana), 23\% (Madagascar) and 31\% (Sierra Leone) of children were never
+#' accessible to routine or campaign vaccination.
+#'
+#' `rule = "capped"` keeps the rule of the previous version, for sensitivity: coverage is capped at `max_coverage`
+#' (0.9; post-campaign surveys find lower coverage than the administrative figures in 20 of 22 measles campaigns of
+#' 2019-24, Danovaro-Holliday et al. Vaccines 2024;12:1257), children with no dose are reached at `zero_dose_reach`
+#' (0.65) times the coverage of vaccinated children (Portnoy et al. Vaccine 2018;36:170-8: a mean 66\% of zero-dose
+#' children reached in 14 countries), and later campaigns reach the same zero-dose children as earlier ones. With
+#' `zero_dose_reach = NA` and `max_coverage = 0.996` it gives every stratum the same coverage, as up to 0.2.0.9000.
 #'
 #' @param sia Data frame of campaign coverage with columns `year`, `age` (single years) and `coverage` (proportion),
 #'   or `NULL`.
-#' @param zero_dose_reach Reach of children with no dose relative to vaccinated children. `NA` gives every stratum
-#'   the capped coverage, with repeated campaigns independent, as up to 0.2.0.9000.
-#' @param max_coverage Cap on campaign coverage.
+#' @param rule `"dynamice"` (default) or `"capped"`.
+#' @param never_reached Share of each cohort reached by campaigns only after everyone else (`rule = "dynamice"`).
+#' @param zero_dose_reach Reach of children with no dose relative to vaccinated children (`rule = "capped"`). `NA`
+#'   gives every stratum the capped coverage.
+#' @param max_coverage Cap on campaign coverage (`rule = "capped"`).
+#' @param routine_first Coverage (proportion) of routine dose 1 by year, named by year, or `NULL` (no routine dose).
+#' @param first_dose_age Age (years) of routine dose 1: one value, or one per year named by year.
 #'
-#' @return `sia` with one row per year and age, `coverage` capped, and `coverage_zero_dose`, the share of the
-#'   unvaccinated stratum each campaign vaccinates.
+#' @return `sia` with one row per year and age, `coverage` (after the cap of the rule), `coverage_vaccinated`, the
+#'   share of the vaccinated strata each campaign vaccinates, and `coverage_zero_dose`, the share of the
+#'   unvaccinated stratum.
 #' @keywords internal
-sia_stratum_coverage <- function(sia, zero_dose_reach = 0.65, max_coverage = 0.9) {
+sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reached = 0.077,
+                                 zero_dose_reach = 0.65, max_coverage = 0.9, routine_first = NULL,
+                                 first_dose_age = 0.75) {
   if (is.null(sia) || nrow(sia) == 0) return(sia)
+  rule <- match.arg(rule)
+  if (length(never_reached) != 1 || is.na(never_reached) || never_reached < 0 || never_reached >= 1) {
+    stop("sia_never_reached must be a single number in [0, 1)")
+  }
   if (length(zero_dose_reach) != 1 || (!is.na(zero_dose_reach) && (zero_dose_reach < 0 || zero_dose_reach > 1))) {
     stop("sia_zero_dose_reach must be NA or a single number between 0 and 1")
   }
@@ -373,18 +398,57 @@ sia_stratum_coverage <- function(sia, zero_dose_reach = 0.65, max_coverage = 0.9
   if (nrow(sia) == 0) return(sia)
   sia <- stats::aggregate(coverage ~ year + age, data = sia, FUN = max)
   sia <- sia[order(sia$year, sia$age), ]
-  sia$coverage <- pmin(sia$coverage, max_coverage)
-  if (is.na(zero_dose_reach)) {
-    sia$coverage_zero_dose <- sia$coverage
-  } else {
-    reached <- numeric(0)
+
+  if (rule == "dynamice") {
+    sia$coverage[sia$coverage > 1] <- 0.95
+    h <- never_reached
+    # value of a by-year vector in a year (the nearest year outside its range)
+    at_year <- function(x, yr) {
+      if (length(x) == 1 && is.null(names(x))) return(x)
+      yrs <- as.numeric(names(x))
+      x[[which.min(abs(yrs - yr))]]
+    }
+    missed <- numeric(0)
+    sia$coverage_vaccinated <- 0
     sia$coverage_zero_dose <- 0
     for (i in seq_len(nrow(sia))) {
-      cohort <- as.character(sia$year[i] - sia$age[i])
-      before <- if (is.na(reached[cohort])) 0 else reached[[cohort]]
-      after <- max(before, zero_dose_reach * sia$coverage[i])
-      sia$coverage_zero_dose[i] <- if (before < 1) (after - before) / (1 - before) else 0
-      reached[cohort] <- after
+      cohort <- sia$year[i] - sia$age[i]
+      key <- as.character(cohort)
+      routine <- 0
+      if (!is.null(routine_first) && length(routine_first) > 0) {
+        dose_age <- at_year(first_dose_age, cohort)
+        past_dose_age <- min(max(sia$age[i] + 1 - dose_age, 0), 1)
+        routine <- at_year(routine_first, cohort + floor(dose_age)) * past_dose_age
+      }
+      before <- if (is.na(missed[key])) 1 else missed[[key]]
+      z <- (1 - routine) * before
+      c <- sia$coverage[i]
+      if (z <= h) {
+        zero <- 0
+        vacc <- if (z < 1) c / (1 - z) else 0
+      } else {
+        zero <- c / (1 - h) * (z - h) / z
+        vacc <- c / (1 - h)
+      }
+      sia$coverage_zero_dose[i] <- min(zero, 1)
+      sia$coverage_vaccinated[i] <- min(vacc, 1)
+      missed[key] <- before * (1 - sia$coverage_zero_dose[i])
+    }
+  } else {
+    sia$coverage <- pmin(sia$coverage, max_coverage)
+    sia$coverage_vaccinated <- sia$coverage
+    if (is.na(zero_dose_reach)) {
+      sia$coverage_zero_dose <- sia$coverage
+    } else {
+      reached <- numeric(0)
+      sia$coverage_zero_dose <- 0
+      for (i in seq_len(nrow(sia))) {
+        cohort <- as.character(sia$year[i] - sia$age[i])
+        before <- if (is.na(reached[cohort])) 0 else reached[[cohort]]
+        after <- max(before, zero_dose_reach * sia$coverage[i])
+        sia$coverage_zero_dose[i] <- if (before < 1) (after - before) / (1 - before) else 0
+        reached[cohort] <- after
+      }
     }
   }
   rownames(sia) <- NULL
@@ -404,13 +468,13 @@ sia_stratum_coverage <- function(sia, zero_dose_reach = 0.65, max_coverage = 0.9
 #'
 #' An SIA is applied in its year at the rate that reaches its coverage within the year, in every stratum that can
 #' still receive a dose. Its coverage by single year of age is averaged over the model age group, weighted by
-#' population, before it is converted to a rate. Where `sia` has a `coverage_zero_dose` column (see
-#' [sia_stratum_coverage()]), the unvaccinated stratum takes that coverage instead.
+#' population, before it is converted to a rate. Where `sia` has `coverage_zero_dose` and `coverage_vaccinated`
+#' columns (see [sia_stratum_coverage()]), the unvaccinated and vaccinated strata take those coverages instead.
 #'
 #' @param routine_coverage Matrix from [routine_dose_coverage()].
 #' @param dose_ages Matrix from [routine_dose_ages()].
 #' @param sia Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), and
-#'   optionally `coverage_zero_dose`, or `NULL`.
+#'   optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.
 #' @param years Model years.
 #' @param n_vacc Number of vaccination strata.
 #' @param population Matrix of population by year (rows) and single year of age (columns, 0 to 100).
@@ -466,7 +530,7 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
         coverage_group <- tapply(by_age * pop, groups, sum) / pmax(tapply(pop, groups, sum), 1e-12)
         1 - (1 - pmin(coverage_group, 0.99))^(1 / 365)
       }
-      daily_group <- daily(this$coverage)
+      daily_group <- daily(if ("coverage_vaccinated" %in% names(this)) this$coverage_vaccinated else this$coverage)
       daily_zero <- if ("coverage_zero_dose" %in% names(this)) daily(this$coverage_zero_dose) else daily_group
       for (g in unique(groups)) {
         k <- as.character(g)

@@ -40,6 +40,9 @@ Additions for fitting diphtheria and pertussis serosurveys.
     boosters after 2005, and WHO recommended all three in 2017. High- and upper-middle-income countries keep 1980.
     A booster with no reported coverage takes 0.95 of the dose before it (the median ratio where coverage is
     reported) instead of all of it.
+  * An introduction year before 1950 is no longer moved to 1950 at zero coverage: the ramp runs from the true
+    introduction year and starts at its 1950 value (Great Britain diphtheria from 1941, West Germany from 1934,
+    Finland from 1943, Italy from 1939, and the doc's 1945 for high-income countries of the Americas).
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

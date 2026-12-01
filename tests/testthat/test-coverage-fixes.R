@@ -146,3 +146,11 @@ test_that("boosters without a documented start begin at their first report in lo
   rc <- audit_coverage("PNG", "diphtheria", year_end = 2023)
   if (ncol(rc) > 3) expect_true(all(rc[as.character(1980:2015), 4:ncol(rc)] == 0))
 })
+
+test_that("a ramp from before 1950 starts at its 1950 value", {
+  pv <- data.table::data.table(year = 1980, dose_order = 1, vaccine = "DTP", vaccine_description = "DTPCV",
+                               coverage = 80)
+  out <- backfill_pre1980_coverage(pv, "diphtheria", "GBR", year_start = 1950)
+  expect_gt(out$coverage[out$year == 1950], 10)
+  expect_gt(audit_coverage("GBR", "diphtheria")["1950", 1], 0.1)
+})

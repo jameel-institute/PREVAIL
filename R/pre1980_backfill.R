@@ -144,7 +144,9 @@ pre1980_assumptions <- function(disease, iso, doc, introduction_years,
 #' income group, or a documented country year ([vaccination_introduction_years]). If the doc has no 1970 value or
 #' introduction is in 1970 or later, coverage ramps from 0 at introduction straight to the first reported value.
 #'
-#' Introduction years before `year_start` are moved to `year_start`. Second and later doses whose first reported
+#' A ramp from an introduction year before `year_start` (1950) starts at its value in `year_start`: Great Britain's
+#' diphtheria ramp from 1941 gives coverage above zero in 1950 (up to 0.2.0.9000 introduction was moved to 1950 at
+#' zero coverage, so cohorts born in the early 1950s were nearly unvaccinated). Second and later doses whose first reported
 #' year is after `max_first_year` (1995) are not back-filled; a first dose always is, as is a dose borrowed from a
 #' predecessor or parent state before the country's first report (see [borrow_proxy_coverage()]). For measles only the first dose is back-filled: the second dose
 #' (MCV2) starts at its own first report, as it was introduced decades after the first. Coverage of
@@ -174,7 +176,8 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
 
   assumptions <- pre1980_assumptions(disease, iso, doc, introduction_years)
   if (is.null(assumptions)) return(pv)
-  intro <- max(assumptions$introduction_year, year_start)
+  intro <- assumptions$introduction_year
+  start <- max(intro, year_start)
 
   generated <- list()
   pre_rows <- list()
@@ -184,7 +187,7 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
   for (d in doses) {
     sub <- pv[!is.na(pv$dose_order) & pv$dose_order == d]
     first_year <- min(sub$year)
-    if (first_year <= intro || (d >= 2 && first_year > max_first_year)) next
+    if (first_year <= start || (d >= 2 && first_year > max_first_year)) next
     at_first <- sub[sub$year == first_year]
     template <- at_first[which.max(at_first$coverage)]
     first_value <- template$coverage
@@ -194,7 +197,8 @@ backfill_pre1980_coverage <- function(processed_vaccination, disease, iso, year_
       r <- reported[!is.na(reported$dose_order) & reported$dose_order == d & reported$year == first_year]
       if (nrow(r) > 0) first_value <- max(first_value, r$coverage)
     }
-    years <- intro:(first_year - 1)
+    # an introduction before the first model year is kept, so the ramp starts at its value in that year
+    years <- start:(first_year - 1)
 
     x <- c(intro, first_year)
     y <- c(0, first_value)

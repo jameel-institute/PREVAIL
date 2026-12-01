@@ -43,8 +43,8 @@ test_that("a booster without coverage data takes 0.95 of the coverage of the dos
   expect_equal(unname(out2[years == 2005, 4:5]), c(0.95 * 0.85, 0))
 })
 
-test_that("France, Austria and Ireland get their scheduled boosters at 0.95 of DTP3 coverage", {
-  for (iso in c("FRA", "AUT", "IRL")) {
+test_that("France and Austria get their scheduled boosters at 0.95 of DTP3 coverage", {
+  for (iso in c("FRA", "AUT")) {
     p <- cached_params(iso, "diphtheria", default_R0[["diphtheria"]])
     b <- p$history$boosters
     expect_gt(nrow(b), 0)
@@ -52,6 +52,14 @@ test_that("France, Austria and Ireland get their scheduled boosters at 0.95 of D
     rc <- p$history$routine_coverage
     expect_equal(unname(rc["2015", "dose4"]), 0.95 * unname(rc["2015", "dose3"]))
   }
+})
+
+test_that("Ireland's boosters, reported from 2024 in the WUENIC 2025 release, are backfilled at their reported share of DTP3", {
+  p <- cached_params("IRL", "diphtheria", default_R0[["diphtheria"]])
+  expect_true(any(p$history$boosters$coverage_reported))
+  rc <- p$history$routine_coverage
+  expect_gt(rc["2015", "dose4"], 0.5)
+  expect_lte(rc["2015", "dose4"], rc["2015", "dose3"])
 })
 
 test_that("booster coverage before its data is the same share of DTP3, from booster_since", {

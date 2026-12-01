@@ -2,6 +2,15 @@
 
 Additions for fitting diphtheria and pertussis serosurveys.
 
+* `WHO_vaccination_routine` is updated to the WUENIC 2025 revision (WHO and UNICEF, released 15 July 2026), which
+  reports coverage for 1980-2025 (the packaged data ended in 2023, with 2024 and later carried forward). 222 countries
+  and territories gain 2024 and 2025 WUENIC; administrative and official figures now run to 2025. Only the last
+  WUENIC year is carried forward from 2026. The revision also revises earlier years (by more than 5 points in
+  Tajikistan, Kazakhstan, Azerbaijan, Angola, Lao PDR, Somalia and Honduras, among others). WHO no longer publishes
+  the polio 3rd dose (`POL3`) or the earlier meningococcal A code (`MENA_C`; `MEN_A_CONJ` now carries WUENIC), and has
+  dropped four development-group aggregates; polio is not modelled. The dataset is built by the new
+  `data-raw/WHO_vaccination_routine.R` from `inst/extdata/data-raw/coverage-data.xlsx`.
+
 * Routine and campaign coverage fixes from an audit of every country and disease:
   * The Cook Islands and Niue, which the World Bank does not classify, and territories without a WHO region take
     the region or income group of a parent, predecessor or neighbour (new `vaccination_country_proxies`), so they
@@ -57,9 +66,9 @@ Additions for fitting diphtheria and pertussis serosurveys.
     from the measles history file and `data-raw/mcv2_introduction_years.csv`), rising linearly to its first reported
     value over five years (or by its first report, if sooner). WUENIC reports MCV2 from 2000 at the earliest (Finland 2016, Canada 2012, France 2010),
     so cohorts that had two doses from 1982-96 had one. Elsewhere MCV2 starts at its first report.
-  * After a vaccine's last WUENIC year (2023 in the packaged release) its last WUENIC value is carried forward, and
-    administrative and official figures for 2024 are no longer used (they moved coverage by more than 5 points in
-    Azerbaijan, Madagascar, Sudan, Syria, Nicaragua and San Marino). A WUENIC 2024 release would replace this.
+  * After a vaccine's last WUENIC year its last WUENIC value is carried forward, and administrative and official
+    figures after it are no longer used (for 2024 they moved coverage by more than 5 points in Azerbaijan,
+    Madagascar, Sudan, Syria, Nicaragua and San Marino). A later WUENIC release replaces this.
 
 * Campaign (SIA) coverage in `VIMC_vaccination_sia` is corrected and now built by `data-raw/sia_campaigns.R`.
   * The table came from the EPI50 pipeline, which counts fully vaccinated persons: campaign doses were divided by the

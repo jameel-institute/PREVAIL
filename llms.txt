@@ -144,8 +144,14 @@ mortality rate modeling in Gaza.
   : Generate Summary Plots and Susceptibility Profiles
 - [`unpack_dust2()`](https://jameel-institute.github.io/PREVAIL/reference/unpack_dust2.md)
   : Unpack Dust Model State Data
+- [`vaccination_introduction_years`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_introduction_years.md)
+  : Documented Country Vaccine Introduction Years
+- [`vaccination_overrides`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_overrides.md)
+  : Documented Coverage Overrides From 1980
 - [`vaccination_pre1980`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_pre1980.md)
   : Historical Vaccination Introduction and Coverage (Pre-1980)
+- [`vaccination_pre1980_doc`](https://jameel-institute.github.io/PREVAIL/reference/vaccination_pre1980_doc.md)
+  : Pre-1980 Routine Coverage Assumptions From the Method Document
 - [`vaccine_parameters`](https://jameel-institute.github.io/PREVAIL/reference/vaccine_parameters.md)
   : Vaccine Efficacy and Duration Parameters
 - [`write_immunity_json()`](https://jameel-institute.github.io/PREVAIL/reference/write_immunity_json.md)

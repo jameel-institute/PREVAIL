@@ -4,6 +4,29 @@
 
 Additions for fitting diphtheria and pertussis serosurveys.
 
+- Routine coverage before 1980 is back-filled by a simpler, documented
+  rule (replacing the one-row ramp from `vaccination_pre1980`, which is
+  no longer used).
+  - From 1980, WUENIC as is, with documented antigen-specific overrides
+    in the new `vaccination_overrides`: United Kingdom and Ireland
+    diphtheria from 1980 from diphtheria-containing coverage (WUENIC
+    DTP3 follows pertussis uptake; used until WUENIC DTP3 reaches it,
+    then WUENIC), and Swedish pertussis 1980-1995 set to 0 (no vaccine).
+    Each row has a source.
+  - Before 1980, per dose, linear from 0 at the introduction year to the
+    method doc’s 1970 coverage (`vaccination_pre1980_doc`, by disease,
+    income group and WHO region) to the dose’s first reported value. The
+    introduction year is the doc’s, or a documented country year of high
+    or medium confidence (`vaccination_introduction_years`); years
+    before 1950 are moved to 1950.
+  - Every dose is back-filled from its own first reported year, not only
+    doses present in the first WUENIC year, so countries whose DTP or
+    measles series starts after 1980 (ex-Soviet and central European
+    countries) no longer have zero coverage before it. Doses first
+    reported after 1995 (MCV2 in most countries) are not back-filled.
+    Boosters are not given before 1980.
+  - Tables are built by `data-raw/pre1980_backfill.R` from the CSVs in
+    `data-raw/`.
 - New
   [`modelled_seroprevalence()`](https://jameel-institute.github.io/PREVAIL/reference/modelled_seroprevalence.md):
   the share of a serosurvey age band expected to test seropositive, from

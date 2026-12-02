@@ -30,3 +30,10 @@ test_that("documented diphtheria booster years are used; 'at or before' years on
   expect_true(any(hist$disease == "diphtheria"))
   expect_true(all(hist$year_type %in% c("introduction", "at_or_before")))
 })
+
+test_that("documented acellular switch years are in pertussis_ap_history", {
+  ap <- as.data.frame(pertussis_ap_history)
+  expect_equal(ap$ap_from[ap$iso3 == "HRV"], 2008)
+  expect_equal(ap$ap_from[ap$iso3 == "DNK"], 1997)
+  expect_false(any(c("GRC", "CHE", "LUX", "RUS", "ARM") %in% ap$iso3))
+})

@@ -407,6 +407,9 @@ run_immunity_history <- function(iso, disease, R0,
       circulation_threshold = circulation_threshold,
       reporting_fraction = reporting_fraction,
       coverage_accuracy = coverage_accuracy,
+      backfill_odds = params$input_data$backfill_odds,
+      dtp3_odds = params$input_data$dtp3_odds,
+      sia_never_reached_mix = params$input_data$sia_never_reached_mix,
       vaccine_waning = params$input_data$vaccine_waning,
       vaccine_duration_scale = params$input_data$vaccine_duration_scale,
       long_term_protection_odds = params$input_data$long_term_protection_odds,
@@ -456,7 +459,8 @@ run_immunity_history <- function(iso, disease, R0,
 #' The share of each single year of age that received a dose (routine or campaign) in the past 1, 2 and 5 years, at
 #' the start of each of `years`. Time since a dose is lost in the model's strata, which wane at a constant rate, so it
 #' is computed from the same inputs the model uses: routine coverage by dose and year, the scheduled age of each dose,
-#' campaign coverage by year and age, and the coverage accuracy (applied to the odds of each dose, as in the model).
+#' campaign coverage by year and age, and the coverage multipliers of [adjust_routine_coverage()] (campaign coverage
+#' is taken as reported, as in the model).
 #'
 #' Someone aged `a` at the start of year `Y` is taken to be `a + 0.5` years old. A routine dose scheduled at age `s`
 #' was given `a + 0.5 - s` years ago, in the year that many years before `Y`, and is recent if that is more than 0
@@ -480,20 +484,14 @@ run_immunity_history <- function(iso, disease, R0,
 recent_doses <- function(params, years, windows = c(1, 2, 5), max_age = 100) {
   h <- params$history
   pertussis <- tolower(params$input_data$disease) == "pertussis"
-  accuracy <- params$input_data$coverage_accuracy
   cov <- h$routine_coverage
   cov_years <- as.numeric(rownames(cov))
   n_doses <- ncol(cov)
   ages <- 0:max_age
   types <- if (pertussis) c("dose", "ap", "wp") else "dose"
 
-  # cumulative coverage of each dose, with the coverage accuracy applied to each conditional step as in the model
-  cum <- cov
-  cum[, 1] <- adjust_coverage_odds(cov[, 1], accuracy)
-  if (n_doses > 1) for (d in 2:n_doses) {
-    cond <- ifelse(cov[, d - 1] > 0, pmin(cov[, d] / cov[, d - 1], 1), 0)
-    cum[, d] <- cum[, d - 1] * adjust_coverage_odds(cond, accuracy)
-  }
+  # coverage of each dose as the model gives it (see adjust_routine_coverage())
+  cum <- if (!is.null(h$routine_coverage_true)) h$routine_coverage_true else cov
   schedule_age <- h$dose_ages[nrow(h$dose_ages), ]
 
   # pertussis vaccine type of dose d given in year y
@@ -538,7 +536,7 @@ recent_doses <- function(params, years, windows = c(1, 2, 5), max_age = 100) {
             if (age_then < 0) next
             c_y <- sia$coverage[sia$year == y_c & sia$age == age_then]
             if (!length(c_y)) next
-            p_c <- adjust_coverage_odds(max(c_y), accuracy)
+            p_c <- min(max(c_y), 0.99)
             for (t in intersect(unique(c("dose", dose_type(1, y_c))), types)) none[[t]] <- none[[t]] * (1 - p_c)
           }
         }

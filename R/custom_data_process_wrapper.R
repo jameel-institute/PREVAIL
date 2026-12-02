@@ -65,6 +65,18 @@
 #' @param sia_max_coverage Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). Used
 #'   when `sia_reach = "capped"`.
 #'
+#' @param backfill_odds Odds multiplier on dose-1 coverage in the years before its first report (back-filled by
+#'   assumption; see [backfill_pre1980_coverage()]). Default 1. `coverage_accuracy` applies from the first report on,
+#'   to dose 1 only; see [adjust_routine_coverage()].
+#' @param dtp3_odds Odds multiplier on DTP3 coverage among those with DTP1. `NULL` (default) is 0.8 for diphtheria
+#'   and pertussis (DHS surveys find DTP3 over-reported against DTP1).
+#' @param sia_never_reached_mix Between 0 (default) and 1: the never-reached share of each birth cohort is
+#'   `(1 - u) * sia_never_reached + u * (1 - DTP1)`, with DTP1 the country's WUENIC coverage in the birth year
+#'   ([never_reached_by_cohort()]).
+#' @param introduction_years Documented vaccine introduction years used by the pre-1980 back-fill. Default
+#'   [vaccination_introduction_years]; pass a replacement table with the same columns to use other years.
+#' @param booster_history Documented DTP booster start years, used with `booster_since = "history"`. Default
+#'   [dtp_booster_history]; a replacement table with the same columns can be passed.
 #' @param annual_ageing Logical; age birth cohorts once a year, everyone moving up one single year of age on 1 January
 #'   (see [age_cohorts()]), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
 #'   SD about the square root of age + 1). Needs single years of age (`aggregate_age = FALSE`), and a runner that does
@@ -130,6 +142,11 @@ custom_data_process_wrapper <- function(
     sia_zero_dose_reach = 0.65,
     sia_max_coverage = 0.9,
     annual_ageing = FALSE,
+    backfill_odds = 1,
+    dtp3_odds = NULL,
+    sia_never_reached_mix = 0,
+    introduction_years = PREVAIL::vaccination_introduction_years,
+    booster_history = PREVAIL::dtp_booster_history,
     custom_migration = NA,
     custom_fertility = NA,
     custom_mortality = NA,
@@ -249,7 +266,7 @@ custom_data_process_wrapper <- function(
     coverage_accuracy = coverage_accuracy,
     vaccine_waning = vaccine_waning,
     boosters = boosters,
-    booster_since = booster_start_years(boosters, iso, disease, booster_since,
+    booster_since = booster_start_years(boosters, iso, disease, booster_since, history = booster_history,
                                         routine_vaccination = datasets$routine_vaccination),
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
@@ -257,7 +274,12 @@ custom_data_process_wrapper <- function(
     sia_reach = sia_reach,
     sia_never_reached = sia_never_reached,
     sia_zero_dose_reach = sia_zero_dose_reach,
-    sia_max_coverage = sia_max_coverage
+    sia_max_coverage = sia_max_coverage,
+    backfill_odds = backfill_odds,
+    dtp3_odds = dtp3_odds,
+    sia_never_reached_mix = sia_never_reached_mix,
+    introduction_years = introduction_years,
+    routine_vaccination = datasets$routine_vaccination
   )
 
   disease_value <- function(name) {
@@ -375,6 +397,8 @@ custom_data_process_wrapper <- function(
     transmission_history = cv_params$transmission_history,
     circulation_threshold = circulation_threshold,
     coverage_accuracy = coverage_accuracy,
+    backfill_odds = backfill_odds,
+    dtp3_odds = if (is_dtp) (if (is.null(dtp3_odds)) 0.8 else dtp3_odds) else NA_real_,
     vaccine_waning   = resolve_vaccine_waning(vaccine_waning, disease),
     coverage_source  = coverage_source,
     pertussis_vaccine = pertussis_vaccine,
@@ -384,6 +408,7 @@ custom_data_process_wrapper <- function(
     sia_never_reached = sia_never_reached,
     sia_zero_dose_reach = sia_zero_dose_reach,
     sia_max_coverage = sia_max_coverage,
+    sia_never_reached_mix = sia_never_reached_mix,
     infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,
     demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year,
     annual_ageing = annual_ageing
@@ -393,6 +418,8 @@ custom_data_process_wrapper <- function(
   packed_params$history <- list(
     transmission = cv_params$transmission_summary,
     routine_coverage = cv_params$routine_coverage,
+    routine_coverage_true = cv_params$routine_coverage_true,
+    first_report_year = cv_params$first_report_year,
     dose_ages = cv_params$dose_ages,
     boosters = boosters,
     vaccine_strata = cv_params$vaccine_strata$table,

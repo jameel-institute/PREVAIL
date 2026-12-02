@@ -128,6 +128,90 @@ annual_cohort_daily_rate <- function(coverage, first_group = FALSE) {
   }, numeric(1))
 }
 
+#' Routine Coverage as the Model Gives It
+#'
+#' Reported coverage is taken to differ from true coverage in three ways, each an odds multiplier (see
+#' [adjust_coverage_odds()]):
+#'
+#' * `coverage_accuracy` on the odds of dose 1 from its first reported (WUENIC) year on. DHS card-plus-recall checks
+#'   find WUENIC dose 1 close to survey coverage (MCV1 odds ratio 0.98, DTP1 1.03), so its default is 1; it is the
+#'   country-level term a fit estimates.
+#' * `backfill_odds` on the odds of dose 1 in years before the first report, which are back-filled by assumption
+#'   ([backfill_pre1980_coverage()]); default 1.
+#' * `dtp3_odds` on the odds of DTP3 among those with DTP1, fixed at 0.8 for diphtheria and pertussis: DHS surveys find
+#'   DTP3 over-reported against DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
+#'   first and third.
+#'
+#' Every other dose (MCV2, DTP boosters) keeps its reported coverage among those with the dose before it. Campaign
+#' coverage is not adjusted. Up to 0.2.0.9000 one `coverage_accuracy` multiplied the odds of every routine dose in
+#' every year, back-filled or not, and of every campaign.
+#'
+#' @param routine_coverage Matrix from [routine_dose_coverage()] (years by dose, proportions).
+#' @param years Model years (rows of `routine_coverage`).
+#' @param disease Disease name.
+#' @param coverage_accuracy,backfill_odds Odds multipliers on dose 1 from and before `first_report_year`.
+#' @param first_report_year First year with reported coverage of dose 1.
+#' @param dtp3_odds Odds multiplier on DTP3 among those with DTP1. `NULL` (default): 0.8 for diphtheria and
+#'   pertussis, unused for measles.
+#'
+#' @return Matrix like `routine_coverage` of coverage by dose (each dose's share of the cohort, not conditional).
+#' @keywords internal
+adjust_routine_coverage <- function(routine_coverage, years, disease, coverage_accuracy = 1, backfill_odds = 1,
+                                    first_report_year = -Inf, dtp3_odds = NULL) {
+  for (x in list(coverage_accuracy, backfill_odds)) {
+    if (length(x) != 1 || !is.finite(x) || x <= 0) stop("coverage_accuracy and backfill_odds must be single positive numbers")
+  }
+  is_dtp <- tolower(disease) %in% c("diphtheria", "pertussis")
+  if (is.null(dtp3_odds)) dtp3_odds <- 0.8
+  out <- routine_coverage
+  n_doses <- ncol(routine_coverage)
+  if (n_doses < 1) return(out)
+  odds <- ifelse(years >= first_report_year, coverage_accuracy, backfill_odds)
+  out[, 1] <- adjust_coverage_odds(routine_coverage[, 1], odds)
+  cond <- function(d, from = d - 1) {
+    ifelse(routine_coverage[, from] > 0, pmin(routine_coverage[, d] / routine_coverage[, from], 1), 0)
+  }
+  if (n_doses >= 2) for (d in 2:n_doses) out[, d] <- out[, d - 1] * cond(d)
+  if (is_dtp && n_doses >= 3) {
+    out[, 3] <- out[, 1] * adjust_coverage_odds(cond(3, 1), dtp3_odds, max_coverage = 1)
+    if (2 %in% attr(routine_coverage, "interpolated_doses")) out[, 2] <- (out[, 1] + out[, 3]) / 2
+    else out[, 2] <- pmax(pmin(out[, 1] * cond(2), out[, 1]), out[, 3])
+    if (n_doses >= 4) for (d in 4:n_doses) out[, d] <- out[, d - 1] * cond(d)
+  }
+  out
+}
+
+#' Never-Reached Share by Birth Cohort
+#'
+#' The share of each birth cohort that campaigns reach only after everyone else ([sia_stratum_coverage()]), as a mix
+#' between a fixed share (`base`, DynaMICE's 7.7\%) and the share of the cohort without DTP1 (1 - WUENIC DTP1 in its
+#' birth year, the country-specific zero-dose share): \eqn{h = (1 - u) \, base + u (1 - DTP1)}. DTP1 before its
+#' first report takes the first reported value, and after the last the last.
+#'
+#' @param iso Country code.
+#' @param years Birth years.
+#' @param mix The mix `u`, between 0 and 1.
+#' @param base Fixed share. Default 0.077.
+#' @param routine_vaccination WHO routine coverage data.
+#' @return Shares named by birth year.
+#' @keywords internal
+never_reached_by_cohort <- function(iso, years, mix, base = 0.077, routine_vaccination = PREVAIL::WHO_vaccination_routine) {
+  if (length(mix) != 1 || is.na(mix) || mix < 0 || mix > 1) stop("sia_never_reached_mix must be between 0 and 1")
+  rv <- as.data.frame(routine_vaccination)
+  rv <- rv[rv$iso3 == iso & rv$vaccine == "DTPCV1" & !is.na(rv$coverage), , drop = FALSE]
+  if ("coverage_category" %in% names(rv) && any(rv$coverage_category == "WUENIC")) {
+    rv <- rv[rv$coverage_category == "WUENIC", , drop = FALSE]
+  }
+  dtp1 <- if (nrow(rv)) {
+    by_year <- tapply(rv$coverage, rv$year, max) / 100
+    stats::approx(as.numeric(names(by_year)), as.numeric(by_year), xout = years, rule = 2)$y
+  } else {
+    rep(1 - base, length(years))
+  }
+  h <- (1 - mix) * base + mix * (1 - pmin(pmax(dtp1, 0), 1))
+  stats::setNames(pmin(h, 0.99), years)
+}
+
 #' Routine Coverage by Dose and Year
 #'
 #' Turns the processed routine coverage data into one coverage series per modelled dose, covering every model year.
@@ -396,7 +480,8 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 #' @param sia Data frame of campaign coverage with columns `year`, `age` (single years) and `coverage` (proportion),
 #'   or `NULL`.
 #' @param rule `"dynamice"` (default) or `"capped"`.
-#' @param never_reached Share of each cohort reached by campaigns only after everyone else (`rule = "dynamice"`).
+#' @param never_reached Share of each cohort reached by campaigns only after everyone else (`rule = "dynamice"`):
+#'   one number, or one per birth year named by year (see [never_reached_by_cohort()]).
 #' @param zero_dose_reach Reach of children with no dose relative to vaccinated children (`rule = "capped"`). `NA`
 #'   gives every stratum the capped coverage.
 #' @param max_coverage Cap on campaign coverage (`rule = "capped"`).
@@ -412,8 +497,9 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
                                  first_dose_age = 0.75) {
   if (is.null(sia) || nrow(sia) == 0) return(sia)
   rule <- match.arg(rule)
-  if (length(never_reached) != 1 || is.na(never_reached) || never_reached < 0 || never_reached >= 1) {
-    stop("sia_never_reached must be a single number in [0, 1)")
+  if (length(never_reached) < 1 || anyNA(never_reached) || any(never_reached < 0 | never_reached >= 1) ||
+      (length(never_reached) > 1 && is.null(names(never_reached)))) {
+    stop("sia_never_reached must be a number in [0, 1), or such numbers named by birth year")
   }
   if (length(zero_dose_reach) != 1 || (!is.na(zero_dose_reach) && (zero_dose_reach < 0 || zero_dose_reach > 1))) {
     stop("sia_zero_dose_reach must be NA or a single number between 0 and 1")
@@ -431,7 +517,6 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
     # the packaged campaign coverage is capped at EPI50's 0.996 (data-raw/sia_campaigns.R), which marks more doses
     # than people
     sia$coverage[sia$coverage >= 0.996] <- 0.95
-    h <- never_reached
     # value of a by-year vector in a year (the nearest year outside its range)
     at_year <- function(x, yr) {
       if (length(x) == 1 && is.null(names(x))) return(x)
@@ -444,6 +529,7 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
     for (i in seq_len(nrow(sia))) {
       cohort <- sia$year[i] - sia$age[i]
       key <- as.character(cohort)
+      h <- at_year(never_reached, cohort)
       routine <- 0
       if (!is.null(routine_first) && length(routine_first) > 0) {
         # the model gives routine dose 1 to the cohort's unvaccinated in the year of age that contains the dose age,

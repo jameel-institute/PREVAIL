@@ -19,7 +19,12 @@
 #' @param processed_case_reports WHO case reports including years with zero cases. Defaults to `processed_case`.
 #' @param transmission_history,circulation_threshold,reporting_fraction,seed_floor Passed to
 #'   [build_transmission_history()].
-#' @param coverage_accuracy Multiplier on the odds of vaccination (see [coverage_to_daily_rate()]).
+#' @param coverage_accuracy,backfill_odds,dtp3_odds Odds multipliers on routine coverage; see
+#'   [adjust_routine_coverage()].
+#' @param sia_never_reached_mix Mix `u` between `sia_never_reached` and 1 - DTP1; see [never_reached_by_cohort()].
+#' @param introduction_years Table of documented introduction years, like [vaccination_introduction_years], used by
+#'   the pre-1980 back-fill ([backfill_pre1980_coverage()]).
+#' @param routine_vaccination WHO routine coverage (for DTP1 in [never_reached_by_cohort()]).
 #' @param vaccine_waning Passed to [resolve_vaccine_waning()].
 #' @param boosters DTP booster doses from [dtp_booster_schedule()], or `NULL`. They are doses 4 onwards, given at
 #'   their scheduled age, with coverage filled in before 2018 by [backfill_booster_coverage()].
@@ -64,7 +69,12 @@ case_vaccine_to_param <- function(
     sia_reach = "dynamice",
     sia_never_reached = 0.077,
     sia_zero_dose_reach = 0.65,
-    sia_max_coverage = 0.9
+    sia_max_coverage = 0.9,
+    backfill_odds = 1,
+    dtp3_odds = NULL,
+    sia_never_reached_mix = 0,
+    introduction_years = PREVAIL::vaccination_introduction_years,
+    routine_vaccination = PREVAIL::WHO_vaccination_routine
 ) {
 
   iso <- demog_data$input_data$iso
@@ -91,13 +101,21 @@ case_vaccine_to_param <- function(
     vaccination_type <- paste0(vaccination_type, "|DTPCV1|DTPCV3|DTaP|DT|DTwP")
   }
 
+  # First year with reported (WUENIC) coverage of dose 1: coverage accuracy applies from then on, the back-fill
+  # multiplier before it
+  pv_reported <- as.data.frame(processed_vaccination)
+  pv_reported <- pv_reported[!is.na(pv_reported$coverage) & pv_reported$coverage > 0 &
+                               !is.na(pv_reported$dose_order) & pv_reported$dose_order == 1, , drop = FALSE]
+  first_report_year <- if (nrow(pv_reported)) min(pv_reported$year) else Inf
+
   # Expand routine coverage pre-1980
   if (!custom_routine) {
     processed_vaccination <- expand_routine_coverage(
       data.table::as.data.table(processed_vaccination),
       disease = disease,
       iso = iso,
-      year_start = demog_data$input_data$year_start
+      year_start = demog_data$input_data$year_start,
+      introduction_years = introduction_years
     )
   }
 
@@ -120,12 +138,21 @@ case_vaccine_to_param <- function(
     }
   }
 
+  # ---- Coverage as it is taken to be: accuracy, back-fill and DTP3 multipliers ----
+  routine_true <- adjust_routine_coverage(routine_coverage, years, disease = disease,
+                                          coverage_accuracy = coverage_accuracy, backfill_odds = backfill_odds,
+                                          first_report_year = first_report_year, dtp3_odds = dtp3_odds)
+
   # ---- Supplementary immunisation activities ----
   sia <- if (nrow(processed_vaccination_sia) > 0) {
+    never <- if (is.null(sia_never_reached_mix) || sia_never_reached_mix == 0) sia_never_reached else
+      never_reached_by_cohort(iso, years, mix = sia_never_reached_mix, base = sia_never_reached,
+                              routine_vaccination = routine_vaccination)
+    # the campaign rule sees routine dose 1 as the model gives it (after the accuracy multiplier)
     sia_stratum_coverage(as.data.frame(processed_vaccination_sia)[, c("year", "age", "coverage")],
-                         rule = sia_reach, never_reached = sia_never_reached,
+                         rule = sia_reach, never_reached = never,
                          zero_dose_reach = sia_zero_dose_reach, max_coverage = sia_max_coverage,
-                         routine_first = stats::setNames(routine_coverage[, 1], years),
+                         routine_first = stats::setNames(routine_true[, 1], years),
                          first_dose_age = stats::setNames(dose_ages[, 1], years))
   } else {
     NULL
@@ -180,6 +207,8 @@ case_vaccine_to_param <- function(
   list(
     tt_vaccination = seq_along(years) - 1,
     routine_coverage = routine_coverage,
+    routine_coverage_true = routine_true,
+    first_report_year = first_report_year,
     dose_ages = dose_ages,
     sia = sia,
     coverage_accuracy = coverage_accuracy,

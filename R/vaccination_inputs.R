@@ -808,7 +808,9 @@ backfill_booster_coverage <- function(routine_coverage, years, booster_since = 1
 #' first year of WHO's booster coverage data, if the country reports none). Most low- and lower-middle-income
 #' countries added the second-year, school-entry and adolescent boosters after 2005, and WHO recommended all three
 #' only in 2017 (WHO, Wkly Epidemiol Rec 2017;92:417-36), so a 1980 start gave school-age Td at DTP3 coverage to
-#' cohorts that never had it. A number gives every booster that year, as before.
+#' cohorts that never had it. A number gives every booster that year, as before. A history row with `year_type`
+#' `"at_or_before"` (a year by which the booster was given, as from WHO's introduction flags, which start in 2002) only
+#' moves the default year earlier.
 #'
 #' @param boosters Output of [dtp_booster_schedule()].
 #' @param iso Country code.
@@ -841,9 +843,13 @@ booster_start_years <- function(boosters, iso, disease, booster_since = "history
   } else {
     fallback <- rep(default_year, n)
   }
+  if (!"year_type" %in% names(h)) h$year_type <- rep("introduction", nrow(h))
   vapply(seq_len(n), function(i) {
-    hit <- h$from_year[boosters$age[i] >= h$age_min & boosters$age[i] <= h$age_max]
-    if (length(hit)) min(hit) else fallback[i]
+    match_age <- boosters$age[i] >= h$age_min & boosters$age[i] <= h$age_max
+    known <- h$from_year[match_age & h$year_type != "at_or_before"]
+    # "at_or_before": given by that year, start unknown, so it only moves the default earlier
+    by <- h$from_year[match_age & h$year_type == "at_or_before"]
+    if (length(known)) min(known) else if (length(by)) min(c(by, fallback[i])) else fallback[i]
   }, numeric(1))
 }
 

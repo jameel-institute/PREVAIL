@@ -1,9 +1,13 @@
 area,year,disease,product,age_group,doses,lo_default,hi_default
+ARM,2025,dip,td_s,other,413,5,14
 AZE,2007,dip,dtp,unknown,19149,1,4
 BHR,2010,dip,dt,unknown,128,5,14
+BOL,2023,dip,penta_td,other,9623,1,4
+DOM,2023,dip,dt,risk_groups,1320908,5,14
 DZA,2007,dip,dtpcv3,unknown,537312,1,4
 ECU,2003,dip,dt,unknown,245327,5,14
 ECU,2006,dip,dt,unknown,864990,5,14
+ECU,2025,dip,td_s,other,1913792,5,14
 GNQ,2011,dip,dtp,unknown,12471,1,4
 GRD,2009,dip,dtp,unknown,70,1,4
 GRD,2015,dip,td_s,risk groups,12,5,14
@@ -14,12 +18,26 @@ JAM,2007,dip,td_s,unknown,10150,5,14
 NAM,2018,dip,dtphibhepb1,unknown,237,1,4
 NAM,2018,dip,dtphibhepb2,unknown,703,1,4
 NAM,2018,dip,dtphibhepb3,unknown,791,1,4
+SDN,2025,dip,td_s,risk_groups,726027,5,14
+SDN,2025,dip,td_s,risk_groups,1367372,5,14
 THA,2015,dip,dt,"",15430310,1,49
+UKR,2024,dip,td_s,other,952700,5,14
 VCT,2011,dip,td_s,unknown,339,5,14
 VCT,2013,dip,td_s,unknown,849,5,14
 ALB,2017,measles,mmr,unknown,300,1,14
+ARE,2025,measles,mmr,other,203245,1,14
+ARM,2023,measles,m_mmr,other,13282,1,14
+ARM,2024,measles,m_mmr,other,8521,1,14
+ARM,2025,measles,m_mmr,other,1881,1,14
+AZE,2023,measles,mr,other,22633,1,14
+BDI,2023,measles,mr,other,92238,1,14
 BHR,2019,measles,mmr,"",13992,1,14
 BLR,2019,measles,measles,risk groups,91456,1,14
+BLR,2023,measles,measles,risk groups,7924,1,14
+BLR,2024,measles,measles,risk groups,37095,1,14
+BLR,2025,measles,measles,risk groups,2661,1,14
+BLZ,2025,measles,m_mmr,risk groups,3493,1,14
+BMU,2024,measles,m_mmr,risk groups,125,1,14
 BRB,2007,measles,mmr,unknown,92,1,14
 BTN,2016,measles,mr,"",418,1,14
 BTN,2017,measles,mr,unknown,263337,1,49
@@ -28,30 +46,58 @@ COD,2020,measles,measles,"",51671,1,14
 DOM,2001,measles,measles,unknown,2695038,1,14
 DZA,2007,measles,measles,unknown,219324,1,14
 DZA,2011,measles,measles,unknown,152842,1,14
+EGY,2025,measles,mr,other,534702,1,14
 FSM,2014,measles,mmr,"",1998,1,14
 GRD,2015,measles,mmr,risk groups,17,1,14
+IRL,2024,measles,mmr,other,11683,1,14
 IRN,2007,measles,mr,unknown,40791,1,14
 IRQ,2009,measles,mmr,unknown,1071243,1,14
 JAM,2007,measles,mmr,unknown,10936,1,14
+KGZ,2024,measles,mr,other,161546,1,14
+KGZ,2025,measles,m_mr,other,119381,1,14
 KNA,2004,measles,mmr,unknown,266,1,14
+LBN,2023,measles,m_mmr,risk groups,88770,1,14
 LBR,2010,measles,measles,unknown,565252,1,14
+LKA,2024,measles,mr_mmr,other,32776,1,14
+LKA,2025,measles,m_mr,risk groups,10558,1,14
 MAC,2011,measles,mmr,unknown,100,1,14
+MAC,2024,measles,m_mmr,risk groups,71,1,14
+MDV,2023,measles,m_mr,other,644,1,14
+MNG,2023,measles,m_mr,other,309310,1,14
+MNG,2025,measles,mr,risk groups,75203,1,14
 MYS,2019,measles,mmr,"aborigines in sg. berua village, hulu terengganu district, terengganu",476,1,14
+MYS,2025,measles,mmr,risk groups,130,1,14
+MYS,2025,measles,mr_mmr,risk groups,876,1,14
 NAM,2018,measles,mr,unknown,1317,1,14
 NAM,2018,measles,mr,unknown,5884,1,14
 NRU,2019,measles,mr,travellers,640,1,14
 PAN,2010,measles,mr,unknown,23924,1,14
+PER,2024,measles,m_mmr,other,2516854,1,14
+PRK,2024,measles,measles,other,56616,1,14
+QAT,2024,measles,m_mmr,other,4933033,1,14
+RUS,2023,measles,measles,other,1422344,1,14
+RUS,2024,measles,measles,other,787765,1,14
+RUS,2025,measles,measles,other,1274382,1,14
+SAU,2024,measles,m_mmr,other,4933033,1,14
 SUR,2017,measles,mmr,unknown,105,1,14
 SVK,2003,measles,mmr,unknown,132,1,14
+SYC,2025,measles,m_mr,risk groups,4639,1,14
 TCA,2017,measles,mmr,refugees,85670,1,49
 TCA,2017,measles,mmr,refugees,28908,1,49
 TCA,2017,measles,mmr,refugees,28732,1,49
+THA,2023,measles,m_mr,risk groups,125345,1,14
+THA,2024,measles,m_mr,risk groups,132758,1,14
 TKL,2003,measles,mmr,unknown,838,1,49
 TTO,2017,measles,mmr,unknown,402,1,14
+URY,2025,measles,mmr,other,86338,1,14
 VGB,2019,measles,mmr,unknown,54,1,14
+VNM,2024,measles,m_mr,other,1258151,1,14
+VNM,2025,measles,mr,other,496846,1,14
+VNM,2025,measles,mr,other,776880,1,14
 ZAF,2009,measles,measles,"",2251305,1,14
 ZAF,2009,measles,measles,"",304981,1,14
 AZE,2007,per,dtp,unknown,19149,1,4
+BOL,2023,per,penta_td,other,9623,1,4
 DZA,2007,per,dtpcv3,unknown,537312,1,4
 GNQ,2011,per,dtp,unknown,12471,1,4
 GRD,2009,per,dtp,unknown,70,1,4

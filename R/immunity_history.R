@@ -125,6 +125,11 @@ collapse_risk <- function(x, f = sum) {
 #' `vaccinated_long_primary` and `vaccinated_long_boosted` to `vaccinated_long`. Measles has no boosters, so its
 #' boosted shares are 0.
 #'
+#' By dose `d` (the last dose received): `immune_vaccine_dose<d>` is the part of `immune_vaccine` in the strata of
+#' dose `d` (they sum to `immune_vaccine`), and `vaccinated_short_dose<d>` and `vaccinated_long_dose<d>` the shares in
+#' its short- and long-term strata whatever the infection history (they sum to `vaccinated`). `maternal_protected` is
+#' the part of `susceptible` whose susceptibility is removed by maternal antibody (see [maternal_protection()]).
+#'
 #' @param state A list of arrays `S`, `E`, `I`, `R`, `Is` and `Rc` (age by stratum by risk group), as returned by
 #'   `dust2::dust_unpack_state()`.
 #' @param params The parameter list the state was produced with (for the contact matrix and vaccine protection).
@@ -155,6 +160,7 @@ summarise_immunity <- function(state, params, R0) {
   # dose d sits in strata 2d (long) and 2d + 1 (short); doses 4 to 6 are the DTP boosters (measles has two doses)
   boosted_strata <- vaccinated_strata[vaccinated_strata > 2 * 3 + 1]
   in_strata <- function(strata) rowSums(total[, strata, drop = FALSE])
+  maternal <- maternal_protection(state, params)
 
   age_labels <- if (!is.null(params$input_data$age_breaks) && nrow(S) > 1) {
     labs <- tryCatch(age_breaks_to_labels(params$input_data$age_breaks), error = function(e) NULL)
@@ -181,11 +187,18 @@ summarise_immunity <- function(state, params, R0) {
     vaccinated_short_boosted = share(in_strata(intersect(short_strata, boosted_strata))),
     vaccinated_long_primary = share(in_strata(setdiff(long_strata, boosted_strata))),
     vaccinated_long_boosted = share(in_strata(intersect(long_strata, boosted_strata))),
+    maternal_protected = share((susceptible_unvaccinated + susceptible_vaccinated) * maternal),
     stringsAsFactors = FALSE
   )
+  # by dose: protected, and in the short- and long-term strata whatever the infection history
+  for (d in seq_len((n_vacc - 1) / 2)) {
+    by_age[[paste0("immune_vaccine_dose", d)]] <- share(protected(c(2 * d, 2 * d + 1)))
+    by_age[[paste0("vaccinated_short_dose", d)]] <- share(in_strata(2 * d + 1))
+    by_age[[paste0("vaccinated_long_dose", d)]] <- share(in_strata(2 * d))
+  }
 
   list(
-    reff = effective_reproduction_number(S, N, protection, params$contact_matrix, R0, maternal_protection(state, params)),
+    reff = effective_reproduction_number(S, N, protection, params$contact_matrix, R0, maternal),
     population = sum(N),
     susceptible = sum(susceptible_unvaccinated + susceptible_vaccinated) / sum(N),
     vaccinated = sum(total[, vaccinated_strata, drop = FALSE]) / sum(N),
@@ -315,6 +328,15 @@ run_immunity_history <- function(iso, disease, R0,
     requested[seq_len(n_years) >= off] <- hist_tr$seeded_infections[seq_len(n_years)][seq_len(n_years) >= off]
   }
 
+  # pertussis: protection and waning by birth cohort (whole-cell or acellular), recomputed each year
+  cohort <- params$history$pertussis_cohort
+  set_cohort_pars <- function(year, sys = NULL) {
+    a <- pertussis_cohort_arrays(cohort, year, params$n_risk)
+    params[names(a)] <<- a
+    if (!is.null(sys)) dust2::dust_system_update_pars(sys, a)
+  }
+  if (!is.null(cohort)) set_cohort_pars(year_start)
+
   sys <- dust2::dust_system_create(transmission_model(), params, n_particles = 1, seed = seed)
   dust2::dust_system_set_state_initial(sys)
   index <- dust2::dust_unpack_index(sys)
@@ -341,6 +363,7 @@ run_immunity_history <- function(iso, disease, R0,
   infections_by_age <- matrix(0, n_years, n_age)
   snapshots <- list()
   for (y in seq_len(n_years)) {
+    if (!is.null(cohort) && y > 1) set_cohort_pars(year_start + y - 1, sys)
     if (hazard && !is.na(requested[y])) {
       res <- seed_model_by_hazard(sys, index, params, requested[y])
       placed[y] <- res$placed
@@ -468,10 +491,8 @@ run_immunity_history <- function(iso, disease, R0,
 #' the earliest recent dose. A campaign in year `y` reached those it covered at that age `Y - y - 0.5` years ago.
 #' Routine and campaign doses are taken as independent.
 #'
-#' For pertussis, doses are also split by vaccine: whole-cell before the country's switch to acellular vaccine for
-#' infants ([pertussis_ap_history]), the country's current type from then on (and in every year where no switch
-#' year is documented), and boosters by the product in the schedule where it names one type (DTaP and Tdap are
-#' acellular). The model itself uses one set of pertussis vaccine parameters for every year.
+#' For pertussis, doses are also split by vaccine (see [pertussis_dose_type()]), as the model does by birth cohort
+#' (see [pertussis_cohort_arrays()]).
 #'
 #' @param params Parameter list from [custom_data_process_wrapper()] (with its `history` element).
 #' @param years Years at whose start the shares are computed.
@@ -496,17 +517,12 @@ recent_doses <- function(params, years, windows = c(1, 2, 5), max_age = 100) {
 
   # pertussis vaccine type of dose d given in year y
   current <- if (identical(params$input_data$pertussis_vaccine, "whole_cell")) "wp" else "ap"
-  switch_year <- PREVAIL::pertussis_ap_history$ap_from[PREVAIL::pertussis_ap_history$iso3 == params$input_data$iso]
+  switch_year <- if (!is.null(h$pertussis_cohort)) h$pertussis_cohort$switch_year else
+    PREVAIL::pertussis_ap_history$ap_from[PREVAIL::pertussis_ap_history$iso3 == params$input_data$iso]
   booster_codes <- if (is.null(h$boosters)) character(0) else h$boosters$vaccine_codes
   dose_type <- function(d, y) {
     if (!pertussis) return("dose")
-    if (length(switch_year) && y < switch_year[1]) return("wp")
-    if (d > 3 && d - 3 <= length(booster_codes)) {
-      codes <- booster_codes[d - 3]
-      if (grepl("AP", codes) && !grepl("WP", codes)) return("ap")
-      if (grepl("WP", codes) && !grepl("AP", codes)) return("wp")
-    }
-    current
+    pertussis_dose_type(d, y, switch_year, booster_codes, current)
   }
 
   sia <- h$sia

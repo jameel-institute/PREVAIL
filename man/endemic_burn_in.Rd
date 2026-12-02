@@ -39,6 +39,9 @@ childhood immune) within a few years, decades before the first serosurvey. It ma
 immunity wanes (pertussis), where the cohorts infected together in the first epidemic also lose immunity
 together.
 
+With annual cohort ageing (`params$input_data$annual_ageing`) the burn-in ages cohorts once a year too, ending on
+the last day of its final year, before that year's step.
+
 Nobody leaves the unvaccinated stratum during the burn-in, so it runs with five vaccination strata (as measles
 does) rather than the 7 to 13 of diphtheria and pertussis, which roughly halves its cost. (With a single stratum
 the compiled model writes outside its arrays.)

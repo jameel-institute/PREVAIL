@@ -53,8 +53,8 @@ endemic_burn_in <- function(params, R0, years = 100, seed = 1) {
   b$I0 <- array(0, dim = dims_3d)
   b$Rpop0 <- array(0, dim = dims_3d)
   b$age_vaccination_beta_modifier[] <- 0
-  b$short_term_waning <- array(0, dim = n_vacc)
-  b$long_term_waning <- array(0, dim = n_vacc)
+  b$short_term_waning <- array(0, dim = c(n_age, n_vacc))
+  b$long_term_waning <- array(0, dim = c(n_age, n_vacc))
   b$vaccination_coverage <- array(0, dim = c(n_age, n_vacc, n_risk, 1))
   b$tt_vaccination_coverage <- 0
   b$no_vacc_changes <- 1

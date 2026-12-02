@@ -294,12 +294,12 @@ vaccinating_into_Rc[, 4:n_vacc, ] <-
 # Susceptible (S)
 #If the the vaccine compartment is odd, more than 1, and there are individuals left after vaccination, then sample for waning
 waning_from_S_short[, , ] <- if (j %% 2 == 1 && j > 1 && S_after_vaccination[i, j, k] > 0)
-  Binomial(S_after_vaccination[i, j, k], max(min(short_term_waning[j], 1), 0)) else 0
+  Binomial(S_after_vaccination[i, j, k], max(min(short_term_waning[i, j], 1), 0)) else 0
 #Waning from long occurs if the vaccine compartment is even, more than 1, and there are individuals in the above compartment
 waning_to_S_long[, 1:(n_vacc - 1), ] <- if (j %% 2 == 0 && j > 1) waning_from_S_short[i, j + 1, k] else 0
 #Waning occurs if the vaccine comarptment is even, more than 1 j is less than the n_vacc, and there are individuals
 waning_from_S_long[, , ] <- if (j %% 2 == 0 && j > 1 && j <= n_vacc && S_after_vaccination[i, j, k] > 0)
-  Binomial(S_after_vaccination[i, j, k], max(min(long_term_waning[j], 1), 0)) else 0
+  Binomial(S_after_vaccination[i, j, k], max(min(long_term_waning[i, j], 1), 0)) else 0
 #Waning to unvaccinated can only come to j = 1, from the long-term compartment of any dose (as for the other compartments)
 waning_to_S_unvaccinated[, , ] <- if (j == 1) sum(waning_from_S_long[i, 2:n_vacc, k]) else 0
 S_after_waning[, , ] <- S_after_vaccination[i, j, k] +
@@ -308,10 +308,10 @@ S_after_waning[, , ] <- S_after_vaccination[i, j, k] +
 
 # Exposed (E)
 waning_from_E_short[, , ] <- if (j %% 2 == 1 && j > 1 && E_after_vaccination[i, j, k] > 0)
-  Binomial(E_after_vaccination[i, j, k], max(min(short_term_waning[j], 1), 0)) else 0
+  Binomial(E_after_vaccination[i, j, k], max(min(short_term_waning[i, j], 1), 0)) else 0
 waning_to_E_long[, 1:(n_vacc - 1), ] <- if (j %% 2 == 0 && j > 1) waning_from_E_short[i, j + 1, k] else 0
 waning_from_E_long[, , ] <- if (j %% 2 == 0 && j > 1 && E_after_vaccination[i, j, k] > 0)
-  Binomial(E_after_vaccination[i, j, k], max(min(long_term_waning[j], 1), 0)) else 0
+  Binomial(E_after_vaccination[i, j, k], max(min(long_term_waning[i, j], 1), 0)) else 0
 waning_to_E_unvaccinated[, , ] <- if (j == 1) sum(waning_from_E_long[i, 2:n_vacc, k]) else 0
 E_after_waning[, , ] <- E_after_vaccination[i, j, k] +
   waning_to_E_long[i, j, k] + waning_to_E_unvaccinated[i, j, k] -
@@ -319,10 +319,10 @@ E_after_waning[, , ] <- E_after_vaccination[i, j, k] +
 
 # Infectious (I)
 waning_from_I_short[, , ] <- if (j %% 2 == 1 && j > 1 && I_after_vaccination[i, j, k] > 0)
-  Binomial(I_after_vaccination[i, j, k], max(min(short_term_waning[j], 1), 0)) else 0
+  Binomial(I_after_vaccination[i, j, k], max(min(short_term_waning[i, j], 1), 0)) else 0
 waning_to_I_long[, 1:(n_vacc - 1), ] <- if (j %% 2 == 0 && j > 1) waning_from_I_short[i, j + 1, k] else 0
 waning_from_I_long[, , ] <- if (j %% 2 == 0 && j > 1 && I_after_vaccination[i, j, k] > 0)
-  Binomial(I_after_vaccination[i, j, k], max(min(long_term_waning[j], 1), 0)) else 0
+  Binomial(I_after_vaccination[i, j, k], max(min(long_term_waning[i, j], 1), 0)) else 0
 waning_to_I_unvaccinated[, , ] <- if (j == 1) sum(waning_from_I_long[i, 2:n_vacc, k]) else 0
 I_after_waning[, , ] <- I_after_vaccination[i, j, k] +
   waning_to_I_long[i, j, k] + waning_to_I_unvaccinated[i, j, k] -
@@ -330,10 +330,10 @@ I_after_waning[, , ] <- I_after_vaccination[i, j, k] +
 
 # Recovered (R)
 waning_from_R_short[, , ] <- if (j %% 2 == 1 && j > 1 && R_after_vaccination[i, j, k] > 0)
-  Binomial(R_after_vaccination[i, j, k], max(min(short_term_waning[j], 1), 0)) else 0
+  Binomial(R_after_vaccination[i, j, k], max(min(short_term_waning[i, j], 1), 0)) else 0
 waning_to_R_long[, 1:(n_vacc - 1), ] <- if (j %% 2 == 0 && j > 1) waning_from_R_short[i, j + 1, k] else 0
 waning_from_R_long[, , ] <- if (j %% 2 == 0 && j > 1 && R_after_vaccination[i, j, k] > 0)
-  Binomial(R_after_vaccination[i, j, k], max(min(long_term_waning[j], 1), 0)) else 0
+  Binomial(R_after_vaccination[i, j, k], max(min(long_term_waning[i, j], 1), 0)) else 0
 waning_to_R_unvaccinated[, , ] <- if (j == 1) sum(waning_from_R_long[i, 2:n_vacc, k]) else 0
 R_after_waning[, , ] <- R_after_vaccination[i, j, k] +
   waning_to_R_long[i, j, k] + waning_to_R_unvaccinated[i, j, k] -
@@ -341,10 +341,10 @@ R_after_waning[, , ] <- R_after_vaccination[i, j, k] +
 
 # Severe Infectious (Is)
 waning_from_Is_short[, , ] <- if (j %% 2 == 1 && j > 1 && Is_after_vaccination[i, j, k] > 0)
-  Binomial(Is_after_vaccination[i, j, k], max(min(short_term_waning[j], 1), 0)) else 0
+  Binomial(Is_after_vaccination[i, j, k], max(min(short_term_waning[i, j], 1), 0)) else 0
 waning_to_Is_long[, 1:(n_vacc - 1), ] <- if (j %% 2 == 0 && j > 1) waning_from_Is_short[i, j + 1, k] else 0
 waning_from_Is_long[, , ] <- if (j %% 2 == 0 && j > 1 && Is_after_vaccination[i, j, k] > 0)
-  Binomial(Is_after_vaccination[i, j, k], max(min(long_term_waning[j], 1), 0)) else 0
+  Binomial(Is_after_vaccination[i, j, k], max(min(long_term_waning[i, j], 1), 0)) else 0
 waning_to_Is_unvaccinated[, , ] <- if (j == 1) sum(waning_from_Is_long[i, 2:n_vacc, k]) else 0
 Is_after_waning[, , ] <- Is_after_vaccination[i, j, k] +
   waning_to_Is_long[i, j, k] + waning_to_Is_unvaccinated[i, j, k] -
@@ -352,10 +352,10 @@ Is_after_waning[, , ] <- Is_after_vaccination[i, j, k] +
 
 # Recovered with Complications (Rc)
 waning_from_Rc_short[, , ] <- if (j %% 2 == 1 && j > 1 && Rc_after_vaccination[i, j, k] > 0)
-  Binomial(Rc_after_vaccination[i, j, k], max(min(short_term_waning[j], 1), 0)) else 0
+  Binomial(Rc_after_vaccination[i, j, k], max(min(short_term_waning[i, j], 1), 0)) else 0
 waning_to_Rc_long[, 1:(n_vacc - 1), ] <- if (j %% 2 == 0 && j > 1) waning_from_Rc_short[i, j + 1, k] else 0
 waning_from_Rc_long[, , ] <- if (j %% 2 == 0 && j > 1 && Rc_after_vaccination[i, j, k] > 0)
-  Binomial(Rc_after_vaccination[i, j, k], max(min(long_term_waning[j], 1), 0)) else 0
+  Binomial(Rc_after_vaccination[i, j, k], max(min(long_term_waning[i, j], 1), 0)) else 0
 waning_to_Rc_unvaccinated[, , ] <- if (j == 1) sum(waning_from_Rc_long[i, 2:n_vacc, k]) else 0
 Rc_after_waning[, , ] <- Rc_after_vaccination[i, j, k] +
   waning_to_Rc_long[i, j, k] + waning_to_Rc_unvaccinated[i, j, k] -
@@ -497,8 +497,8 @@ R0_modifier    <- parameter(1)        # Scalar to modify R0
 vaccination_modifier <- parameter(1)  # Scalar to modify vaccination
 
 # -- 10. WANING PARAMETERS --
-short_term_waning <- parameter()  # Rate from short-term → long-term protection (per vacc group)
-long_term_waning  <- parameter()  # Rate from long-term → unvaccinated (per vacc group)
+short_term_waning <- parameter()  # Rate from short-term → long-term protection (per age group and vacc group)
+long_term_waning  <- parameter()  # Rate from long-term → unvaccinated (per age group and vacc group)
 
 
 # ------------------------------------------------------------------------------
@@ -615,8 +615,9 @@ inf_weighted[, , ] <- beta_updated[i, j, k] * (I_available[i, j, k] + Is_availab
 infectious_source[] <- sum(inf_weighted[i, , ])  # By age only
 
 # Age-specific FOI: contact matrix × prevalence of (weighted) infection in the contacted age group
-# The contact matrix is a per-person mixing matrix (rows sum to 1: the share of an i year old's contacts made with
-# age group j), so the chance a contact is infectious is the infectious share of age group j, not of age group i
+# contact_matrix[i, j] is the contacts a person in age group i makes with age group j (reciprocal, scaled to a dominant
+# eigenvalue of 1 so that beta = R0 / infectious period; see contact_matrix_single_year()), so the chance a contact is
+# infectious is the infectious share of age group j, not of age group i
 lambda_contact[, ] <- if (Npop_age[j] <= 0) 0 else contact_matrix[i, j] * infectious_source[j] / Npop_age[j]
 
 # Raw FOI per age group
@@ -757,8 +758,8 @@ dim(waning_to_Rc_long) <- c(n_age, n_vacc, n_risk)
 dim(waning_from_Rc_long) <- c(n_age, n_vacc, n_risk)
 dim(waning_to_Rc_unvaccinated) <- c(n_age, n_vacc, n_risk)
 
-dim(short_term_waning) <- n_vacc
-dim(long_term_waning)  <- n_vacc
+dim(short_term_waning) <- c(n_age, n_vacc)
+dim(long_term_waning)  <- c(n_age, n_vacc)
 
 
 # -- 7. MIGRATION VARIABLES --

@@ -212,6 +212,10 @@ summarise_immunity <- function(state, params, R0) {
 #' @param burn_in_years Years of endemic transmission without vaccination run before the first year, so that people
 #'   alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
 #'   for diphtheria and pertussis, 0 (none) for measles.
+#' @param seeding How case-driven infections are placed under `transmission_history = "reported_cases_only"`, once
+#'   transmission is switched off: `"hazard"` (default), an annual age-specific hazard that follows the contact matrix
+#'   and spares the vaccine- and maternally protected, with saturated years flagged (see [seed_by_hazard()]); or
+#'   `"pulse"`, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).
 #' @param annual_ageing Logical; move everyone up one single year of age on 1 January (see [age_cohorts()]) rather
 #'   than the model's daily exponential ageing. `NULL` (default): `TRUE` with single years of age
 #'   (`aggregate_age = FALSE`), `FALSE` with age groups. Snapshots and the returned state are taken at the end of each
@@ -232,7 +236,9 @@ summarise_immunity <- function(state, params, R0) {
 #'   \item{`infections`}{By year: modelled infections (all ages and under five), reported cases (`NA` in years
 #'   without a report), the cases used for seeding (`cases_used`: missing years filled in, see
 #'   [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
-#'   seeded infections and whether transmission was on.}
+#'   seeded infections and whether transmission was on. With `seeding = "hazard"`: the infections asked for in each
+#'   case-driven year (`requested_infections`), those placed (`placed_infections`) and whether the year was
+#'   `saturated` (every effective susceptible infected and still short); `NA` in other years.}
 #'   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
 #'   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
 #'   `year` column first, or `NULL` if none were asked for.}
@@ -272,10 +278,12 @@ run_immunity_history <- function(iso, disease, R0,
                                  snapshot_years = NULL,
                                  burn_in_years = "default",
                                  annual_ageing = NULL,
+                                 seeding = c("hazard", "pulse"),
                                  ...) {
 
   transmission_history <- match.arg(transmission_history)
   coverage_source <- match.arg(coverage_source)
+  seeding <- match.arg(seeding)
   if (is.null(annual_ageing)) annual_ageing <- isFALSE(list(...)$aggregate_age)
 
   params <- custom_data_process_wrapper(
@@ -293,6 +301,19 @@ run_immunity_history <- function(iso, disease, R0,
   year_end <- params$input_data$year_end
   n_years <- year_end - year_start
   if (n_years < 1) stop("year_end must be after year_start")
+
+  # case-driven years: seeded here by the age-specific hazard, so the model's own pulses from the switch-off on are
+  # removed (the daily seed before it stays)
+  hist_tr <- params$history$transmission
+  hazard <- transmission_history == "reported_cases_only" && seeding == "hazard" && any(!hist_tr$transmission_on)
+  requested <- rep(NA_real_, n_years)
+  placed <- rep(NA_real_, n_years)
+  saturated <- rep(NA, n_years)
+  if (hazard) {
+    off <- which(!hist_tr$transmission_on)[1]
+    params$seeded[, , , params$tt_seeded >= (off - 1) * 365] <- 0
+    requested[seq_len(n_years) >= off] <- hist_tr$seeded_infections[seq_len(n_years)][seq_len(n_years) >= off]
+  }
 
   sys <- dust2::dust_system_create(transmission_model(), params, n_particles = 1, seed = seed)
   dust2::dust_system_set_state_initial(sys)
@@ -320,6 +341,11 @@ run_immunity_history <- function(iso, disease, R0,
   infections_by_age <- matrix(0, n_years, n_age)
   snapshots <- list()
   for (y in seq_len(n_years)) {
+    if (hazard && !is.na(requested[y])) {
+      res <- seed_model_by_hazard(sys, index, params, requested[y])
+      placed[y] <- res$placed
+      saturated[y] <- res$saturated
+    }
     days <- ((y - 1) * 365 + 1):(y * 365)
     new_case <- dust2::dust_system_simulate(sys, days, index_state = as.vector(index$new_case))
     infections_by_age[y, ] <- rowsum(rowSums(new_case), case_age)[, 1]
@@ -347,6 +373,9 @@ run_immunity_history <- function(iso, disease, R0,
     cases_used = history$cases_used,
     implied_reporting = ifelse(infections > 0, history$reported_cases / infections, NA_real_),
     seeded_infections = history$seeded_infections,
+    requested_infections = requested,
+    placed_infections = placed,
+    saturated = saturated,
     transmission_on = history$transmission_on
   )
   dimnames(infections_by_age) <- list(history$year, immunity$by_age$age)
@@ -384,6 +413,7 @@ run_immunity_history <- function(iso, disease, R0,
       infection_immunity_years = params$input_data$infection_immunity_years,
       burn_in_years = burn_in_years,
       annual_ageing = annual_ageing,
+      seeding = if (transmission_history == "reported_cases_only") seeding else NA_character_,
       coverage_source = coverage_source,
       seed_floor = seed_floor,
       demography_last_year = params$input_data$demography_last_year

@@ -102,6 +102,32 @@ model_aging_rate <- function(aggregate_age, new_age_breaks) {
   1 / (365 * diff(breaks))
 }
 
+#' Daily Vaccination Probability Under Annual Cohort Ageing
+#'
+#' With annual cohort ageing (see [age_cohorts()]) a birth cohort spends a whole calendar year in each single year of
+#' age, except the year of birth, which it enters through the year (on average half a year). A constant daily
+#' probability `r` gives an annual hazard \eqn{q = -365 \log(1 - r)}, and coverage \eqn{1 - e^{-q}} on leaving an
+#' age group of one year, or \eqn{1 - (1 - e^{-q}) / q} on leaving age group 0 when births are spread evenly over
+#' the year. This returns the `r` that gives `coverage`.
+#'
+#' @param coverage Coverage (proportion) to reach on leaving the age group.
+#' @param first_group Logical; is the age group the year of birth (age 0)?
+#' @return Daily probability.
+#' @keywords internal
+annual_cohort_daily_rate <- function(coverage, first_group = FALSE) {
+  vapply(seq_along(coverage), function(i) {
+    c_i <- min(max(coverage[i], 0), 0.999)
+    if (c_i <= 0) return(0)
+    q <- if (!first_group) {
+      -log(1 - c_i)
+    } else {
+      f <- function(lq) 1 - (1 - exp(-exp(lq))) / exp(lq) - c_i
+      exp(stats::uniroot(f, c(-20, 10), tol = 1e-10)$root)
+    }
+    1 - exp(-q / 365)
+  }, numeric(1))
+}
+
 #' Routine Coverage by Dose and Year
 #'
 #' Turns the processed routine coverage data into one coverage series per modelled dose, covering every model year.
@@ -467,7 +493,11 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
 #' group and year.
 #'
 #' Routine doses are given in the model age group that contains the scheduled age, at the rate that makes the share
-#' vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). Dose 1 moves
+#' vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). With annual
+#' cohort ageing (`annual_ageing = TRUE`, single years of age) a cohort reaches a scheduled age `s` in its calendar
+#' year of age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so the dose is
+#' split between those two age groups in that proportion (see [annual_cohort_daily_rate()]); MCV1 at 9 months is
+#' given a quarter in the year of birth and three quarters in the year after. Dose 1 moves
 #' people out of the unvaccinated stratum. Dose `d > 1` moves people out of both strata of dose `d - 1`, at the rate
 #' that reproduces the coverage of dose `d` among those who have had dose `d - 1`.
 #'
@@ -485,12 +515,14 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
 #' @param population Matrix of population by year (rows) and single year of age (columns, 0 to 100).
 #' @param aggregate_age,new_age_breaks Age structure of the model.
 #' @param coverage_accuracy Multiplier on the odds of vaccination.
+#' @param annual_ageing Logical; does the model age cohorts once a year (single years of age only)? Default `FALSE`.
 #'
 #' @return A data frame with columns `dim1` (age group), `dim2` (stratum left), `dim3`, `dim4` (year index), `year`
 #'   and `value` (daily probability), holding non-zero entries only.
 #' @keywords internal
 build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_vacc, population,
-                                    aggregate_age, new_age_breaks, coverage_accuracy = 1) {
+                                    aggregate_age, new_age_breaks, coverage_accuracy = 1, annual_ageing = FALSE) {
+  if (annual_ageing && aggregate_age) stop("annual ageing needs single years of age (aggregate_age = FALSE)")
 
   n_doses <- ncol(routine_coverage)
   aging <- model_aging_rate(aggregate_age, new_age_breaks)
@@ -514,7 +546,17 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
     strata <- if (d == 1) 1 else c(2 * d - 2, 2 * d - 1)
     for (y in which(conditional > 0)) {
       g <- group_of_age(dose_ages[y, d])
-      rate[g, strata, y] <- coverage_to_daily_rate(conditional[y], aging[g], coverage_accuracy)
+      if (!annual_ageing) {
+        rate[g, strata, y] <- coverage_to_daily_rate(conditional[y], aging[g], coverage_accuracy)
+        next
+      }
+      c_all <- adjust_coverage_odds(conditional[y], coverage_accuracy)
+      late <- dose_ages[y, d] - floor(dose_ages[y, d])
+      c_first <- c_all * (1 - late)
+      rate[g, strata, y] <- annual_cohort_daily_rate(c_first, first_group = g == 1)
+      if (late > 0 && g < n_age) {
+        rate[g + 1, strata, y] <- annual_cohort_daily_rate((c_all - c_first) / (1 - c_first))
+      }
     }
   }
 

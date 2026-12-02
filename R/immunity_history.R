@@ -212,6 +212,10 @@ summarise_immunity <- function(state, params, R0) {
 #' @param burn_in_years Years of endemic transmission without vaccination run before the first year, so that people
 #'   alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
 #'   for diphtheria and pertussis, 0 (none) for measles.
+#' @param annual_ageing Logical; move everyone up one single year of age on 1 January (see [age_cohorts()]) rather
+#'   than the model's daily exponential ageing. `NULL` (default): `TRUE` with single years of age
+#'   (`aggregate_age = FALSE`), `FALSE` with age groups. Snapshots and the returned state are taken at the end of each
+#'   year, before the step, so age group `a + 1` holds those aged `a` in completed years on 1 January.
 #' @param snapshot_years Years at whose start to record immunity by age (as in `by_age`), for example the years of
 #'   several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
 #'   Default `NULL`, none.
@@ -267,16 +271,19 @@ run_immunity_history <- function(iso, disease, R0,
                                  keep_params = FALSE,
                                  snapshot_years = NULL,
                                  burn_in_years = "default",
+                                 annual_ageing = NULL,
                                  ...) {
 
   transmission_history <- match.arg(transmission_history)
   coverage_source <- match.arg(coverage_source)
+  if (is.null(annual_ageing)) annual_ageing <- isFALSE(list(...)$aggregate_age)
 
   params <- custom_data_process_wrapper(
     iso = iso, disease = disease, R0 = R0, cfr_off = TRUE, year_end = year_end,
     transmission_history = transmission_history, circulation_threshold = circulation_threshold,
     reporting_fraction = reporting_fraction, coverage_accuracy = coverage_accuracy,
-    vaccine_waning = vaccine_waning, coverage_source = coverage_source, seed_floor = seed_floor, ...
+    vaccine_waning = vaccine_waning, coverage_source = coverage_source, seed_floor = seed_floor,
+    annual_ageing = annual_ageing, ...
   )
 
   burn_in_years <- resolve_burn_in_years(burn_in_years, disease)
@@ -291,6 +298,9 @@ run_immunity_history <- function(iso, disease, R0,
   dust2::dust_system_set_state_initial(sys)
   index <- dust2::dust_unpack_index(sys)
   n_age <- params$n_age
+  # the starting population is by age in completed years; on 1 January of the first year it moves up a year, so that
+  # age group 1 holds only those born during the year
+  if (annual_ageing) age_cohorts(sys, index)
   # age group of each element of new_case (age by stratum by risk group)
   case_age <- as.vector(slice.index(index$new_case, 1))
 
@@ -317,6 +327,9 @@ run_immunity_history <- function(iso, disease, R0,
       snapshot <- summarise_immunity(current_compartments(), params, R0)$by_age
       snapshots[[length(snapshots) + 1]] <- cbind(year = year_start + y, snapshot)
     }
+    # 1 January: everyone moves up a year of age (not after the last year, so the state returned is labelled by age
+    # in completed years)
+    if (annual_ageing && y < n_years) age_cohorts(sys, index)
   }
   infections <- rowSums(infections_by_age)
   infections_first_age_group <- infections_by_age[, 1]
@@ -370,6 +383,7 @@ run_immunity_history <- function(iso, disease, R0,
       long_term_protection_odds = params$input_data$long_term_protection_odds,
       infection_immunity_years = params$input_data$infection_immunity_years,
       burn_in_years = burn_in_years,
+      annual_ageing = annual_ageing,
       coverage_source = coverage_source,
       seed_floor = seed_floor,
       demography_last_year = params$input_data$demography_last_year

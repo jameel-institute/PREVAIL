@@ -19,6 +19,9 @@
 #' immunity wanes (pertussis), where the cohorts infected together in the first epidemic also lose immunity
 #' together.
 #'
+#' With annual cohort ageing (`params$input_data$annual_ageing`) the burn-in ages cohorts once a year too, ending on
+#' the last day of its final year, before that year's step.
+#'
 #' Nobody leaves the unvaccinated stratum during the burn-in, so it runs with five vaccination strata (as measles
 #' does) rather than the 7 to 13 of diphtheria and pertussis, which roughly halves its cost. (With a single stratum
 #' the compiled model writes outside its arrays.)
@@ -80,7 +83,16 @@ endemic_burn_in <- function(params, R0, years = 100, seed = 1) {
 
   sys <- dust2::dust_system_create(transmission_model(), b, n_particles = 1, seed = seed)
   dust2::dust_system_set_state_initial(sys)
-  dust2::dust_system_run_to_time(sys, years * 365)
+  if (isTRUE(params$input_data$annual_ageing)) {
+    index <- dust2::dust_unpack_index(sys)
+    age_cohorts(sys, index)
+    for (y in seq_len(years)) {
+      dust2::dust_system_run_to_time(sys, y * 365)
+      if (y < years) age_cohorts(sys, index)
+    }
+  } else {
+    dust2::dust_system_run_to_time(sys, years * 365)
+  }
   st <- dust2::dust_unpack_state(sys, dust2::dust_system_state(sys))
   # everyone is in the unvaccinated stratum
   a <- function(x) matrix(array(x, dim = c(n_age, n_vacc, n_risk))[, 1, ], n_age, n_risk)

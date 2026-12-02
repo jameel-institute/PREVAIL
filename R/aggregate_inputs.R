@@ -52,7 +52,8 @@ aggregate_inputs <- function(preprocessed,
     population = preprocessed$processed_demographic_data$population_data,
     aggregate_age = aggregate_age,
     new_age_breaks = new_age_breaks,
-    coverage_accuracy = cv_params$coverage_accuracy
+    coverage_accuracy = cv_params$coverage_accuracy,
+    annual_ageing = isTRUE(cv_params$annual_ageing)
   )
 
   cv_params$age_vaccination_beta_modifier_upd <- cv_params$age_vaccination_beta_modifier %>%

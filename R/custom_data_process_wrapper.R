@@ -65,6 +65,11 @@
 #' @param sia_max_coverage Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). Used
 #'   when `sia_reach = "capped"`.
 #'
+#' @param annual_ageing Logical; age birth cohorts once a year, everyone moving up one single year of age on 1 January
+#'   (see [age_cohorts()]), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
+#'   SD about the square root of age + 1). Needs single years of age (`aggregate_age = FALSE`), and a runner that does
+#'   the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0 and splits routine doses
+#'   between the two calendar years of age in which a cohort reaches the scheduled age. Default `FALSE`.
 #' @param custom_migration Optional. Data frame to override default migration data.
 #' @param custom_fertility Optional. Data frame to override default fertility data.
 #' @param custom_mortality Optional. Data frame to override default mortality data.
@@ -124,6 +129,7 @@ custom_data_process_wrapper <- function(
     sia_never_reached = 0.077,
     sia_zero_dose_reach = 0.65,
     sia_max_coverage = 0.9,
+    annual_ageing = FALSE,
     custom_migration = NA,
     custom_fertility = NA,
     custom_mortality = NA,
@@ -149,6 +155,9 @@ custom_data_process_wrapper <- function(
   if (length(coverage_accuracy) != 1 || !is.finite(coverage_accuracy) || coverage_accuracy <= 0) {
     stop("coverage_accuracy must be a single positive number")
   }
+
+  if (isTRUE(annual_ageing) && isTRUE(aggregate_age)) stop("annual_ageing needs single years of age (aggregate_age = FALSE)")
+  annual_ageing <- isTRUE(annual_ageing)
 
   # ---- Load Package Data ----
   datasets <- list(
@@ -261,6 +270,8 @@ custom_data_process_wrapper <- function(
   cfr_normal_daily <- cfr_to_daily_probability(disease_value("cfr for standard cases"), recovery_rate)
   cfr_severe_daily <- cfr_to_daily_probability(disease_value("cfr for severe cases"), recovery_rate)
 
+  cv_params$annual_ageing <- annual_ageing
+
   # ---- Time Scaling and Change Points ----
   times <- list(
     mig  = base::sort(base::floor(preprocessed$processed_demographic_data$tt_migration * 365)),
@@ -309,7 +320,7 @@ custom_data_process_wrapper <- function(
     #Demographic changes
     crude_birth                  = inputs$crude_birth,
     crude_death                  = inputs$crude_death,
-    aging_rate                   = aging_reproduction$aging_rate,
+    aging_rate                   = if (annual_ageing) 0 else aging_reproduction$aging_rate,
     migration_in_number          = inputs$mig_in,
     migration_distribution_values = inputs$mig_dist,
     migration_represent_current_pop = 1,
@@ -374,7 +385,8 @@ custom_data_process_wrapper <- function(
     sia_zero_dose_reach = sia_zero_dose_reach,
     sia_max_coverage = sia_max_coverage,
     infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,
-    demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year
+    demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year,
+    annual_ageing = annual_ageing
   )
 
   # Not used by the model: what went into the historical inputs, for diagnostics

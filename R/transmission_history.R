@@ -18,7 +18,7 @@
 #'   of each year so that infection can return after fade-out. The number of infections is whatever the model implies.
 #'   With `circulation_threshold = 0` transmission is on throughout (what `WHO_seed_switch = FALSE` meant in 0.1.0).}
 #'   \item{`"reported_cases_only"`}{Case reporting and reported vaccination are taken as complete. Transmission runs
-#'   at `R0` until the first year with a reported case and is switched off from then on; after that the only
+#'   at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
 #'   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
 #'   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.}
 #' }
@@ -81,9 +81,10 @@ build_transmission_history <- function(case_reports, population, years, R0, dise
 
   if (transmission_history == "reported_cases_only") {
 
-    first_case <- which(!is.na(reported) & reported > 0)
+    # switched off at the first report of any value: a reported zero is a report (up to 0.2.0.9000 transmission
+    # stayed on until the first year with a case, so years reported as zero had endemic transmission)
     first_report <- which(!is.na(reported))
-    off_index <- if (length(first_case)) first_case[1] else if (length(first_report)) first_report[1] else NA
+    off_index <- if (length(first_report)) first_report[1] else NA
     on <- if (is.na(off_index)) rep(TRUE, n_years) else seq_len(n_years) < off_index
     if (is.na(off_index)) {
       warning("No case reports found: transmission is left on for the whole period under 'reported_cases_only'")
@@ -121,7 +122,8 @@ build_transmission_history <- function(case_reports, population, years, R0, dise
   none <- rep(0, n_single_age)
   times <- 0
   by_age <- list(c(initial_daily_seed, none[-1]))
-  if (initial_daily_seed > 0 && !any(seeds > 0) && !is.na(off_index)) {
+  # the daily seed stops when transmission does (a seeded pulse that day replaces it)
+  if (initial_daily_seed > 0 && !is.na(off_index)) {
     times <- c(times, max(1, (off_index - 1) * 365))
     by_age <- c(by_age, list(none))
   }

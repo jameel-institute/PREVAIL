@@ -50,7 +50,7 @@ data_load_process_wrapper <- function(
     seed_floor = 10,
     dtp_boosters = TRUE,
     booster_since = "history",
-    pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+    pertussis_vaccine = c("history", "schedule", "acellular", "whole_cell"),
     ...
 ) {
 

@@ -25,6 +25,11 @@
 #' @param introduction_years Table of documented introduction years, like [vaccination_introduction_years], used by
 #'   the pre-1980 back-fill ([backfill_pre1980_coverage()]).
 #' @param routine_vaccination WHO routine coverage (for DTP1 in [never_reached_by_cohort()]).
+#' @param pertussis_tables For pertussis typed by birth cohort, the vaccine tables of both vaccines (`acellular`,
+#'   `whole_cell`, from [select_pertussis_vaccine()]), else `NULL`.
+#' @param pertussis_current The type in the current schedule, `"ap"` or `"wp"`.
+#' @param ap_switch_year First year of acellular infant vaccine, or `NA`.
+#' @param ap_protection_odds Odds multiplier on acellular pertussis protection (short- and long-term).
 #' @param vaccine_waning Passed to [resolve_vaccine_waning()].
 #' @param boosters DTP booster doses from [dtp_booster_schedule()], or `NULL`. They are doses 4 onwards, given at
 #'   their scheduled age, with coverage filled in before 2018 by [backfill_booster_coverage()].
@@ -74,7 +79,11 @@ case_vaccine_to_param <- function(
     dtp3_odds = NULL,
     sia_never_reached_mix = 0,
     introduction_years = PREVAIL::vaccination_introduction_years,
-    routine_vaccination = PREVAIL::WHO_vaccination_routine
+    routine_vaccination = PREVAIL::WHO_vaccination_routine,
+    pertussis_tables = NULL,
+    pertussis_current = NA_character_,
+    ap_switch_year = NA_real_,
+    ap_protection_odds = 1
 ) {
 
   iso <- demog_data$input_data$iso
@@ -123,6 +132,7 @@ case_vaccine_to_param <- function(
   schedule <- filter_vaccine_schedule(vaccination_schedule, vaccination_type, iso)
   routine_coverage <- routine_dose_coverage(processed_vaccination, n_doses, years, percent = !custom_routine)
   dose_ages <- routine_dose_ages(schedule, n_doses, years)
+  if (tolower(disease) == "measles") vaccine_parameters <- select_measles_dose1(vaccine_parameters, dose_ages[nrow(dose_ages), 1])
   if (!is.null(boosters) && nrow(boosters) > 0) {
     reported <- if ("coverage_reported" %in% names(boosters)) boosters$coverage_reported else TRUE
     routine_coverage <- backfill_booster_coverage(routine_coverage, years, booster_since, reported)
@@ -167,6 +177,30 @@ case_vaccine_to_param <- function(
     duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds
   )
+
+  # pertussis: acellular protection odds multiplier, and both vaccines' strata for typing by birth cohort
+  aP_odds <- function(st) {
+    st$protection[-1] <- adjust_coverage_odds(st$protection[-1], ap_protection_odds, max_coverage = 1)
+    if (nrow(st$table)) {
+      st$table$short_term_protection <- adjust_coverage_odds(st$table$short_term_protection, ap_protection_odds, 1)
+      st$table$long_term_protection <- adjust_coverage_odds(st$table$long_term_protection, ap_protection_odds, 1)
+    }
+    st
+  }
+  strata_for <- function(vp) vaccine_strata_parameters(
+    vaccine_parameters = vp, n_vacc = n_vacc, vaccine_waning = resolve_vaccine_waning(vaccine_waning, disease),
+    n_primary = 3, duration_scale = vaccine_duration_scale, long_term_protection_odds = long_term_protection_odds)
+  pertussis_cohort <- NULL
+  if (tolower(disease) == "pertussis") {
+    if (identical(pertussis_current, "ap")) strata <- aP_odds(strata)
+    if (!is.null(pertussis_tables)) {
+      pertussis_cohort <- list(ap = aP_odds(strata_for(pertussis_tables$acellular)),
+                               wp = strata_for(pertussis_tables$whole_cell),
+                               switch_year = ap_switch_year, current = pertussis_current,
+                               booster_codes = if (is.null(boosters)) character(0) else boosters$vaccine_codes,
+                               booster_ages = if (is.null(boosters)) numeric(0) else boosters$age)
+    }
+  }
 
   age_vaccination_beta_modifier <- base::expand.grid(
     dim1 = seq_len(n_age),
@@ -213,6 +247,7 @@ case_vaccine_to_param <- function(
     sia = sia,
     coverage_accuracy = coverage_accuracy,
     vaccine_strata = strata,
+    pertussis_cohort = pertussis_cohort,
     tt_seeded = history$tt_seeded,
     nat_waning = nat_waning,
     age_vaccination_beta_modifier = age_vaccination_beta_modifier,

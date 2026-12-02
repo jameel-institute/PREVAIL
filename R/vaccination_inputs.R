@@ -876,8 +876,8 @@ pertussis_vaccine_type <- function(vaccination_schedule, iso) {
 #' Use the Whole-Cell or Acellular Pertussis Rows of the Vaccine Table
 #'
 #' The vaccine parameter table's pertussis rows tagged `DTP` come from studies of acellular vaccine (Witt et al. 2012,
-#' Klein et al. 2012). Rows tagged `DTwP` replace the primary-series rows for whole-cell vaccine. Booster rows are
-#' shared. Rows for other vaccines (including custom rows) are left as they are.
+#' Klein et al. 2012). Rows tagged `DTwP` replace them for whole-cell vaccine (the primary series and, since the 2026
+#' tables, the booster). Rows for other vaccines (including custom rows) are left as they are.
 #'
 #' @param vaccine_parameters Vaccine parameter table for pertussis.
 #' @param type `"acellular"` or `"whole_cell"`.
@@ -893,4 +893,81 @@ select_pertussis_vaccine <- function(vaccine_parameters, type = c("acellular", "
     vp <- vp[!wp, , drop = FALSE]
   }
   vp
+}
+
+#' Measles Dose-1 Protection by Age at MCV1
+#'
+#' The vaccine table has two first-dose rows: MCV1 given at 9-11 months (protection 0.85) and at 12 months or later
+#' (0.93). This keeps the row for the country's scheduled MCV1 age. Tables with one first-dose row are returned as
+#' they are.
+#'
+#' @param vaccine_parameters Vaccine parameter table for measles.
+#' @param mcv1_age Scheduled age of MCV1 in years.
+#' @return The table with one set of dose-1 rows.
+#' @keywords internal
+select_measles_dose1 <- function(vaccine_parameters, mcv1_age) {
+  vp <- as.data.frame(vaccine_parameters)
+  rows <- grepl("^MCV1 ", vp$vaccine)
+  if (!any(rows)) return(vp)
+  keep <- if (!is.na(mcv1_age) && mcv1_age < 1) "MCV1 9-11 months" else "MCV1 12+ months"
+  vp[!rows | vp$vaccine == keep, , drop = FALSE]
+}
+
+#' Pertussis Vaccine Type of a Dose
+#'
+#' Whole-cell before the country's switch to acellular vaccine for infants ([pertussis_ap_history]); from then on (and
+#' in every year where no switch year is documented) a booster takes the type of the product in the schedule where it
+#' names one (DTaP and Tdap are acellular), and every other dose the country's current type.
+#'
+#' @param dose Dose number (4 onwards are boosters).
+#' @param year Year the dose was given.
+#' @param switch_year First year of acellular infant vaccine, or `NULL`/`NA` if not documented.
+#' @param booster_codes Vaccine codes of the boosters in the schedule (doses 4 onwards).
+#' @param current Current type, `"ap"` or `"wp"`.
+#' @return `"ap"` or `"wp"`.
+#' @keywords internal
+pertussis_dose_type <- function(dose, year, switch_year, booster_codes, current) {
+  if (length(switch_year) && !is.na(switch_year[1]) && year < switch_year[1]) return("wp")
+  if (dose > 3 && dose - 3 <= length(booster_codes)) {
+    codes <- booster_codes[dose - 3]
+    if (grepl("AP", codes) && !grepl("WP", codes)) return("ap")
+    if (grepl("WP", codes) && !grepl("AP", codes)) return("wp")
+  }
+  current
+}
+
+#' Pertussis Protection and Waning by Birth Cohort
+#'
+#' Whole-cell and acellular vaccine differ in protection and above all in how long it lasts (whole-cell 8 + 16 years,
+#' acellular 4 + 8), and many countries switched from one to the other (China from 2007), so cohorts primed with
+#' whole-cell vaccine keep whole-cell waning for life. The model's strata are by dose, not by vaccine, so protection
+#' and waning are given by age group and stratum and recomputed each year: the people of age `a` in stratum of dose `d`
+#' in year `Y` were born in `Y - a` and had dose `d` in `Y - a` (primary doses) or `Y - a + floor(age of the booster)`
+#' (see [pertussis_dose_type()]). Up to 0.2.0.9000 every cohort took the type of the country's current schedule.
+#'
+#' @param cohort Element `history$pertussis_cohort` of the parameter list: the strata of both vaccines (`ap`, `wp`,
+#'   from [vaccine_strata_parameters()]), `switch_year`, `booster_codes`, `booster_ages`, `current` and `ages` (lower
+#'   age of each age group).
+#' @param year Calendar year.
+#' @param n_risk Number of risk groups.
+#' @return A list with `age_vaccination_beta_modifier` (age by stratum by risk group), `short_term_waning` and
+#'   `long_term_waning` (age by stratum, daily probabilities).
+#' @keywords internal
+pertussis_cohort_arrays <- function(cohort, year, n_risk = 1) {
+  ages <- cohort$ages
+  n_age <- length(ages)
+  n_vacc <- length(cohort$ap$protection)
+  prot <- short <- long <- matrix(0, n_age, n_vacc)
+  for (v in seq_len(n_vacc)[-1]) {
+    d <- v %/% 2
+    given <- if (d <= 3) year - ages else year - ages + floor(cohort$booster_ages[d - 3])
+    type <- vapply(given, function(y) pertussis_dose_type(d, y, cohort$switch_year, cohort$booster_codes,
+                                                          cohort$current), character(1))
+    pick <- function(field) ifelse(type == "wp", cohort$wp[[field]][v], cohort$ap[[field]][v])
+    prot[, v] <- pick("protection")
+    short[, v] <- pick("short_term_waning")
+    long[, v] <- pick("long_term_waning")
+  }
+  list(age_vaccination_beta_modifier = array(prot, dim = c(n_age, n_vacc, n_risk)),
+       short_term_waning = short, long_term_waning = long)
 }

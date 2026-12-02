@@ -50,9 +50,17 @@
 #'   [vaccine_strata_parameters()].
 #' @param infection_immunity_years Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
 #'   (default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.
-#' @param pertussis_vaccine `"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
-#'   [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
-#'   parameter table pertussis uses.
+#' @param pertussis_vaccine `"history"` (default): whole-cell or acellular by birth cohort, whole-cell before the
+#'   country's switch year in `ap_history` and the type of the current WHO schedule from then on (see
+#'   [pertussis_cohort_arrays()]; applied by [run_immunity_history()]); `"schedule"`: the type of the current schedule
+#'   for every cohort (see [pertussis_vaccine_type()]); or `"acellular"` or `"whole_cell"` for every cohort.
+#' @param ap_history Years of the switch to acellular infant pertussis vaccine. Default [pertussis_ap_history]; a
+#'   replacement table with columns `iso3` and `ap_from` can be passed.
+#' @param ap_protection_odds Odds multiplier on acellular pertussis vaccine protection (short- and long-term, primary
+#'   series and boosters). Default 1.
+#' @param measles_waning_years Mean years of long-term measles vaccine protection, after one or two doses (the
+#'   table's 500 by default, with waning off unless `vaccine_waning = "table"`). Giving a value turns measles waning
+#'   on. Default `NULL`.
 #' @param sia_reach Who campaigns reach: `"dynamice"` (default), the rule of the DynaMICE measles model of VIMC
 #'   (doses at random among the target population except a never-reached share, `sia_never_reached`), or
 #'   `"capped"`, the rule of the previous version (coverage capped at `sia_max_coverage`, zero-dose children reached
@@ -133,7 +141,10 @@ custom_data_process_wrapper <- function(
     seed_floor = 10,
     dtp_boosters = TRUE,
     booster_since = "history",
-    pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+    pertussis_vaccine = c("history", "schedule", "acellular", "whole_cell"),
+    ap_history = PREVAIL::pertussis_ap_history,
+    ap_protection_odds = 1,
+    measles_waning_years = NULL,
     vaccine_duration_scale = 1,
     long_term_protection_odds = 1,
     infection_immunity_years = NULL,
@@ -216,11 +227,30 @@ custom_data_process_wrapper <- function(
   } else {
     NULL
   }
+  pertussis_tables <- NULL
+  ap_switch_year <- NA_real_
   if (tolower(disease) == "pertussis") {
-    if (pertussis_vaccine == "schedule") pertussis_vaccine <- pertussis_vaccine_type(datasets$vaccination_schedule, iso)
+    by_cohort <- pertussis_vaccine == "history"
+    if (pertussis_vaccine %in% c("schedule", "history")) {
+      pertussis_vaccine <- pertussis_vaccine_type(datasets$vaccination_schedule, iso)
+    }
+    if (by_cohort) {
+      ap_switch_year <- ap_history$ap_from[ap_history$iso3 == iso][1]
+      pertussis_tables <- list(acellular = select_pertussis_vaccine(datasets$vaccine_parameters, "acellular"),
+                               whole_cell = select_pertussis_vaccine(datasets$vaccine_parameters, "whole_cell"))
+    }
     datasets$vaccine_parameters <- select_pertussis_vaccine(datasets$vaccine_parameters, pertussis_vaccine)
   } else {
     pertussis_vaccine <- NA_character_
+  }
+  if (tolower(disease) == "measles" && !is.null(measles_waning_years)) {
+    if (length(measles_waning_years) != 1 || !is.finite(measles_waning_years) || measles_waning_years <= 0) {
+      stop("measles_waning_years must be a single positive number")
+    }
+    vp <- as.data.frame(datasets$vaccine_parameters)
+    vp$value[vp$parameter == "long_term_waning"] <- measles_waning_years
+    datasets$vaccine_parameters <- vp
+    vaccine_waning <- "table"
   }
 
   # ---- Prepare Inputs ----
@@ -279,7 +309,11 @@ custom_data_process_wrapper <- function(
     dtp3_odds = dtp3_odds,
     sia_never_reached_mix = sia_never_reached_mix,
     introduction_years = introduction_years,
-    routine_vaccination = datasets$routine_vaccination
+    routine_vaccination = datasets$routine_vaccination,
+    pertussis_tables = pertussis_tables,
+    pertussis_current = if (identical(pertussis_vaccine, "whole_cell")) "wp" else "ap",
+    ap_switch_year = ap_switch_year,
+    ap_protection_odds = ap_protection_odds
   )
 
   disease_value <- function(name) {
@@ -402,6 +436,9 @@ custom_data_process_wrapper <- function(
     vaccine_waning   = resolve_vaccine_waning(vaccine_waning, disease),
     coverage_source  = coverage_source,
     pertussis_vaccine = pertussis_vaccine,
+    pertussis_by_cohort = !is.null(pertussis_tables),
+    ap_protection_odds = ap_protection_odds,
+    measles_waning_years = if (is.null(measles_waning_years)) NA_real_ else measles_waning_years,
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
     sia_reach = sia_reach,
@@ -424,7 +461,9 @@ custom_data_process_wrapper <- function(
     boosters = boosters,
     vaccine_strata = cv_params$vaccine_strata$table,
     sia = cv_params$sia,
-    contact_population = preprocessed$processed_demographic_data$contact_population
+    contact_population = preprocessed$processed_demographic_data$contact_population,
+    pertussis_cohort = if (is.null(cv_params$pertussis_cohort)) NULL else
+      c(cv_params$pertussis_cohort, list(ages = if (aggregate_age) utils::head(new_age_breaks, -1) else 0:100))
   )
 
   packed_params

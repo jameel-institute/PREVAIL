@@ -384,7 +384,8 @@ custom_data_process_wrapper <- function(
     dose_ages = cv_params$dose_ages,
     boosters = boosters,
     vaccine_strata = cv_params$vaccine_strata$table,
-    sia = cv_params$sia
+    sia = cv_params$sia,
+    contact_population = preprocessed$processed_demographic_data$contact_population
   )
 
   packed_params

@@ -86,9 +86,14 @@ process_demography <- function(
     contact_matricies[[iso]]
   }
 
-  reformatted_contact_matrix <- if(length(contact_matricies) == 1)  country_contact else update_contact_matrix(country_contact, age_groups)
-  reformatted_contact_matrix <- symmetrize_contact_matrix(reformatted_contact_matrix, pop = pop_all[nrow(pop_all), ])
-  reformatted_contact_matrix <- project_to_symmetric_doubly_stochastic(reformatted_contact_matrix)
+  # five-year bands are expanded to single years; a custom matrix (from reformat_contact_matrix()) is already by
+  # single year of age. Both are made reciprocal at the latest population and scaled to a dominant eigenvalue of 1
+  contact_pop <- pop_all[nrow(pop_all), ]
+  reformatted_contact_matrix <- if (nrow(country_contact) == length(contact_pop)) {
+    normalise_contact_matrix(reciprocal_contacts(country_contact, contact_pop))
+  } else {
+    contact_matrix_single_year(country_contact, contact_pop)
+  }
 
   mort_mat <- mortality %>% subset(year %in% mort_pop_ages) %>% dplyr::select(dplyr::all_of(pop_cols)) %>% as.matrix()
   mort_mat <- collapse_age_bins(mort_mat, n_age)
@@ -167,6 +172,7 @@ process_demography <- function(
     population_data = pop_all,
     female_population = fem_mat,
     contact_matrix = reformatted_contact_matrix,
+    contact_population = contact_pop,
     input_data = data.frame(
       iso = iso,
       year_start = min(years_all),

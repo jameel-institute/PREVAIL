@@ -1,115 +1,69 @@
-#' Update Contact Matrix to Match Age Vector
+#' Contact Matrix by Single Year of Age
 #'
-#' Updates a raw contact matrix (with 5-year age intervals) to match a specified age vector.
-#' Assigns contact rates by nearest-neighbor matching between raw age bins and target age values.
+#' Expands a contact matrix in five-year bands (Prem et al.: the mean number of contacts a day a person in band `I`
+#' makes with people in band `J`, bands 0-4 to 75-79) to single years of age, for the model's force of infection
+#' \eqn{\lambda_i = \beta \sum_j C_{ij} I_j / N_j}.
 #'
-#' @param contact_matrix_raw A square matrix of contact rates, indexed by 5-year age groups.
-#' @param age_vector A numeric vector of target age values to which the matrix should be updated.
+#' Age `a` takes band \eqn{\lfloor a / 5 \rfloor}, and every age from 75 the last band. (Up to 0.2.0.9000 each age took
+#' the band whose label was nearest, so ages 0 to 7 took the 0-4 band.) Contacts of someone aged `i` with band `J`
+#' are shared among its single years in proportion to their population, so \eqn{C_{ij} = M_{IJ} N_j / N_J}.
+#' Reciprocity is imposed on the band totals, \eqn{N_I M_{IJ} = N_J M_{JI}} (the mean of the two directions), which
+#' gives \eqn{N_i C_{ij} = N_j C_{ji}} at single years. The matrix is then divided by its dominant eigenvalue, so that
+#' the next-generation matrix of a fully susceptible population, \eqn{\beta D C_{ij} N_i / N_j}, has dominant
+#' eigenvalue \eqn{\beta D}: with \eqn{\beta = R_0 / D} the model reproduces `R0` (see
+#' [effective_reproduction_number()]). Up to 0.2.0.9000 the matrix was forced to be symmetric and doubly stochastic,
+#' which removes the differences in how many contacts each age makes.
 #'
-#' @return A square matrix of contact rates with dimensions matching `age_vector`.
+#' @param M Square matrix of contacts by band.
+#' @param pop Population by single year of age (0 upwards), used for the split within bands and for reciprocity.
+#' @param band_width Width of the bands in years. Default 5.
 #'
-#' @importFrom stats setNames
-#' @import magrittr
-#' @useDynLib PREVAIL, .registration = TRUE
+#' @return A square matrix with one row and column per element of `pop`.
 #' @keywords internal
-update_contact_matrix <- function(contact_matrix_raw, age_vector) {
-
-  # Define 5-year age groups, discarding the 0–4 bin
-  age_group <- seq(0, 80, by = 5)
-  age_groups <- age_group[2:length(age_group)]
-
-  # Label rows/columns
-  rownames(contact_matrix_raw) <- age_groups
-  colnames(contact_matrix_raw) <- age_groups
-
-  # Initialize output matrix
-  new_age_matrix <- matrix(0,
-                           ncol = length(age_vector),
-                           nrow = length(age_vector),
-                           dimnames = list(age_vector, age_vector))
-
-  for (i in age_vector) {
-    for (j in age_vector) {
-      i_idx <- which.min(abs(age_groups - i))
-      j_idx <- which.min(abs(age_groups - j))
-      new_age_matrix[as.character(i), as.character(j)] <- contact_matrix_raw[i_idx, j_idx]
-    }
-  }
-
-  return(new_age_matrix)
+contact_matrix_single_year <- function(M, pop, band_width = 5) {
+  M <- as.matrix(M)
+  n_band <- nrow(M)
+  if (ncol(M) != n_band) stop("M must be square")
+  pop <- as.numeric(pop)
+  band <- pmin((seq_along(pop) - 1) %/% band_width, n_band - 1) + 1
+  N_band <- vapply(seq_len(n_band), function(b) sum(pop[band == b]), numeric(1))
+  M_rec <- reciprocal_contacts(M, N_band)
+  in_band <- tabulate(band, n_band)
+  share <- ifelse(N_band[band] > 0, pop / N_band[band], 1 / in_band[band])
+  C <- sweep(M_rec[band, band, drop = FALSE], 2, share, "*")
+  dimnames(C) <- list(seq_along(pop) - 1, seq_along(pop) - 1)
+  normalise_contact_matrix(C)
 }
 
-#' Symmetrize a Contact Matrix Using Population Weights
+#' Impose Reciprocity on a Contact Matrix
 #'
-#' Computes a symmetric matrix from an asymmetric contact matrix using the population-weighted average:
-#' \deqn{C^\text{sym}_{i,j} = (n_i C_{i,j} + n_j C_{j,i}) / (n_i + n_j)}
+#' Replaces the contacts of each pair of groups by the mean of the two directions, so that the total contacts between
+#' them agree: \eqn{N_i C_{ij} = N_j C_{ji}}. Rows of empty groups are left as they are (nobody is in them).
 #'
-#' Where both age groups are empty (\eqn{n_i + n_j = 0}, for example ages 100 and over in a young population, or
-#' the oldest single years in a very small one), the unweighted mean \eqn{(C_{i,j} + C_{j,i}) / 2} is used instead,
-#' so the matrix stays finite. Nobody is in those groups, so the choice does not affect transmission.
-#'
-#' @param C A square matrix of contact rates.
-#' @param pop A numeric vector of population sizes corresponding to the rows/columns of `C`.
-#'
-#' @return A symmetric square matrix of the same dimensions as `C`.
+#' @param C Square matrix of contacts (row: the person making them).
+#' @param pop Population of each group.
+#' @return The reciprocal matrix.
 #' @keywords internal
-symmetrize_contact_matrix <- function(C, pop) {
-  if (!is.matrix(C)) stop("C must be a matrix")
-  if (length(pop) != nrow(C)) stop("Population vector must match matrix dimensions")
-  if (nrow(C) != ncol(C)) stop("Matrix must be square")
-
-  n <- length(pop)
-  C_sym <- matrix(0, n, n)
-
-  for (i in 1:n) {
-    for (j in 1:n) {
-      total <- pop[i] + pop[j]
-      C_sym[i, j] <- if (total > 0) {
-        (pop[i] * C[i, j] + pop[j] * C[j, i]) / total
-      } else {
-        (C[i, j] + C[j, i]) / 2
-      }
-    }
-  }
-
-  rownames(C_sym) <- rownames(C)
-  colnames(C_sym) <- colnames(C)
-
-  return(C_sym)
+reciprocal_contacts <- function(C, pop) {
+  C <- as.matrix(C)
+  if (length(pop) != nrow(C) || nrow(C) != ncol(C)) stop("C must be square with one row per element of pop")
+  total <- C * pop
+  total <- (total + t(total)) / 2
+  out <- total / ifelse(pop > 0, pop, 1)
+  out[pop <= 0, ] <- C[pop <= 0, ]
+  out
 }
 
-#' Project Matrix to Symmetric Doubly Stochastic Form
+#' Scale a Contact Matrix to a Dominant Eigenvalue of 1
 #'
-#' Applies iterative Sinkhorn-Knopp projection to create a symmetric, doubly stochastic matrix.
-#'
-#' @param mat A non-negative square matrix.
-#' @param max_iter Maximum iterations (default = 1000).
-#' @param tol Convergence tolerance (default = 1e-8).
-#'
-#' @return A symmetric, doubly stochastic matrix of the same dimensions as `mat`.
+#' @param C Square non-negative matrix.
+#' @return `C` divided by its dominant eigenvalue.
 #' @keywords internal
-project_to_symmetric_doubly_stochastic <- function(mat, max_iter = 1000, tol = 1e-8) {
-  if (any(mat < 0)) stop("Matrix must be non-negative.")
-
-  X <- mat / sum(mat)  # Normalize
-
-  for (i in 1:max_iter) {
-    X_old <- X
-
-    # Symmetrize
-    X <- (X + t(X)) / 2
-
-    # Row/column normalization (Sinkhorn-Knopp)
-    for (j in 1:50) {
-      X <- X / rowSums(X)
-      X <- t(t(X) / colSums(X))
-    }
-
-    if (max(abs(X - X_old)) < tol) return(X)
-  }
-
-  warning("Did not converge within max_iter iterations.")
-  return(X)
+normalise_contact_matrix <- function(C) {
+  if (any(C < 0)) stop("Contact matrix must be non-negative")
+  rho <- max(Re(eigen(C, only.values = TRUE)$values))
+  if (!is.finite(rho) || rho <= 0) stop("Contact matrix has no positive eigenvalue")
+  C / rho
 }
 
 

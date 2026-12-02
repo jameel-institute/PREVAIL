@@ -1,10 +1,25 @@
-#' Social Contact Matrices from Prem et al. (2017)
+#' Social Contact Matrices (Prem et al. 2021)
 #'
-#' These are the contact matrices generated from the paper "Projecting social contact matrices in 152 countries using contact surveys and demographic data" by Prem et al., (2017). Each matrix estimates contact rates across 16 age groups (0–4, 5–9, ..., 75–79) for 152 countries. Data is found in a list where the name of the object in the list is the country/territories ISO3 code.
+#' Contacts a day of a person in each five-year age band (0-4, ..., 70-74, 75+) with people in each band, all
+#' locations, by country (a list named by ISO3 code). Countries take the matrix of Prem et al. (2021, 177 countries),
+#' else that of Prem et al. (2017), else the mean of the Prem 2021 matrices in their WHO region and income group; see
+#' [contact_matrix_sources]. Built by `data-raw/contact_matrices.R`. Expanded to single years of age by
+#' [contact_matrix_single_year()].
 #'
-#' @format A list of 152 numeric 16x16 matrices.
-#' @source Prem K, Cook AR, Jit M (2017). PLoS Comput Biol 13(9): e1005697. https://doi.org/10.1371/journal.pcbi.1005697
+#' @format A list of 16x16 numeric matrices named by ISO3 code.
+#' @source Prem K, van Zandvoort K, Klepac P, et al. (2021). PLoS Comput Biol 17(7): e1009098.
+#'   https://doi.org/10.1371/journal.pcbi.1009098; github.com/kieshaprem/synthetic-contact-matrices. Prem K, Cook AR,
+#'   Jit M (2017). PLoS Comput Biol 13(9): e1005697. https://doi.org/10.1371/journal.pcbi.1005697
 "contact_matricies"
+
+#' Source of Each Country's Contact Matrix
+#'
+#' Which matrix each country in [contact_matricies] takes: `"Prem 2021"`, `"Prem 2017"`, or the mean of the Prem 2021
+#' matrices of its WHO region and income group (for example Australia, Japan and Niue: WPR high income; Haiti: AMR
+#' lower-middle income).
+#'
+#' @format A data frame with columns `iso3` and `source`.
+"contact_matrix_sources"
 
 #' WHO Global Reported Cases of Vaccine-Preventable Diseases (1980–2025)
 #'

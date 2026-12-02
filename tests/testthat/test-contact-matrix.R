@@ -40,3 +40,23 @@ test_that("the aggregated contact matrix is reciprocal and reproduces R0", {
   N <- rowSums(matrix(p$S0, nrow = p$n_age))
   expect_equal(effective_reproduction_number(cbind(N), N, 0, C, 15), 15)
 })
+
+test_that("every bank country gets a contact matrix, Prem 2021 where it has one", {
+  bank <- c("ARG", "ARM", "AUS", "AUT", "BEL", "BOL", "BRA", "BTN", "CAF", "CAN", "CHE", "CHN", "CMR", "COD", "COL",
+            "CZE", "DEU", "DNK", "ERI", "ESP", "EST", "ETH", "FIN", "FRA", "GBR", "GEO", "GMB", "GRC", "GUY", "HRV",
+            "HTI", "HUN", "IDN", "IND", "IRL", "IRN", "ISR", "ITA", "JOR", "JPN", "KEN", "KGZ", "KHM", "KOR", "LAO",
+            "LBY", "LKA", "LTU", "LUX", "LVA", "MDG", "MEX", "MNG", "MOZ", "MWI", "MYS", "NAM", "NER", "NGA", "NIC",
+            "NIU", "NLD", "NOR", "OMN", "PAK", "PER", "POL", "PRT", "ROU", "RUS", "RWA", "SAU", "SDN", "SGP", "SLB",
+            "SRB", "SVK", "SVN", "SWE", "THA", "TJK", "TLS", "TON", "TUR", "UGA", "USA", "VNM", "WSM", "YEM", "ZAF",
+            "ZMB")
+  expect_true(all(bank %in% names(contact_matricies)))
+  for (i in bank) {
+    m <- contact_matricies[[i]]
+    expect_equal(dim(m), c(16, 16), info = i)
+    expect_true(all(is.finite(m)) && all(m >= 0) && sum(m) > 0, info = i)
+  }
+  src <- as.data.frame(contact_matrix_sources)
+  fallback <- src$iso3[src$iso3 %in% bank & src$source != "Prem 2021"]
+  expect_setequal(fallback, c("AUS", "HTI", "JPN", "NIU"))
+  expect_true(all(grepl("WPR HIC", src$source[src$iso3 %in% c("AUS", "JPN", "NIU")])))
+})

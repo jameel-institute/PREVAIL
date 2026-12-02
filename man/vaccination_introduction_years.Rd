@@ -24,6 +24,8 @@ introduction year of [vaccination_pre1980_doc]; second-dose years start the MCV2
 Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files, with national
 diphtheria and pertussis starts found since in `data-raw/dtp_introduction_years.csv` (diphtheria: France 1938,
 Australia 1940, New Zealand 1941, Japan 1948, Denmark 1950, Norway 1952; pertussis: Australia 1942, New Zealand
-1960, Denmark 1961).
+1960, Denmark 1961), and overridden where `data-raw/introduction_years_2026.csv` (a literature search for countries
+whose first WUENIC report is after 1980) has a high- or medium-confidence year: for example measles in Denmark from
+1987 (MMR), Luxembourg 1986, Belgium 1985, Switzerland 1976 and Austria 1974.
 }
 \keyword{datasets}

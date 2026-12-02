@@ -13,7 +13,8 @@ build_vaccination_rates(
   population,
   aggregate_age,
   new_age_breaks,
-  coverage_accuracy = 1
+  coverage_accuracy = 1,
+  annual_ageing = FALSE
 )
 }
 \arguments{
@@ -33,6 +34,8 @@ optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.}
 \item{aggregate_age, new_age_breaks}{Age structure of the model.}
 
 \item{coverage_accuracy}{Multiplier on the odds of vaccination.}
+
+\item{annual_ageing}{Logical; does the model age cohorts once a year (single years of age only)? Default `FALSE`.}
 }
 \value{
 A data frame with columns `dim1` (age group), `dim2` (stratum left), `dim3`, `dim4` (year index), `year`
@@ -45,7 +48,11 @@ group and year.
 }
 \details{
 Routine doses are given in the model age group that contains the scheduled age, at the rate that makes the share
-vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). Dose 1 moves
+vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). With annual
+cohort ageing (`annual_ageing = TRUE`, single years of age) a cohort reaches a scheduled age `s` in its calendar
+year of age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so the dose is
+split between those two age groups in that proportion (see [annual_cohort_daily_rate()]); MCV1 at 9 months is
+given a quarter in the year of birth and three quarters in the year after. Dose 1 moves
 people out of the unvaccinated stratum. Dose `d > 1` moves people out of both strata of dose `d - 1`, at the rate
 that reproduces the coverage of dose `d` among those who have had dose `d - 1`.
 

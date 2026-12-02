@@ -7,7 +7,7 @@
 aggregate_contact_matrix(mat, age_breaks, population, symmetric = TRUE)
 }
 \arguments{
-\item{mat}{A square numeric matrix of contact rates (e.g., 101 x 101 for ages 0–100).}
+\item{mat}{A square numeric matrix of contacts (e.g., 101 x 101 for ages 0-100).}
 
 \item{age_breaks}{Numeric vector of lower age boundaries for groups (e.g., \code{c(0, 5, 10, ..., Inf)}).}
 
@@ -16,20 +16,19 @@ aggregate_contact_matrix(mat, age_breaks, population, symmetric = TRUE)
 \item{symmetric}{Logical; if \code{TRUE}, enforces reciprocity between age groups (default: \code{TRUE}).}
 }
 \value{
-A square numeric matrix of dimension \code{length(age_breaks) - 1},
-with sum preserved.
+A square numeric matrix of dimension \code{length(age_breaks) - 1}.
 }
 \description{
 Aggregate and Rescale a Square Contact Matrix
 }
 \details{
-Aggregates a square contact matrix to custom age groups using population-weighted means,
-then rescales the result to preserve the total sum of the original matrix.
+Aggregates a square contact matrix (contacts a day of a person in row group with people of each column group)
+to custom age groups: each group's contacts are the population-weighted mean over its rows, summed over the
+columns of the other group.
 
 
-The function first computes the mean population per single-year age across time,
-assigns each age to a group defined by \code{age_breaks}, and aggregates the contact matrix
-using population-weighted averages. It then rescales the aggregated matrix so that
-the total sum is equal to that of the original matrix. Optionally, it enforces symmetry
-(reciprocity) using population group weights.
+The population weights are the mean population of each single year of age over time. With `symmetric = TRUE` the
+contacts are made reciprocal, \eqn{N_G C_{GH} = N_H C_{HG}}, and the matrix is scaled to a dominant eigenvalue of
+1, so that the model's \eqn{\beta = R_0 / D} reproduces `R0` (see [contact_matrix_single_year()]). Up to
+0.2.0.9000 the result was made doubly stochastic instead.
 }

@@ -64,7 +64,7 @@ chosen with `transmission_history`:
   of each year so that infection can return after fade-out. The number of infections is whatever the model implies.
   With `circulation_threshold = 0` transmission is on throughout (what `WHO_seed_switch = FALSE` meant in 0.1.0).}
   \item{`"reported_cases_only"`}{Case reporting and reported vaccination are taken as complete. Transmission runs
-  at `R0` until the first year with a reported case and is switched off from then on; after that the only
+  at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.}
 }

@@ -1,5 +1,23 @@
 # Changelog
 
+## PREVAIL 0.3.1
+
+- [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
+  rescales the population to UN WPP by age each 1 January
+  (`rescale_population = TRUE`, the default, single years of age or age
+  groups), keeping the shares within each age group, so immunity shares
+  are unchanged. Deaths, births and net migration are applied as rates
+  to the model’s own population, and by 2023 it had drifted from WPP:
+  with single years of age India +26%, Nigeria +17%, Ireland +17%,
+  Germany -5%; with five-year groups India +5%, Ireland +11%, Germany
+  -8%, Niue nine times WPP. The yearly correction is now a median 0.1%
+  (`infections$population_drift` records it).
+- With annual ageing each age group from 1 takes the mean of the death
+  rates of its age and the age below: it holds people half a year
+  younger than its WPP age through the year, so age group 1 had taken
+  the age-1 death rate for infants in the second half of their first
+  year.
+
 ## PREVAIL 0.2.0.9000
 
 Additions for fitting diphtheria and pertussis serosurveys.

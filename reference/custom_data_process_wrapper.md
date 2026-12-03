@@ -244,8 +244,11 @@ custom_data_process_wrapper(
   (true age SD about the square root of age + 1). Needs single years of
   age (\`aggregate_age = FALSE\`), and a runner that does the yearly
   step (\[run_immunity_history()\] does). Sets the model's ageing rate
-  to 0 and splits routine doses between the two calendar years of age in
-  which a cohort reaches the scheduled age. Default \`FALSE\`.
+  to 0, gives each age group from 1 the mean of the death rates of its
+  age and the age below (it holds people half a year younger than its
+  WPP age through the year), and splits routine doses between the two
+  calendar years of age in which a cohort reaches the scheduled age.
+  Default \`FALSE\`.
 
 - backfill_odds:
 

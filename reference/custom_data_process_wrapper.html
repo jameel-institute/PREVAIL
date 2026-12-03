@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -253,8 +253,10 @@ when `sia_reach = "capped"`.</p></dd>
 <dd><p>Logical; age birth cohorts once a year, everyone moving up one single year of age on 1 January
 (see [age_cohorts()]), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
 SD about the square root of age + 1). Needs single years of age (`aggregate_age = FALSE`), and a runner that does
-the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0 and splits routine doses
-between the two calendar years of age in which a cohort reaches the scheduled age. Default `FALSE`.</p></dd>
+the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0, gives each age group from
+1 the mean of the death rates of its age and the age below (it holds people half a year younger than its WPP age
+through the year), and splits routine doses between the two calendar years of age in which a cohort reaches the
+scheduled age. Default `FALSE`.</p></dd>
 
 
 <dt id="arg-backfill-odds">backfill_odds<a class="anchor" aria-label="anchor" href="#arg-backfill-odds"></a></dt>

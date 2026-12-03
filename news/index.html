@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,12 @@
       <small>Source: <a href="https://github.com/jameel-institute/PREVAIL/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.1" id="prevail-031">PREVAIL 0.3.1<a class="anchor" aria-label="anchor" href="#prevail-031"></a></h2>
+<ul><li>
+<code><a href="../reference/run_immunity_history.html">run_immunity_history()</a></code> rescales the population to UN WPP by age each 1 January (<code>rescale_population = TRUE</code>, the default, single years of age or age groups), keeping the shares within each age group, so immunity shares are unchanged. Deaths, births and net migration are applied as rates to the model’s own population, and by 2023 it had drifted from WPP: with single years of age India +26%, Nigeria +17%, Ireland +17%, Germany -5%; with five-year groups India +5%, Ireland +11%, Germany -8%, Niue nine times WPP. The yearly correction is now a median 0.1% (<code>infections$population_drift</code> records it).</li>
+<li>With annual ageing each age group from 1 takes the mean of the death rates of its age and the age below: it holds people half a year younger than its WPP age through the year, so age group 1 had taken the age-1 death rate for infants in the second half of their first year.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0.9000" id="prevail-0209000">PREVAIL 0.2.0.9000<a class="anchor" aria-label="anchor" href="#prevail-0209000"></a></h2>
 <p>Additions for fitting diphtheria and pertussis serosurveys.</p>

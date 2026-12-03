@@ -26,6 +26,7 @@ run_immunity_history(
   burn_in_years = "default",
   annual_ageing = NULL,
   seeding = c("hazard", "pulse"),
+  rescale_population = TRUE,
   ...
 )
 ```
@@ -97,6 +98,14 @@ run_immunity_history(
   the model's own seeding in proportion to effective susceptibles at
   every age (as up to 0.2.0.9000).
 
+- rescale_population:
+
+  Logical; on 1 January of each year, rescale the susceptible and
+  recovered compartments of each age group so that its total matches the
+  UN WPP population by age (the mean of the 1 July values of the years
+  either side), keeping the shares within the age group (see
+  \[rescale_population()\]). Default \`TRUE\`.
+
 - ...:
 
   Further arguments passed to \[custom_data_process_wrapper()\] (for
@@ -135,7 +144,9 @@ A list of class \`prevail_immunity_history\` with:
   infections asked for in each case-driven year
   (\`requested_infections\`), those placed (\`placed_infections\`) and
   whether the year was \`saturated\` (every effective susceptible
-  infected and still short); \`NA\` in other years.
+  infected and still short); \`NA\` in other years. With
+  \`rescale_population = TRUE\`, \`population_drift\`: the model's
+  population at the end of the year over WPP's, before it is rescaled.
 
 - \`infections_by_age\`:
 

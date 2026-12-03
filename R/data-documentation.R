@@ -45,7 +45,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x15 to x49: Live births per 1,000 women, by age
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_fertility"
 
 #' UN World Population Prospects 2024: Crude Death Rates
@@ -57,7 +58,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x0 to x100: Crude death rates
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_mortality"
 
 #' UN World Population Prospects 2024: Net Migration Rate
@@ -69,7 +71,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - migration_rate_1000: Net migration rate
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_migration"
 
 #' UN World Population Prospects 2024: Total Population
@@ -81,7 +84,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x0 to x100: Total population counts
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_population_total"
 
 #' UN World Population Prospects 2024: Female Population
@@ -93,7 +97,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x0 to x100: Female population counts
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_population_female"
 
 #' Supplementary Immunization Activities (SIA) Coverage Estimates

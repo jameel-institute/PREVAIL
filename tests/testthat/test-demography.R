@@ -10,15 +10,15 @@ test_that("births, deaths, migration and fertile-age weights are present in the 
     p <- cached_params(iso, "measles", 15)
     n <- unname(dim(p$crude_birth)[2])
     expect_equal(n, 2025 - 1950 + 1)
-    expect_equal(p$input_data$demography_last_year, 2023)
+    # WPP estimates to 2023 and medium-variant projections to 2030, so a run to 2025 needs no carrying forward
+    expect_equal(p$input_data$demography_last_year, 2025)
     for (k in (n - 2):n) {
       expect_gt(sum(p$crude_birth[, k]), 0)
       expect_gt(sum(p$crude_death[, , k]), 0)
       expect_gt(sum(p$repro_weight[, k]), 0)
       expect_gt(sum(p$population[, k]), 0)
     }
-    expect_equal(p$crude_birth[, n], p$crude_birth[, n - 2])
-    expect_equal(p$migration_in_number[, , , n], p$migration_in_number[, , , n - 2])
+    expect_false(isTRUE(all.equal(p$crude_birth[, n], p$crude_birth[, n - 2])))
   }
 })
 

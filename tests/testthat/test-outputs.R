@@ -22,3 +22,29 @@ test_that("immunity strata sum to the population in every age and year", {
     expect_true(all(c("requested_infections", "placed_infections", "saturated") %in% names(h$infections)))
   }
 })
+
+test_that("the by-dose outputs match the model's compartments", {
+  skip_if_slow()
+  h <- run_immunity_history("GBR", "diphtheria", R0 = 2.6, transmission_history = "reported_cases_only",
+                            reporting_fraction = 0.05, year_end = 2016, burn_in_years = 0, aggregate_age = FALSE,
+                            snapshot_years = 2016, keep_params = TRUE)
+  comp <- lapply(h$state$compartments, function(x) x[, , 1])
+  total <- Reduce(`+`, comp)
+  N <- rowSums(total)
+  S <- comp$S
+  m <- h$params$age_vaccination_beta_modifier[, , 1]
+  s <- h$snapshots[h$snapshots$year == 2016, ]
+  keep <- N > 0
+  expect_equal(s$population, N)
+  n_doses <- (h$dims$n_vacc - 1) / 2
+  for (d in seq_len(n_doses)) {
+    strata <- c(2 * d, 2 * d + 1)
+    expect_equal(s[[paste0("immune_vaccine_dose", d)]][keep], (rowSums(S[, strata] * m[, strata]) / N)[keep])
+    expect_equal(s[[paste0("vaccinated_short_dose", d)]][keep], (total[, 2 * d + 1] / N)[keep])
+    expect_equal(s[[paste0("vaccinated_long_dose", d)]][keep], (total[, 2 * d] / N)[keep])
+  }
+  expect_equal(s$immune_infection[keep], (rowSums(comp$E + comp$I + comp$Is + comp$R + comp$Rc) / N)[keep])
+  # children of 2-10 have had the primary series in the model at about the coverage given (DTP3 0.8 on its odds)
+  expect_gt(min(s$vaccinated_short_dose3[3:11] + s$vaccinated_long_dose3[3:11] +
+                  rowSums(as.matrix(s[3:11, grep("vaccinated_(short|long)_dose[4-6]", names(s))]))), 0.85)
+})

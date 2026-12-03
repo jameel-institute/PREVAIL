@@ -1,5 +1,17 @@
 # Changelog
 
+## PREVAIL 0.4.1
+
+- Catch-up first doses when MMR started, as measles campaign rows from
+  the literature: the school-age dose reached older cohorts who never
+  had a toddler MMR dose. Finland at 6 years in 1982-86 (cohorts
+  1976-80, 85%), Sweden at 12 in 1986-92 (cohorts 1974-80, 88%,
+  continuing the 1982-85 rows) and Norway at 12 in 1983-93 (cohorts
+  1971-81, 90%), all low confidence. Each ends with the cohort before
+  the first one the pre-report MCV2 rows reach, so no cohort gets the
+  school dose twice. Denmark needs none: its 1987 single-dose offer to
+  the 1974-86 cohorts is already in.
+
 ## PREVAIL 0.4.0
 
 - New measles argument `mcv2_reach`

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,10 @@
       <small>Source: <a href="https://github.com/jameel-institute/PREVAIL/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.4.1" id="prevail-041">PREVAIL 0.4.1<a class="anchor" aria-label="anchor" href="#prevail-041"></a></h2>
+<ul><li>Catch-up first doses when MMR started, as measles campaign rows from the literature: the school-age dose reached older cohorts who never had a toddler MMR dose. Finland at 6 years in 1982-86 (cohorts 1976-80, 85%), Sweden at 12 in 1986-92 (cohorts 1974-80, 88%, continuing the 1982-85 rows) and Norway at 12 in 1983-93 (cohorts 1971-81, 90%), all low confidence. Each ends with the cohort before the first one the pre-report MCV2 rows reach, so no cohort gets the school dose twice. Denmark needs none: its 1987 single-dose offer to the 1974-86 cohorts is already in.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="prevail-040">PREVAIL 0.4.0<a class="anchor" aria-label="anchor" href="#prevail-040"></a></h2>
 <ul><li>New measles argument <code>mcv2_reach</code> (<code><a href="../reference/custom_data_process_wrapper.html">custom_data_process_wrapper()</a></code>, passed on by <code><a href="../reference/run_immunity_history.html">run_immunity_history()</a></code>), between 0 and 1: how far the second routine dose reaches children who missed the first. MCV2 went only to MCV1 recipients, so the share <code>1 - c1</code> of each cohort never had a routine dose, while fits put high-income cohorts of the 1980s and 90s at 91-98% seropositive. Children without MCV1 now get MCV2 with probability <code>u * c2</code> and MCV1 recipients with <code>(c2 - (1 - c1) * u * c2) / c1</code>, so MCV2 coverage stays <code>c2</code> (<code><a href="../reference/mcv2_reach_split.html">mcv2_reach_split()</a></code>). A child with MCV2 but not MCV1 has one dose, given at the MCV2 age out of the unvaccinated stratum, with dose-1 protection. The default 0 keeps the nested doses and leaves every output unchanged; 1 makes the doses independent. Campaigns see the catch-up as a routine dose from the MCV2 age.</li>

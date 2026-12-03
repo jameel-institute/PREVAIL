@@ -133,7 +133,12 @@ stopifnot(nrow(sw) == 1)
 swe <- data.frame(iso3 = "SWE", disease = "pertussis", year = c(1980L, 1995L), coverage_percent = 0,
                   override_to = 1995L, source = paste0(sw$source, " (", sw$confidence, "); ", sw$note),
                   stringsAsFactors = FALSE)
-vaccination_overrides <- rbind(both_doses(gbr), both_doses(irl), both_doses(swe))
+# Measles (2026 review): MCV2 before its first WUENIC report in FIN, SWE, NOR, DNK and GBR, moved from the year it was
+# delivered to the year the same birth cohort reaches PREVAIL's MCV2 age (12 years in SWE is 7 in PREVAIL, so 5 years
+# earlier), with a 0 anchor where the school-age dose started after its documented introduction; and DEU MCV1
+# 1980-90, where WUENIC looks West-only: 0.20 x 0.95 (East, compulsory) + 0.80 x WUENIC (low confidence)
+measles <- read.csv("data-raw/measles_overrides_2026.csv", stringsAsFactors = FALSE)
+vaccination_overrides <- rbind(both_doses(gbr), both_doses(irl), both_doses(swe), measles)
 rownames(vaccination_overrides) <- NULL
 
 # ---- parent, predecessor or neighbour of countries without their own region, income group or early data ----

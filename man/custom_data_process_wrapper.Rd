@@ -147,8 +147,10 @@ when `sia_reach = "capped"`.}
 \item{annual_ageing}{Logical; age birth cohorts once a year, everyone moving up one single year of age on 1 January
 (see [age_cohorts()]), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
 SD about the square root of age + 1). Needs single years of age (`aggregate_age = FALSE`), and a runner that does
-the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0 and splits routine doses
-between the two calendar years of age in which a cohort reaches the scheduled age. Default `FALSE`.}
+the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0, gives each age group from
+1 the mean of the death rates of its age and the age below (it holds people half a year younger than its WPP age
+through the year), and splits routine doses between the two calendar years of age in which a cohort reaches the
+scheduled age. Default `FALSE`.}
 
 \item{backfill_odds}{Odds multiplier on dose-1 coverage in the years before its first report (back-filled by
 assumption; see [backfill_pre1980_coverage()]). Default 1. `coverage_accuracy` applies from the first report on,

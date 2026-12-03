@@ -22,6 +22,7 @@ run_immunity_history(
   burn_in_years = "default",
   annual_ageing = NULL,
   seeding = c("hazard", "pulse"),
+  rescale_population = TRUE,
   ...
 )
 }
@@ -59,6 +60,10 @@ transmission is switched off: `"hazard"` (default), an annual age-specific hazar
 and spares the vaccine- and maternally protected, with saturated years flagged (see [seed_by_hazard()]); or
 `"pulse"`, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).}
 
+\item{rescale_population}{Logical; on 1 January of each year, rescale the susceptible and recovered compartments of
+each age group so that its total matches the UN WPP population by age (the mean of the 1 July values of the years either side), keeping
+the shares within the age group (see [rescale_population()]). Default `TRUE`.}
+
 \item{...}{Further arguments passed to [custom_data_process_wrapper()] (for example custom data).}
 }
 \value{
@@ -75,7 +80,9 @@ A list of class `prevail_immunity_history` with:
   [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
   seeded infections and whether transmission was on. With `seeding = "hazard"`: the infections asked for in each
   case-driven year (`requested_infections`), those placed (`placed_infections`) and whether the year was
-  `saturated` (every effective susceptible infected and still short); `NA` in other years.}
+  `saturated` (every effective susceptible infected and still short); `NA` in other years. With
+  `rescale_population = TRUE`, `population_drift`: the model's population at the end of the year over WPP's, before
+  it is rescaled.}
   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
   `year` column first, or `NULL` if none were asked for.}

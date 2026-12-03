@@ -18,7 +18,7 @@
   : Supplementary Immunization Activities (SIA) Coverage Estimates
 - [`WHO_disease_reports`](https://jameel-institute.github.io/PREVAIL/reference/WHO_disease_reports.md)
   : WHO Global Reported Cases of Vaccine-Preventable Diseases
-  (1980–2023)
+  (1980–2025)
 - [`WHO_vaccination_routine`](https://jameel-institute.github.io/PREVAIL/reference/WHO_vaccination_routine.md)
   : WHO Routine Infant Immunization Coverage (WUENIC)
 - [`WHO_vaccination_schedule`](https://jameel-institute.github.io/PREVAIL/reference/WHO_vaccination_schedule.md)
@@ -42,7 +42,9 @@
 - [`compare_weighted_inputs()`](https://jameel-institute.github.io/PREVAIL/reference/compare_weighted_inputs.md)
   : Compare Two Inputs Using Population Weights or Sum
 - [`contact_matricies`](https://jameel-institute.github.io/PREVAIL/reference/contact_matricies.md)
-  : Social Contact Matrices from Prem et al. (2017)
+  : Social Contact Matrices (Prem et al. 2021)
+- [`contact_matrix_sources`](https://jameel-institute.github.io/PREVAIL/reference/contact_matrix_sources.md)
+  : Source of Each Country's Contact Matrix
 - [`custom_data_process_wrapper()`](https://jameel-institute.github.io/PREVAIL/reference/custom_data_process_wrapper.md)
   : custom_data_process_wrapper
 - [`data_load_process_wrapper()`](https://jameel-institute.github.io/PREVAIL/reference/data_load_process_wrapper.md)

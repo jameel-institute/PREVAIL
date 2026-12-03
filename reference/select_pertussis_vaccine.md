@@ -2,9 +2,9 @@
 
 The vaccine parameter table's pertussis rows tagged \`DTP\` come from
 studies of acellular vaccine (Witt et al. 2012, Klein et al. 2012). Rows
-tagged \`DTwP\` replace the primary-series rows for whole-cell vaccine.
-Booster rows are shared. Rows for other vaccines (including custom rows)
-are left as they are.
+tagged \`DTwP\` replace them for whole-cell vaccine (the primary series
+and, since the 2026 tables, the booster). Rows for other vaccines
+(including custom rows) are left as they are.
 
 ## Usage
 

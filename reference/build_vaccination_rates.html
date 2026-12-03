@@ -11,7 +11,7 @@ group and year."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,8 @@ group and year.</p>
 <span>  <span class="va">population</span>,</span>
 <span>  <span class="va">aggregate_age</span>,</span>
 <span>  <span class="va">new_age_breaks</span>,</span>
-<span>  coverage_accuracy <span class="op">=</span> <span class="fl">1</span></span>
+<span>  coverage_accuracy <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  annual_ageing <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,6 +103,10 @@ optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.</p></dd>
 <dt id="arg-coverage-accuracy">coverage_accuracy<a class="anchor" aria-label="anchor" href="#arg-coverage-accuracy"></a></dt>
 <dd><p>Multiplier on the odds of vaccination.</p></dd>
 
+
+<dt id="arg-annual-ageing">annual_ageing<a class="anchor" aria-label="anchor" href="#arg-annual-ageing"></a></dt>
+<dd><p>Logical; does the model age cohorts once a year (single years of age only)? Default `FALSE`.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -111,7 +116,15 @@ optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Routine doses are given in the model age group that contains the scheduled age, at the rate that makes the share
-vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). Dose 1 moves
+vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). With annual
+cohort ageing (`annual_ageing = TRUE`, single years of age) a cohort reaches a scheduled age `s` in its calendar
+year of age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so the dose is
+split between those two age groups, each part at the coverage of the calendar year it reaches the age in, and the
+rates are solved cohort by cohort so that the cohort's coverage of every dose reaches its target, with each dose
+given only to holders of the one before (see [cohort_routine_rates()]). Doses are counted per person: each cohort
+is offered the doses in force when it reaches their ages, and the k-th of them moves people from k - 1 to k doses
+(a school booster for a cohort too old for a toddler booster that started the same year is its fourth dose); MCV1 at 9 months is given to a quarter of
+the cohort in its year of birth and three quarters in the year after. Dose 1 moves
 people out of the unvaccinated stratum. Dose `d &gt; 1` moves people out of both strata of dose `d - 1`, at the rate
 that reproduces the coverage of dose `d` among those who have had dose `d - 1`.</p>
 <p>An SIA is applied in its year at the rate that reaches its coverage within the year, in every stratum that can

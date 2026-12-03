@@ -5,8 +5,9 @@ campaign) in the past 1, 2 and 5 years, at the start of each of
 \`years\`. Time since a dose is lost in the model's strata, which wane
 at a constant rate, so it is computed from the same inputs the model
 uses: routine coverage by dose and year, the scheduled age of each dose,
-campaign coverage by year and age, and the coverage accuracy (applied to
-the odds of each dose, as in the model).
+campaign coverage by year and age, and the coverage multipliers of
+\[adjust_routine_coverage()\] (campaign coverage is taken as reported,
+as in the model).
 
 ## Usage
 
@@ -50,10 +51,6 @@ earliest recent dose. A campaign in year \`y\` reached those it covered
 at that age \`Y - y - 0.5\` years ago. Routine and campaign doses are
 taken as independent.
 
-For pertussis, doses are also split by vaccine: whole-cell before the
-country's switch to acellular vaccine for infants
-(\[pertussis_ap_history\]), the country's current type from then on (and
-in every year where no switch year is documented), and boosters by the
-product in the schedule where it names one type (DTaP and Tdap are
-acellular). The model itself uses one set of pertussis vaccine
-parameters for every year.
+For pertussis, doses are also split by vaccine (see
+\[pertussis_dose_type()\]), as the model does by birth cohort (see
+\[pertussis_cohort_arrays()\]).

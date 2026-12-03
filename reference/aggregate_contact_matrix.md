@@ -12,8 +12,7 @@ aggregate_contact_matrix(mat, age_breaks, population, symmetric = TRUE)
 
 - mat:
 
-  A square numeric matrix of contact rates (e.g., 101 x 101 for ages
-  0–100).
+  A square numeric matrix of contacts (e.g., 101 x 101 for ages 0-100).
 
 - age_breaks:
 
@@ -32,18 +31,18 @@ aggregate_contact_matrix(mat, age_breaks, population, symmetric = TRUE)
 
 ## Value
 
-A square numeric matrix of dimension `length(age_breaks) - 1`, with sum
-preserved.
+A square numeric matrix of dimension `length(age_breaks) - 1`.
 
 ## Details
 
-Aggregates a square contact matrix to custom age groups using
-population-weighted means, then rescales the result to preserve the
-total sum of the original matrix.
+Aggregates a square contact matrix (contacts a day of a person in row
+group with people of each column group) to custom age groups: each
+group's contacts are the population-weighted mean over its rows, summed
+over the columns of the other group.
 
-The function first computes the mean population per single-year age
-across time, assigns each age to a group defined by `age_breaks`, and
-aggregates the contact matrix using population-weighted averages. It
-then rescales the aggregated matrix so that the total sum is equal to
-that of the original matrix. Optionally, it enforces symmetry
-(reciprocity) using population group weights.
+The population weights are the mean population of each single year of
+age over time. With \`symmetric = TRUE\` the contacts are made
+reciprocal, \\N_G C\_{GH} = N_H C\_{HG}\\, and the matrix is scaled to a
+dominant eigenvalue of 1, so that the model's \\\beta = R_0 / D\\
+reproduces \`R0\` (see \[contact_matrix_single_year()\]). Up to
+0.2.0.9000 the result was made doubly stochastic instead.

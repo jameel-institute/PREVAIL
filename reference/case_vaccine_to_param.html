@@ -11,7 +11,7 @@ prior to 1980 if available."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,16 @@ prior to 1980 if available.</p>
 <span>  sia_reach <span class="op">=</span> <span class="st">"dynamice"</span>,</span>
 <span>  sia_never_reached <span class="op">=</span> <span class="fl">0.077</span>,</span>
 <span>  sia_zero_dose_reach <span class="op">=</span> <span class="fl">0.65</span>,</span>
-<span>  sia_max_coverage <span class="op">=</span> <span class="fl">0.9</span></span>
+<span>  sia_max_coverage <span class="op">=</span> <span class="fl">0.9</span>,</span>
+<span>  backfill_odds <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  dtp3_odds <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sia_never_reached_mix <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  introduction_years <span class="op">=</span> <span class="fu">PREVAIL</span><span class="fu">::</span><span class="va"><a href="vaccination_introduction_years.html">vaccination_introduction_years</a></span>,</span>
+<span>  routine_vaccination <span class="op">=</span> <span class="fu">PREVAIL</span><span class="fu">::</span><span class="va"><a href="WHO_vaccination_routine.html">WHO_vaccination_routine</a></span>,</span>
+<span>  pertussis_tables <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  pertussis_current <span class="op">=</span> <span class="cn">NA_character_</span>,</span>
+<span>  ap_switch_year <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
+<span>  ap_protection_odds <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,7 +119,7 @@ prior to 1980 if available.</p>
 
 
 <dt id="arg-vaccination-pre-">vaccination_pre1980<a class="anchor" aria-label="anchor" href="#arg-vaccination-pre-"></a></dt>
-<dd><p>Data frame of historical vaccination introduction assumptions.</p></dd>
+<dd><p>No longer used (the back-fill uses [vaccination_pre1980_doc]); kept so that calls do not change.</p></dd>
 
 
 <dt id="arg-vaccine-parameters">vaccine_parameters<a class="anchor" aria-label="anchor" href="#arg-vaccine-parameters"></a></dt>
@@ -146,8 +155,9 @@ prior to 1980 if available.</p>
 [build_transmission_history()].</p></dd>
 
 
-<dt id="arg-coverage-accuracy">coverage_accuracy<a class="anchor" aria-label="anchor" href="#arg-coverage-accuracy"></a></dt>
-<dd><p>Multiplier on the odds of vaccination (see [coverage_to_daily_rate()]).</p></dd>
+<dt id="arg-coverage-accuracy-backfill-odds-dtp-odds">coverage_accuracy, backfill_odds, dtp3_odds<a class="anchor" aria-label="anchor" href="#arg-coverage-accuracy-backfill-odds-dtp-odds"></a></dt>
+<dd><p>Odds multipliers on routine coverage; see
+[adjust_routine_coverage()].</p></dd>
 
 
 <dt id="arg-vaccine-waning">vaccine_waning<a class="anchor" aria-label="anchor" href="#arg-vaccine-waning"></a></dt>
@@ -167,14 +177,44 @@ their scheduled age, with coverage filled in before 2018 by [backfill_booster_co
 <dd><p>Passed to [vaccine_strata_parameters()].</p></dd>
 
 
+<dt id="arg-infection-immunity-years">infection_immunity_years<a class="anchor" aria-label="anchor" href="#arg-infection-immunity-years"></a></dt>
+<dd><p>Mean duration of infection-derived immunity in years (`Inf` for lifelong), or
+`NULL` (default) for the disease parameter table's `natural immunity waning period`.</p></dd>
+
+
 <dt id="arg-sia-reach-sia-never-reached-sia-zero-dose-reach-sia-max-coverage">sia_reach, sia_never_reached, sia_zero_dose_reach, sia_max_coverage<a class="anchor" aria-label="anchor" href="#arg-sia-reach-sia-never-reached-sia-zero-dose-reach-sia-max-coverage"></a></dt>
 <dd><p>Passed to [sia_stratum_coverage()] as
 `rule`, `never_reached`, `zero_dose_reach` and `max_coverage`.</p></dd>
 
 
-<dt id="arg-infection-immunity-years">infection_immunity_years<a class="anchor" aria-label="anchor" href="#arg-infection-immunity-years"></a></dt>
-<dd><p>Mean duration of infection-derived immunity in years (`Inf` for lifelong), or
-`NULL` (default) for the disease parameter table's `natural immunity waning period`.</p></dd>
+<dt id="arg-sia-never-reached-mix">sia_never_reached_mix<a class="anchor" aria-label="anchor" href="#arg-sia-never-reached-mix"></a></dt>
+<dd><p>Mix `u` between `sia_never_reached` and 1 - DTP1; see [never_reached_by_cohort()].</p></dd>
+
+
+<dt id="arg-introduction-years">introduction_years<a class="anchor" aria-label="anchor" href="#arg-introduction-years"></a></dt>
+<dd><p>Table of documented introduction years, like [vaccination_introduction_years], used by
+the pre-1980 back-fill ([backfill_pre1980_coverage()]).</p></dd>
+
+
+<dt id="arg-routine-vaccination">routine_vaccination<a class="anchor" aria-label="anchor" href="#arg-routine-vaccination"></a></dt>
+<dd><p>WHO routine coverage (for DTP1 in [never_reached_by_cohort()]).</p></dd>
+
+
+<dt id="arg-pertussis-tables">pertussis_tables<a class="anchor" aria-label="anchor" href="#arg-pertussis-tables"></a></dt>
+<dd><p>For pertussis typed by birth cohort, the vaccine tables of both vaccines (`acellular`,
+`whole_cell`, from [select_pertussis_vaccine()]), else `NULL`.</p></dd>
+
+
+<dt id="arg-pertussis-current">pertussis_current<a class="anchor" aria-label="anchor" href="#arg-pertussis-current"></a></dt>
+<dd><p>The type in the current schedule, `"ap"` or `"wp"`.</p></dd>
+
+
+<dt id="arg-ap-switch-year">ap_switch_year<a class="anchor" aria-label="anchor" href="#arg-ap-switch-year"></a></dt>
+<dd><p>First year of acellular infant vaccine, or `NA`.</p></dd>
+
+
+<dt id="arg-ap-protection-odds">ap_protection_odds<a class="anchor" aria-label="anchor" href="#arg-ap-protection-odds"></a></dt>
+<dd><p>Odds multiplier on acellular pertussis protection (short- and long-term).</p></dd>
 
 </dl></div>
     <div class="section level2">

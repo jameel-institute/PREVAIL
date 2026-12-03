@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@
 
 
 <dl><dt id="arg-mat">mat<a class="anchor" aria-label="anchor" href="#arg-mat"></a></dt>
-<dd><p>A square numeric matrix of contact rates (e.g., 101 x 101 for ages 0–100).</p></dd>
+<dd><p>A square numeric matrix of contacts (e.g., 101 x 101 for ages 0-100).</p></dd>
 
 
 <dt id="arg-age-breaks">age_breaks<a class="anchor" aria-label="anchor" href="#arg-age-breaks"></a></dt>
@@ -72,19 +72,18 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A square numeric matrix of dimension <code>length(age_breaks) - 1</code>,
-with sum preserved.</p>
+    <p>A square numeric matrix of dimension <code>length(age_breaks) - 1</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Aggregates a square contact matrix to custom age groups using population-weighted means,
-then rescales the result to preserve the total sum of the original matrix.</p>
+    <p>Aggregates a square contact matrix (contacts a day of a person in row group with people of each column group)
+to custom age groups: each group's contacts are the population-weighted mean over its rows, summed over the
+columns of the other group.</p>
 
-<p>The function first computes the mean population per single-year age across time,
-assigns each age to a group defined by <code>age_breaks</code>, and aggregates the contact matrix
-using population-weighted averages. It then rescales the aggregated matrix so that
-the total sum is equal to that of the original matrix. Optionally, it enforces symmetry
-(reciprocity) using population group weights.</p>
+<p>The population weights are the mean population of each single year of age over time. With `symmetric = TRUE` the
+contacts are made reciprocal, \(N_G C_{GH} = N_H C_{HG}\), and the matrix is scaled to a dominant eigenvalue of
+1, so that the model's \(\beta = R_0 / D\) reproduces `R0` (see [contact_matrix_single_year()]). Up to
+0.2.0.9000 the result was made doubly stochastic instead.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

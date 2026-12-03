@@ -9,7 +9,7 @@ assumption about how reported cases relate to true infections."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -132,7 +132,7 @@ chosen with `transmission_history`:</p>
 
   <dt>`"reported_cases_only"`</dt>
 <dd><p>Case reporting and reported vaccination are taken as complete. Transmission runs
-  at `R0` until the first year with a reported case and is switched off from then on; after that the only
+  at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.</p></dd>
 

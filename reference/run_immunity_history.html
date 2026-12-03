@@ -11,7 +11,7 @@ the assumption implies."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,8 @@ the assumption implies.</p>
 <span>  keep_params <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  snapshot_years <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  burn_in_years <span class="op">=</span> <span class="st">"default"</span>,</span>
+<span>  annual_ageing <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  seeding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hazard"</span>, <span class="st">"pulse"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -106,16 +108,30 @@ which mainly sets where in its epidemic cycle a setting is at the end.</p></dd>
 <dd><p>Logical; return the parameter list too? Default `FALSE`.</p></dd>
 
 
+<dt id="arg-snapshot-years">snapshot_years<a class="anchor" aria-label="anchor" href="#arg-snapshot-years"></a></dt>
+<dd><p>Years at whose start to record immunity by age (as in `by_age`), for example the years of
+several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
+Default `NULL`, none.</p></dd>
+
+
 <dt id="arg-burn-in-years">burn_in_years<a class="anchor" aria-label="anchor" href="#arg-burn-in-years"></a></dt>
 <dd><p>Years of endemic transmission without vaccination run before the first year, so that people
 alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
 for diphtheria and pertussis, 0 (none) for measles.</p></dd>
 
 
-<dt id="arg-snapshot-years">snapshot_years<a class="anchor" aria-label="anchor" href="#arg-snapshot-years"></a></dt>
-<dd><p>Years at whose start to record immunity by age (as in `by_age`), for example the years of
-several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
-Default `NULL`, none.</p></dd>
+<dt id="arg-annual-ageing">annual_ageing<a class="anchor" aria-label="anchor" href="#arg-annual-ageing"></a></dt>
+<dd><p>Logical; move everyone up one single year of age on 1 January (see [age_cohorts()]) rather
+than the model's daily exponential ageing. `NULL` (default): `TRUE` with single years of age
+(`aggregate_age = FALSE`), `FALSE` with age groups. Snapshots and the returned state are taken at the end of each
+year, before the step, so age group `a + 1` holds those aged `a` in completed years on 1 January.</p></dd>
+
+
+<dt id="arg-seeding">seeding<a class="anchor" aria-label="anchor" href="#arg-seeding"></a></dt>
+<dd><p>How case-driven infections are placed under `transmission_history = "reported_cases_only"`, once
+transmission is switched off: `"hazard"` (default), an annual age-specific hazard that follows the contact matrix
+and spares the vaccine- and maternally protected, with saturated years flagged (see [seed_by_hazard()]); or
+`"pulse"`, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -142,7 +158,9 @@ Default `NULL`, none.</p></dd>
 <dd><p>By year: modelled infections (all ages and under five), reported cases (`NA` in years
   without a report), the cases used for seeding (`cases_used`: missing years filled in, see
   [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
-  seeded infections and whether transmission was on.</p></dd>
+  seeded infections and whether transmission was on. With `seeding = "hazard"`: the infections asked for in each
+  case-driven year (`requested_infections`), those placed (`placed_infections`) and whether the year was
+  `saturated` (every effective susceptible infected and still short); `NA` in other years.</p></dd>
 
   <dt>`infections_by_age`</dt>
 <dd><p>Modelled infections by year (rows, named by year) and age group (columns).</p></dd>

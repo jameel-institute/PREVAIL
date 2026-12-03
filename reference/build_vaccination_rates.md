@@ -17,7 +17,8 @@ build_vaccination_rates(
   population,
   aggregate_age,
   new_age_breaks,
-  coverage_accuracy = 1
+  coverage_accuracy = 1,
+  annual_ageing = FALSE
 )
 ```
 
@@ -58,6 +59,11 @@ build_vaccination_rates(
 
   Multiplier on the odds of vaccination.
 
+- annual_ageing:
+
+  Logical; does the model age cohorts once a year (single years of age
+  only)? Default \`FALSE\`.
+
 ## Value
 
 A data frame with columns \`dim1\` (age group), \`dim2\` (stratum left),
@@ -69,10 +75,23 @@ probability), holding non-zero entries only.
 Routine doses are given in the model age group that contains the
 scheduled age, at the rate that makes the share vaccinated on leaving
 that group equal to the reported coverage (see
-\[coverage_to_daily_rate()\]). Dose 1 moves people out of the
-unvaccinated stratum. Dose \`d \> 1\` moves people out of both strata of
-dose \`d - 1\`, at the rate that reproduces the coverage of dose \`d\`
-among those who have had dose \`d - 1\`.
+\[coverage_to_daily_rate()\]). With annual cohort ageing
+(\`annual_ageing = TRUE\`, single years of age) a cohort reaches a
+scheduled age \`s\` in its calendar year of age \`floor(s)\` for a share
+\`1 - (s - floor(s))\` of its members and in the next for the rest, so
+the dose is split between those two age groups, each part at the
+coverage of the calendar year it reaches the age in, and the rates are
+solved cohort by cohort so that the cohort's coverage of every dose
+reaches its target, with each dose given only to holders of the one
+before (see \[cohort_routine_rates()\]). Doses are counted per person:
+each cohort is offered the doses in force when it reaches their ages,
+and the k-th of them moves people from k - 1 to k doses (a school
+booster for a cohort too old for a toddler booster that started the same
+year is its fourth dose); MCV1 at 9 months is given to a quarter of the
+cohort in its year of birth and three quarters in the year after. Dose 1
+moves people out of the unvaccinated stratum. Dose \`d \> 1\` moves
+people out of both strata of dose \`d - 1\`, at the rate that reproduces
+the coverage of dose \`d\` among those who have had dose \`d - 1\`.
 
 An SIA is applied in its year at the rate that reaches its coverage
 within the year, in every stratum that can still receive a dose. Its

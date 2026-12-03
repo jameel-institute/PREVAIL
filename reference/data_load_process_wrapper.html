@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
 <span>  seed_floor <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  dtp_boosters <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  booster_since <span class="op">=</span> <span class="st">"history"</span>,</span>
-<span>  pertussis_vaccine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"schedule"</span>, <span class="st">"acellular"</span>, <span class="st">"whole_cell"</span><span class="op">)</span>,</span>
+<span>  pertussis_vaccine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"history"</span>, <span class="st">"schedule"</span>, <span class="st">"acellular"</span>, <span class="st">"whole_cell"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -163,9 +163,10 @@ in low- and lower-middle-income countries; a year applies to every booster. See 
 
 
 <dt id="arg-pertussis-vaccine">pertussis_vaccine<a class="anchor" aria-label="anchor" href="#arg-pertussis-vaccine"></a></dt>
-<dd><p>`"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
-[pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
-parameter table pertussis uses.</p></dd>
+<dd><p>`"history"` (default): whole-cell or acellular by birth cohort, whole-cell before the
+country's switch year in `ap_history` and the type of the current WHO schedule from then on (see
+[pertussis_cohort_arrays()]; applied by [run_immunity_history()]); `"schedule"`: the type of the current schedule
+for every cohort (see [pertussis_vaccine_type()]); or `"acellular"` or `"whole_cell"` for every cohort.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -205,12 +206,18 @@ chosen with `transmission_history`:</p>
 
   <dt>`"reported_cases_only"`</dt>
 <dd><p>Case reporting and reported vaccination are taken as complete. Transmission runs
-  at `R0` until the first year with a reported case and is switched off from then on; after that the only
+  at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.</p></dd>
 
 
-</dl><p>Seeded infections enter the exposed compartment, placed across ages and vaccination strata in proportion to the
+</dl><p>A year with no report is not a year with no cases. Missing years between two reported years take cases
+interpolated linearly between them, and years after the last report carry the last reported value forward (as
+routine coverage is carried forward); see [impute_missing_cases()]. A reported zero stays zero. Years before the
+first report have no cases. The imputed cases are seeded (and, under `"reported_cases_only"`, are the only
+infections) in the same way as reported ones; whether transmission is on is still set by reported cases only.
+Up to 0.2.0.9000 a missing year seeded no infections, as if zero cases had been reported.</p>
+<p>Seeded infections enter the exposed compartment, placed across ages and vaccination strata in proportion to the
 effective number of susceptibles on the day.</p>
 <p>`reporting_fraction` is where an estimated reporting level slots in: seeded infections are the reported cases
 divided by it. It can be a single number or a vector named by year (years without a name take the value of the

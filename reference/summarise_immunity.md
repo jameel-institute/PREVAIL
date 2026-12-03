@@ -72,3 +72,12 @@ see \[dtp_booster_schedule()\]): \`vaccinated_short_primary\` and
 \`vaccinated_long_primary\` and \`vaccinated_long_boosted\` to
 \`vaccinated_long\`. Measles has no boosters, so its boosted shares are
 0.
+
+By dose \`d\` (the last dose received): \`immune_vaccine_dose\<d\>\` is
+the part of \`immune_vaccine\` in the strata of dose \`d\` (they sum to
+\`immune_vaccine\`), and \`vaccinated_short_dose\<d\>\` and
+\`vaccinated_long_dose\<d\>\` the shares in its short- and long-term
+strata whatever the infection history (they sum to \`vaccinated\`).
+\`maternal_protected\` is the part of \`susceptible\` whose
+susceptibility is removed by maternal antibody (see
+\[maternal_protection()\]).

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,6 +99,10 @@ part of the primary series (doses 1 to 3) or a booster (doses 4 to 6 for diphthe
 [dtp_booster_schedule()]): `vaccinated_short_primary` and `vaccinated_short_boosted` sum to `vaccinated_short`, and
 `vaccinated_long_primary` and `vaccinated_long_boosted` to `vaccinated_long`. Measles has no boosters, so its
 boosted shares are 0.</p>
+<p>By dose `d` (the last dose received): `immune_vaccine_dose&lt;d&gt;` is the part of `immune_vaccine` in the strata of
+dose `d` (they sum to `immune_vaccine`), and `vaccinated_short_dose&lt;d&gt;` and `vaccinated_long_dose&lt;d&gt;` the shares in
+its short- and long-term strata whatever the infection history (they sum to `vaccinated`). `maternal_protected` is
+the part of `susceptible` whose susceptibility is removed by maternal antibody (see [maternal_protection()]).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

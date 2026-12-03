@@ -8,7 +8,7 @@ vaccination weeks), doses are those reported, else coverage times
 target, else coverage times the population in the target ages, and are
 spread over the target ages by population. The target ages are parsed
 from the age group text, with documented defaults where it cannot be
-read (listed in `data-raw/sia_campaign_age_defaults.csv`). For
+read (listed in \`data-raw/sia_campaign_age_defaults.csv\`). For
 diphtheria and pertussis, doses are shared over the rounds recorded for
 one campaign, which gives persons reached. A WIISE measles campaign is
 dropped where VIMC has measles campaigns in that country-year, in which
@@ -16,11 +16,13 @@ case VIMC's are used. Rubella, MenA and polio campaigns come from the
 campaign data used in Shattock et al. (2024), VIMC's measles, rubella
 and MenA campaigns from the same repository, and a few campaigns missing
 from WIISE from the literature
-(`data-raw/sia_campaigns_literature.csv`). Coverage is doses given over
-the population at that age, since the model gives each campaign as one
-dose to everyone reached. It is not fully vaccinated persons (doses
-divided by the routine schedule), the unit of the EPI50 pipeline. Built
-by `data-raw/sia_campaigns.R`.
+(\`data-raw/sia_campaigns_literature.csv\`). Coverage is doses given
+over the population at that age, since the model gives each campaign as
+one dose to everyone reached. It is not fully vaccinated persons (doses
+divided by the routine schedule), the unit of the EPI50 pipeline, with
+the campaigns of 2020-25 from the WHO immunization data portal (to 2025;
+2024-25 coverage over the WPP 2024 medium-variant population). Built by
+\`data-raw/sia_campaigns.R\`.
 
 ## Usage
 

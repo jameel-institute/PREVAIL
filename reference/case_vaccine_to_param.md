@@ -35,7 +35,16 @@ case_vaccine_to_param(
   sia_reach = "dynamice",
   sia_never_reached = 0.077,
   sia_zero_dose_reach = 0.65,
-  sia_max_coverage = 0.9
+  sia_max_coverage = 0.9,
+  backfill_odds = 1,
+  dtp3_odds = NULL,
+  sia_never_reached_mix = 0,
+  introduction_years = PREVAIL::vaccination_introduction_years,
+  routine_vaccination = PREVAIL::WHO_vaccination_routine,
+  pertussis_tables = NULL,
+  pertussis_current = NA_character_,
+  ap_switch_year = NA_real_,
+  ap_protection_odds = 1
 )
 ```
 
@@ -64,7 +73,8 @@ case_vaccine_to_param(
 
 - vaccination_pre1980:
 
-  Data frame of historical vaccination introduction assumptions.
+  No longer used (the back-fill uses \[vaccination_pre1980_doc\]); kept
+  so that calls do not change.
 
 - vaccine_parameters:
 
@@ -100,10 +110,10 @@ case_vaccine_to_param(
 
   Passed to \[build_transmission_history()\].
 
-- coverage_accuracy:
+- coverage_accuracy, backfill_odds, dtp3_odds:
 
-  Multiplier on the odds of vaccination (see
-  \[coverage_to_daily_rate()\]).
+  Odds multipliers on routine coverage; see
+  \[adjust_routine_coverage()\].
 
 - vaccine_waning:
 
@@ -123,16 +133,50 @@ case_vaccine_to_param(
 
   Passed to \[vaccine_strata_parameters()\].
 
-- sia_reach, sia_never_reached, sia_zero_dose_reach, sia_max_coverage:
-
-  Passed to \[sia_stratum_coverage()\] as \`rule\`, \`never_reached\`,
-  \`zero_dose_reach\` and \`max_coverage\`.
-
 - infection_immunity_years:
 
   Mean duration of infection-derived immunity in years (\`Inf\` for
   lifelong), or \`NULL\` (default) for the disease parameter table's
   \`natural immunity waning period\`.
+
+- sia_reach, sia_never_reached, sia_zero_dose_reach, sia_max_coverage:
+
+  Passed to \[sia_stratum_coverage()\] as \`rule\`, \`never_reached\`,
+  \`zero_dose_reach\` and \`max_coverage\`.
+
+- sia_never_reached_mix:
+
+  Mix \`u\` between \`sia_never_reached\` and 1 - DTP1; see
+  \[never_reached_by_cohort()\].
+
+- introduction_years:
+
+  Table of documented introduction years, like
+  \[vaccination_introduction_years\], used by the pre-1980 back-fill
+  (\[backfill_pre1980_coverage()\]).
+
+- routine_vaccination:
+
+  WHO routine coverage (for DTP1 in \[never_reached_by_cohort()\]).
+
+- pertussis_tables:
+
+  For pertussis typed by birth cohort, the vaccine tables of both
+  vaccines (\`acellular\`, \`whole_cell\`, from
+  \[select_pertussis_vaccine()\]), else \`NULL\`.
+
+- pertussis_current:
+
+  The type in the current schedule, \`"ap"\` or \`"wp"\`.
+
+- ap_switch_year:
+
+  First year of acellular infant vaccine, or \`NA\`.
+
+- ap_protection_odds:
+
+  Odds multiplier on acellular pertussis protection (short- and
+  long-term).
 
 ## Value
 

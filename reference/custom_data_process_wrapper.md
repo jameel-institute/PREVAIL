@@ -25,7 +25,10 @@ custom_data_process_wrapper(
   seed_floor = 10,
   dtp_boosters = TRUE,
   booster_since = "history",
-  pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+  pertussis_vaccine = c("history", "schedule", "acellular", "whole_cell"),
+  ap_history = PREVAIL::pertussis_ap_history,
+  ap_protection_odds = 1,
+  measles_waning_years = NULL,
   vaccine_duration_scale = 1,
   long_term_protection_odds = 1,
   infection_immunity_years = NULL,
@@ -33,6 +36,12 @@ custom_data_process_wrapper(
   sia_never_reached = 0.077,
   sia_zero_dose_reach = 0.65,
   sia_max_coverage = 0.9,
+  annual_ageing = FALSE,
+  backfill_odds = 1,
+  dtp3_odds = NULL,
+  sia_never_reached_mix = 0,
+  introduction_years = PREVAIL::vaccination_introduction_years,
+  booster_history = PREVAIL::dtp_booster_history,
   custom_migration = NA,
   custom_fertility = NA,
   custom_mortality = NA,
@@ -157,10 +166,31 @@ custom_data_process_wrapper(
 
 - pertussis_vaccine:
 
-  \`"schedule"\` (default: whole-cell or acellular as in the country's
-  WHO schedule, see \[pertussis_vaccine_type()\]), \`"acellular"\` or
-  \`"whole_cell"\`. Sets which primary-series row of the vaccine
-  parameter table pertussis uses.
+  \`"history"\` (default): whole-cell or acellular by birth cohort,
+  whole-cell before the country's switch year in \`ap_history\` and the
+  type of the current WHO schedule from then on (see
+  \[pertussis_cohort_arrays()\]; applied by \[run_immunity_history()\]);
+  \`"schedule"\`: the type of the current schedule for every cohort (see
+  \[pertussis_vaccine_type()\]); or \`"acellular"\` or \`"whole_cell"\`
+  for every cohort.
+
+- ap_history:
+
+  Years of the switch to acellular infant pertussis vaccine. Default
+  \[pertussis_ap_history\]; a replacement table with columns \`iso3\`
+  and \`ap_from\` can be passed.
+
+- ap_protection_odds:
+
+  Odds multiplier on acellular pertussis vaccine protection (short- and
+  long-term, primary series and boosters). Default 1.
+
+- measles_waning_years:
+
+  Mean years of long-term measles vaccine protection, after one or two
+  doses (the table's 500 by default, with waning off unless
+  \`vaccine_waning = "table"\`). Giving a value turns measles waning on.
+  Default \`NULL\`.
 
 - vaccine_duration_scale:
 
@@ -205,6 +235,50 @@ custom_data_process_wrapper(
 
   Cap on campaign coverage (default 0.9, the level of post-campaign
   coverage surveys). Used when \`sia_reach = "capped"\`.
+
+- annual_ageing:
+
+  Logical; age birth cohorts once a year, everyone moving up one single
+  year of age on 1 January (see \[age_cohorts()\]), instead of the
+  model's daily exponential ageing, which spreads a cohort over ages
+  (true age SD about the square root of age + 1). Needs single years of
+  age (\`aggregate_age = FALSE\`), and a runner that does the yearly
+  step (\[run_immunity_history()\] does). Sets the model's ageing rate
+  to 0 and splits routine doses between the two calendar years of age in
+  which a cohort reaches the scheduled age. Default \`FALSE\`.
+
+- backfill_odds:
+
+  Odds multiplier on dose-1 coverage in the years before its first
+  report (back-filled by assumption; see
+  \[backfill_pre1980_coverage()\]). Default 1. \`coverage_accuracy\`
+  applies from the first report on, to dose 1 only; see
+  \[adjust_routine_coverage()\].
+
+- dtp3_odds:
+
+  Odds multiplier on DTP3 coverage, on top of the dose-1 multiplier,
+  with DTP3 capped at DTP1. \`NULL\` (default) is 0.8 for diphtheria and
+  pertussis (DHS surveys find DTP3 over-reported, DTP1 not).
+
+- sia_never_reached_mix:
+
+  Between 0 (default) and 1: the never-reached share of each birth
+  cohort is \`(1 - u) \* sia_never_reached + u \* (1 - DTP1)\`, with
+  DTP1 the country's WUENIC coverage in the birth year
+  (\[never_reached_by_cohort()\]).
+
+- introduction_years:
+
+  Documented vaccine introduction years used by the pre-1980 back-fill.
+  Default \[vaccination_introduction_years\]; pass a replacement table
+  with the same columns to use other years.
+
+- booster_history:
+
+  Documented DTP booster start years, used with \`booster_since =
+  "history"\`. Default \[dtp_booster_history\]; a replacement table with
+  the same columns can be passed.
 
 - custom_migration:
 
@@ -314,11 +388,22 @@ assumption, chosen with \`transmission_history\`:
 - \`"reported_cases_only"\`:
 
   Case reporting and reported vaccination are taken as complete.
-  Transmission runs at \`R0\` until the first year with a reported case
-  and is switched off from then on; after that the only infections are
-  the reported cases (divided by \`reporting_fraction\`), introduced on
-  the first day of each year. This is the assumption PREVAIL 0.1.0 made,
-  with \`reporting_fraction = 1\`.
+  Transmission runs at \`R0\` until the first year with a report (of any
+  value, zero included) and is switched off from then on; after that the
+  only infections are the reported cases (divided by
+  \`reporting_fraction\`), introduced on the first day of each year.
+  This is the assumption PREVAIL 0.1.0 made, with \`reporting_fraction =
+  1\`.
+
+A year with no report is not a year with no cases. Missing years between
+two reported years take cases interpolated linearly between them, and
+years after the last report carry the last reported value forward (as
+routine coverage is carried forward); see \[impute_missing_cases()\]. A
+reported zero stays zero. Years before the first report have no cases.
+The imputed cases are seeded (and, under \`"reported_cases_only"\`, are
+the only infections) in the same way as reported ones; whether
+transmission is on is still set by reported cases only. Up to 0.2.0.9000
+a missing year seeded no infections, as if zero cases had been reported.
 
 Seeded infections enter the exposed compartment, placed across ages and
 vaccination strata in proportion to the effective number of susceptibles

@@ -21,7 +21,7 @@ end of the burn-in is applied to the 1950 population of that age group."></head>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -105,6 +105,8 @@ childhood immune) within a few years, decades before the first serosurvey. It ma
 (diphtheria), where the overshoot makes children in 1950 far more immune than endemic transmission would, and where
 immunity wanes (pertussis), where the cohorts infected together in the first epidemic also lose immunity
 together.</p>
+<p>With annual cohort ageing (`params$input_data$annual_ageing`) the burn-in ages cohorts once a year too, ending on
+the last day of its final year, before that year's step.</p>
 <p>Nobody leaves the unvaccinated stratum during the burn-in, so it runs with five vaccination strata (as measles
 does) rather than the 7 to 13 of diphtheria and pertussis, which roughly halves its cost. (With a single stratum
 the compiled model writes outside its arrays.)</p>

@@ -50,9 +50,17 @@
 #'   [vaccine_strata_parameters()].
 #' @param infection_immunity_years Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
 #'   (default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.
-#' @param pertussis_vaccine `"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
-#'   [pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
-#'   parameter table pertussis uses.
+#' @param pertussis_vaccine `"history"` (default): whole-cell or acellular by birth cohort, whole-cell before the
+#'   country's switch year in `ap_history` and the type of the current WHO schedule from then on (see
+#'   [pertussis_cohort_arrays()]; applied by [run_immunity_history()]); `"schedule"`: the type of the current schedule
+#'   for every cohort (see [pertussis_vaccine_type()]); or `"acellular"` or `"whole_cell"` for every cohort.
+#' @param ap_history Years of the switch to acellular infant pertussis vaccine. Default [pertussis_ap_history]; a
+#'   replacement table with columns `iso3` and `ap_from` can be passed.
+#' @param ap_protection_odds Odds multiplier on acellular pertussis vaccine protection (short- and long-term, primary
+#'   series and boosters). Default 1.
+#' @param measles_waning_years Mean years of long-term measles vaccine protection, after one or two doses (the
+#'   table's 500 by default, with waning off unless `vaccine_waning = "table"`). Giving a value turns measles waning
+#'   on. Default `NULL`.
 #' @param sia_reach Who campaigns reach: `"dynamice"` (default), the rule of the DynaMICE measles model of VIMC
 #'   (doses at random among the target population except a never-reached share, `sia_never_reached`), or
 #'   `"capped"`, the rule of the previous version (coverage capped at `sia_max_coverage`, zero-dose children reached
@@ -65,6 +73,23 @@
 #' @param sia_max_coverage Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). Used
 #'   when `sia_reach = "capped"`.
 #'
+#' @param backfill_odds Odds multiplier on dose-1 coverage in the years before its first report (back-filled by
+#'   assumption; see [backfill_pre1980_coverage()]). Default 1. `coverage_accuracy` applies from the first report on,
+#'   to dose 1 only; see [adjust_routine_coverage()].
+#' @param dtp3_odds Odds multiplier on DTP3 coverage, on top of the dose-1 multiplier, with DTP3 capped at DTP1.
+#'   `NULL` (default) is 0.8 for diphtheria and pertussis (DHS surveys find DTP3 over-reported, DTP1 not).
+#' @param sia_never_reached_mix Between 0 (default) and 1: the never-reached share of each birth cohort is
+#'   `(1 - u) * sia_never_reached + u * (1 - DTP1)`, with DTP1 the country's WUENIC coverage in the birth year
+#'   ([never_reached_by_cohort()]).
+#' @param introduction_years Documented vaccine introduction years used by the pre-1980 back-fill. Default
+#'   [vaccination_introduction_years]; pass a replacement table with the same columns to use other years.
+#' @param booster_history Documented DTP booster start years, used with `booster_since = "history"`. Default
+#'   [dtp_booster_history]; a replacement table with the same columns can be passed.
+#' @param annual_ageing Logical; age birth cohorts once a year, everyone moving up one single year of age on 1 January
+#'   (see [age_cohorts()]), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
+#'   SD about the square root of age + 1). Needs single years of age (`aggregate_age = FALSE`), and a runner that does
+#'   the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0 and splits routine doses
+#'   between the two calendar years of age in which a cohort reaches the scheduled age. Default `FALSE`.
 #' @param custom_migration Optional. Data frame to override default migration data.
 #' @param custom_fertility Optional. Data frame to override default fertility data.
 #' @param custom_mortality Optional. Data frame to override default mortality data.
@@ -116,7 +141,10 @@ custom_data_process_wrapper <- function(
     seed_floor = 10,
     dtp_boosters = TRUE,
     booster_since = "history",
-    pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+    pertussis_vaccine = c("history", "schedule", "acellular", "whole_cell"),
+    ap_history = PREVAIL::pertussis_ap_history,
+    ap_protection_odds = 1,
+    measles_waning_years = NULL,
     vaccine_duration_scale = 1,
     long_term_protection_odds = 1,
     infection_immunity_years = NULL,
@@ -124,6 +152,12 @@ custom_data_process_wrapper <- function(
     sia_never_reached = 0.077,
     sia_zero_dose_reach = 0.65,
     sia_max_coverage = 0.9,
+    annual_ageing = FALSE,
+    backfill_odds = 1,
+    dtp3_odds = NULL,
+    sia_never_reached_mix = 0,
+    introduction_years = PREVAIL::vaccination_introduction_years,
+    booster_history = PREVAIL::dtp_booster_history,
     custom_migration = NA,
     custom_fertility = NA,
     custom_mortality = NA,
@@ -149,6 +183,9 @@ custom_data_process_wrapper <- function(
   if (length(coverage_accuracy) != 1 || !is.finite(coverage_accuracy) || coverage_accuracy <= 0) {
     stop("coverage_accuracy must be a single positive number")
   }
+
+  if (isTRUE(annual_ageing) && isTRUE(aggregate_age)) stop("annual_ageing needs single years of age (aggregate_age = FALSE)")
+  annual_ageing <- isTRUE(annual_ageing)
 
   # ---- Load Package Data ----
   datasets <- list(
@@ -190,11 +227,30 @@ custom_data_process_wrapper <- function(
   } else {
     NULL
   }
+  pertussis_tables <- NULL
+  ap_switch_year <- NA_real_
   if (tolower(disease) == "pertussis") {
-    if (pertussis_vaccine == "schedule") pertussis_vaccine <- pertussis_vaccine_type(datasets$vaccination_schedule, iso)
+    by_cohort <- pertussis_vaccine == "history"
+    if (pertussis_vaccine %in% c("schedule", "history")) {
+      pertussis_vaccine <- pertussis_vaccine_type(datasets$vaccination_schedule, iso)
+    }
+    if (by_cohort) {
+      ap_switch_year <- ap_history$ap_from[ap_history$iso3 == iso][1]
+      pertussis_tables <- list(acellular = select_pertussis_vaccine(datasets$vaccine_parameters, "acellular"),
+                               whole_cell = select_pertussis_vaccine(datasets$vaccine_parameters, "whole_cell"))
+    }
     datasets$vaccine_parameters <- select_pertussis_vaccine(datasets$vaccine_parameters, pertussis_vaccine)
   } else {
     pertussis_vaccine <- NA_character_
+  }
+  if (tolower(disease) == "measles" && !is.null(measles_waning_years)) {
+    if (length(measles_waning_years) != 1 || !is.finite(measles_waning_years) || measles_waning_years <= 0) {
+      stop("measles_waning_years must be a single positive number")
+    }
+    vp <- as.data.frame(datasets$vaccine_parameters)
+    vp$value[vp$parameter == "long_term_waning"] <- measles_waning_years
+    datasets$vaccine_parameters <- vp
+    vaccine_waning <- "table"
   }
 
   # ---- Prepare Inputs ----
@@ -240,7 +296,7 @@ custom_data_process_wrapper <- function(
     coverage_accuracy = coverage_accuracy,
     vaccine_waning = vaccine_waning,
     boosters = boosters,
-    booster_since = booster_start_years(boosters, iso, disease, booster_since,
+    booster_since = booster_start_years(boosters, iso, disease, booster_since, history = booster_history,
                                         routine_vaccination = datasets$routine_vaccination),
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
@@ -248,7 +304,16 @@ custom_data_process_wrapper <- function(
     sia_reach = sia_reach,
     sia_never_reached = sia_never_reached,
     sia_zero_dose_reach = sia_zero_dose_reach,
-    sia_max_coverage = sia_max_coverage
+    sia_max_coverage = sia_max_coverage,
+    backfill_odds = backfill_odds,
+    dtp3_odds = dtp3_odds,
+    sia_never_reached_mix = sia_never_reached_mix,
+    introduction_years = introduction_years,
+    routine_vaccination = datasets$routine_vaccination,
+    pertussis_tables = pertussis_tables,
+    pertussis_current = if (identical(pertussis_vaccine, "whole_cell")) "wp" else "ap",
+    ap_switch_year = ap_switch_year,
+    ap_protection_odds = ap_protection_odds
   )
 
   disease_value <- function(name) {
@@ -260,6 +325,8 @@ custom_data_process_wrapper <- function(
   # as the daily probability).
   cfr_normal_daily <- cfr_to_daily_probability(disease_value("cfr for standard cases"), recovery_rate)
   cfr_severe_daily <- cfr_to_daily_probability(disease_value("cfr for severe cases"), recovery_rate)
+
+  cv_params$annual_ageing <- annual_ageing
 
   # ---- Time Scaling and Change Points ----
   times <- list(
@@ -309,7 +376,7 @@ custom_data_process_wrapper <- function(
     #Demographic changes
     crude_birth                  = inputs$crude_birth,
     crude_death                  = inputs$crude_death,
-    aging_rate                   = aging_reproduction$aging_rate,
+    aging_rate                   = if (annual_ageing) 0 else aging_reproduction$aging_rate,
     migration_in_number          = inputs$mig_in,
     migration_distribution_values = inputs$mig_dist,
     migration_represent_current_pop = 1,
@@ -364,27 +431,39 @@ custom_data_process_wrapper <- function(
     transmission_history = cv_params$transmission_history,
     circulation_threshold = circulation_threshold,
     coverage_accuracy = coverage_accuracy,
+    backfill_odds = backfill_odds,
+    dtp3_odds = if (is_dtp) (if (is.null(dtp3_odds)) 0.8 else dtp3_odds) else NA_real_,
     vaccine_waning   = resolve_vaccine_waning(vaccine_waning, disease),
     coverage_source  = coverage_source,
     pertussis_vaccine = pertussis_vaccine,
+    pertussis_by_cohort = !is.null(pertussis_tables),
+    ap_protection_odds = ap_protection_odds,
+    measles_waning_years = if (is.null(measles_waning_years)) NA_real_ else measles_waning_years,
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
     sia_reach = sia_reach,
     sia_never_reached = sia_never_reached,
     sia_zero_dose_reach = sia_zero_dose_reach,
     sia_max_coverage = sia_max_coverage,
+    sia_never_reached_mix = sia_never_reached_mix,
     infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,
-    demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year
+    demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year,
+    annual_ageing = annual_ageing
   )
 
   # Not used by the model: what went into the historical inputs, for diagnostics
   packed_params$history <- list(
     transmission = cv_params$transmission_summary,
     routine_coverage = cv_params$routine_coverage,
+    routine_coverage_true = cv_params$routine_coverage_true,
+    first_report_year = cv_params$first_report_year,
     dose_ages = cv_params$dose_ages,
     boosters = boosters,
     vaccine_strata = cv_params$vaccine_strata$table,
-    sia = cv_params$sia
+    sia = cv_params$sia,
+    contact_population = preprocessed$processed_demographic_data$contact_population,
+    pertussis_cohort = if (is.null(cv_params$pertussis_cohort)) NULL else
+      c(cv_params$pertussis_cohort, list(ages = if (aggregate_age) utils::head(new_age_breaks, -1) else 0:100))
   )
 
   packed_params

@@ -10,19 +10,32 @@
 # - vimc_epi50_campaigns.csv: VIMC's campaign doses for measles, rubella and MenA, from the coverage file in the same
 #   repository (VIMC orderly report adhoc-epi50-impact, 18 March 2024), years up to 2024 as in EPI50.
 # - sia_campaigns_literature.csv: campaigns missing from WIISE, from published sources.
+# - sia_new_rows_2026.csv: campaigns of 2020-25 not in the WIISE file, in its format (321 rows), from the WHO
+#   immunization data portal (V_SIA_MAIN_MR and AD_SIA_CONDUCTED, pulled 2 Dec 2026), with portal rows that duplicate
+#   rows of the WIISE file left out.
 #
 # PREVAIL gives a campaign as one dose to everyone reached, so coverage is doses over the population at each age.
-# Campaigns after 2023 are dropped because the population ends there. Coverage is capped at EPI50's 0.996.
+# - wpp2024_population_2024_2025.csv: UN WPP 2024 medium-variant population by single age (thousands, 1 July) for
+#   2024 and 2025, from WPP2024_PopulationBySingleAgeSex_Medium_2024-2100.csv.gz (population.un.org/wpp), because
+#   PREVAIL's UN_WPP_population_total holds the estimates only, which end in 2023.
+#
+# Campaigns after 2025 are dropped. Coverage is capped at EPI50's 0.996.
 
 library(data.table)
 max_coverage <- 0.996
-last_year <- 2023
+last_year <- 2025
 
 # ---- Population by single age (thousands) ----
 pop_wide <- as.data.table(PREVAIL::UN_WPP_population_total)
 pop <- melt(pop_wide[, c("iso3", "year", paste0("x", 0:100)), with = FALSE], id.vars = c("iso3", "year"),
             variable.name = "age", value.name = "pop")
 pop[, age := as.integer(sub("x", "", age))]
+proj <- fread("data-raw/wpp2024_population_2024_2025.csv")
+proj <- melt(proj, id.vars = c("iso3", "year"), variable.name = "age", value.name = "pop")
+proj[, age := as.integer(sub("x", "", age))]
+estimate_years <- unique(pop$year)
+pop <- rbind(pop, proj[!year %in% estimate_years])
+stopifnot(max(pop$year) >= last_year)
 setkey(pop, iso3, year, age)
 
 # ---- WIISE rows for measles, diphtheria and pertussis ----
@@ -37,7 +50,10 @@ products <- list(
   per = pertussis_products
 )
 
-raw <- fread("inst/extdata/data-raw/sia_coverage.csv", colClasses = list(numeric = c("TARGET", "DOSES", "COVERAGE")))
+raw <- rbind(
+  fread("inst/extdata/data-raw/sia_coverage.csv", colClasses = list(numeric = c("TARGET", "DOSES", "COVERAGE"))),
+  fread("data-raw/sia_new_rows_2026.csv", colClasses = list(numeric = c("TARGET", "DOSES", "COVERAGE")))
+)
 setnames(raw, tolower(names(raw)))
 raw <- raw[, .(area = toupper(iso3_code), product = tolower(intervention_code), type = activity_type_code,
                status = activity_status, round = activity_round, age_group = tolower(trimws(activity_age_group)),

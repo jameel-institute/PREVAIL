@@ -12,7 +12,8 @@ A data frame with columns:
 - x0 to x100: Female population counts
 }
 \source{
-UN DESA Population Division, World Population Prospects 2024
+UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+  projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 }
 \usage{
 UN_WPP_population_female

@@ -20,6 +20,8 @@ run_immunity_history(
   keep_params = FALSE,
   snapshot_years = NULL,
   burn_in_years = "default",
+  annual_ageing = NULL,
+  seeding = c("hazard", "pulse"),
   ...
 )
 }
@@ -39,13 +41,23 @@ which mainly sets where in its epidemic cycle a setting is at the end.}
 
 \item{keep_params}{Logical; return the parameter list too? Default `FALSE`.}
 
+\item{snapshot_years}{Years at whose start to record immunity by age (as in `by_age`), for example the years of
+several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
+Default `NULL`, none.}
+
 \item{burn_in_years}{Years of endemic transmission without vaccination run before the first year, so that people
 alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
 for diphtheria and pertussis, 0 (none) for measles.}
 
-\item{snapshot_years}{Years at whose start to record immunity by age (as in `by_age`), for example the years of
-several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
-Default `NULL`, none.}
+\item{annual_ageing}{Logical; move everyone up one single year of age on 1 January (see [age_cohorts()]) rather
+than the model's daily exponential ageing. `NULL` (default): `TRUE` with single years of age
+(`aggregate_age = FALSE`), `FALSE` with age groups. Snapshots and the returned state are taken at the end of each
+year, before the step, so age group `a + 1` holds those aged `a` in completed years on 1 January.}
+
+\item{seeding}{How case-driven infections are placed under `transmission_history = "reported_cases_only"`, once
+transmission is switched off: `"hazard"` (default), an annual age-specific hazard that follows the contact matrix
+and spares the vaccine- and maternally protected, with saturated years flagged (see [seed_by_hazard()]); or
+`"pulse"`, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).}
 
 \item{...}{Further arguments passed to [custom_data_process_wrapper()] (for example custom data).}
 }
@@ -61,7 +73,9 @@ A list of class `prevail_immunity_history` with:
   \item{`infections`}{By year: modelled infections (all ages and under five), reported cases (`NA` in years
   without a report), the cases used for seeding (`cases_used`: missing years filled in, see
   [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
-  seeded infections and whether transmission was on.}
+  seeded infections and whether transmission was on. With `seeding = "hazard"`: the infections asked for in each
+  case-driven year (`requested_infections`), those placed (`placed_infections`) and whether the year was
+  `saturated` (every effective susceptible infected and still short); `NA` in other years.}
   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
   `year` column first, or `NULL` if none were asked for.}

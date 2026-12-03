@@ -51,8 +51,8 @@
 // [[dust2::parameter(reporting_rate, type = "real_type", rank = 0, required = FALSE, constant = FALSE)]]
 // [[dust2::parameter(R0_modifier, type = "real_type", rank = 0, required = FALSE, constant = FALSE)]]
 // [[dust2::parameter(vaccination_modifier, type = "real_type", rank = 0, required = FALSE, constant = FALSE)]]
-// [[dust2::parameter(short_term_waning, type = "real_type", rank = 1, required = TRUE, constant = FALSE)]]
-// [[dust2::parameter(long_term_waning, type = "real_type", rank = 1, required = TRUE, constant = FALSE)]]
+// [[dust2::parameter(short_term_waning, type = "real_type", rank = 2, required = TRUE, constant = FALSE)]]
+// [[dust2::parameter(long_term_waning, type = "real_type", rank = 2, required = TRUE, constant = FALSE)]]
 class transmission_model {
 public:
   transmission_model() = delete;
@@ -150,8 +150,8 @@ public:
       dust2::array::dimensions<3> waning_to_Rc_long;
       dust2::array::dimensions<3> waning_from_Rc_long;
       dust2::array::dimensions<3> waning_to_Rc_unvaccinated;
-      dust2::array::dimensions<1> short_term_waning;
-      dust2::array::dimensions<1> long_term_waning;
+      dust2::array::dimensions<2> short_term_waning;
+      dust2::array::dimensions<2> long_term_waning;
       dust2::array::dimensions<1> tt_migration;
       dust2::array::dimensions<1> migration_distribution;
       dust2::array::dimensions<2> migration_distribution_values;
@@ -526,8 +526,8 @@ public:
     dim.waning_to_Rc_long.set({static_cast<size_t>(n_age), static_cast<size_t>(n_vacc), static_cast<size_t>(n_risk)});
     dim.waning_from_Rc_long.set({static_cast<size_t>(n_age), static_cast<size_t>(n_vacc), static_cast<size_t>(n_risk)});
     dim.waning_to_Rc_unvaccinated.set({static_cast<size_t>(n_age), static_cast<size_t>(n_vacc), static_cast<size_t>(n_risk)});
-    dim.short_term_waning.set({static_cast<size_t>(n_vacc)});
-    dim.long_term_waning.set({static_cast<size_t>(n_vacc)});
+    dim.short_term_waning.set({static_cast<size_t>(n_age), static_cast<size_t>(n_vacc)});
+    dim.long_term_waning.set({static_cast<size_t>(n_age), static_cast<size_t>(n_vacc)});
     dim.tt_migration.set({static_cast<size_t>(no_migration_changes)});
     dim.migration_distribution_values.set({static_cast<size_t>(6), static_cast<size_t>(no_migration_changes)});
     dim.migration_in_number.set({static_cast<size_t>(n_age), static_cast<size_t>(n_vacc), static_cast<size_t>(n_risk), static_cast<size_t>(no_migration_changes)});
@@ -1369,70 +1369,70 @@ public:
     for (size_t i = 1; i <= shared.dim.waning_from_E_short.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_E_short.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_E_short.dim[2]; ++k) {
-          internal.waning_from_E_short[i - 1 + (j - 1) * shared.dim.waning_from_E_short.mult[1] + (k - 1) * shared.dim.waning_from_E_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_E_short[i - 1 + (j - 1) * shared.dim.waning_from_E_short.mult[1] + (k - 1) * shared.dim.waning_from_E_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[i - 1 + (j - 1) * shared.dim.short_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_E_long.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_E_long.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_E_long.dim[2]; ++k) {
-          internal.waning_from_E_long[i - 1 + (j - 1) * shared.dim.waning_from_E_long.mult[1] + (k - 1) * shared.dim.waning_from_E_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_E_long[i - 1 + (j - 1) * shared.dim.waning_from_E_long.mult[1] + (k - 1) * shared.dim.waning_from_E_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.E_after_vaccination[i - 1 + (j - 1) * shared.dim.E_after_vaccination.mult[1] + (k - 1) * shared.dim.E_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[i - 1 + (j - 1) * shared.dim.long_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_I_short.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_I_short.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_I_short.dim[2]; ++k) {
-          internal.waning_from_I_short[i - 1 + (j - 1) * shared.dim.waning_from_I_short.mult[1] + (k - 1) * shared.dim.waning_from_I_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_I_short[i - 1 + (j - 1) * shared.dim.waning_from_I_short.mult[1] + (k - 1) * shared.dim.waning_from_I_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[i - 1 + (j - 1) * shared.dim.short_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_I_long.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_I_long.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_I_long.dim[2]; ++k) {
-          internal.waning_from_I_long[i - 1 + (j - 1) * shared.dim.waning_from_I_long.mult[1] + (k - 1) * shared.dim.waning_from_I_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_I_long[i - 1 + (j - 1) * shared.dim.waning_from_I_long.mult[1] + (k - 1) * shared.dim.waning_from_I_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.I_after_vaccination[i - 1 + (j - 1) * shared.dim.I_after_vaccination.mult[1] + (k - 1) * shared.dim.I_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[i - 1 + (j - 1) * shared.dim.long_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_R_short.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_R_short.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_R_short.dim[2]; ++k) {
-          internal.waning_from_R_short[i - 1 + (j - 1) * shared.dim.waning_from_R_short.mult[1] + (k - 1) * shared.dim.waning_from_R_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_R_short[i - 1 + (j - 1) * shared.dim.waning_from_R_short.mult[1] + (k - 1) * shared.dim.waning_from_R_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[i - 1 + (j - 1) * shared.dim.short_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_R_long.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_R_long.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_R_long.dim[2]; ++k) {
-          internal.waning_from_R_long[i - 1 + (j - 1) * shared.dim.waning_from_R_long.mult[1] + (k - 1) * shared.dim.waning_from_R_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_R_long[i - 1 + (j - 1) * shared.dim.waning_from_R_long.mult[1] + (k - 1) * shared.dim.waning_from_R_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.R_after_vaccination[i - 1 + (j - 1) * shared.dim.R_after_vaccination.mult[1] + (k - 1) * shared.dim.R_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[i - 1 + (j - 1) * shared.dim.long_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_Is_short.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_Is_short.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_Is_short.dim[2]; ++k) {
-          internal.waning_from_Is_short[i - 1 + (j - 1) * shared.dim.waning_from_Is_short.mult[1] + (k - 1) * shared.dim.waning_from_Is_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_Is_short[i - 1 + (j - 1) * shared.dim.waning_from_Is_short.mult[1] + (k - 1) * shared.dim.waning_from_Is_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[i - 1 + (j - 1) * shared.dim.short_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_Is_long.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_Is_long.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_Is_long.dim[2]; ++k) {
-          internal.waning_from_Is_long[i - 1 + (j - 1) * shared.dim.waning_from_Is_long.mult[1] + (k - 1) * shared.dim.waning_from_Is_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_Is_long[i - 1 + (j - 1) * shared.dim.waning_from_Is_long.mult[1] + (k - 1) * shared.dim.waning_from_Is_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Is_after_vaccination[i - 1 + (j - 1) * shared.dim.Is_after_vaccination.mult[1] + (k - 1) * shared.dim.Is_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[i - 1 + (j - 1) * shared.dim.long_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_Rc_short.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_Rc_short.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_Rc_short.dim[2]; ++k) {
-          internal.waning_from_Rc_short[i - 1 + (j - 1) * shared.dim.waning_from_Rc_short.mult[1] + (k - 1) * shared.dim.waning_from_Rc_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_Rc_short[i - 1 + (j - 1) * shared.dim.waning_from_Rc_short.mult[1] + (k - 1) * shared.dim.waning_from_Rc_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[i - 1 + (j - 1) * shared.dim.short_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_Rc_long.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_Rc_long.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_Rc_long.dim[2]; ++k) {
-          internal.waning_from_Rc_long[i - 1 + (j - 1) * shared.dim.waning_from_Rc_long.mult[1] + (k - 1) * shared.dim.waning_from_Rc_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_Rc_long[i - 1 + (j - 1) * shared.dim.waning_from_Rc_long.mult[1] + (k - 1) * shared.dim.waning_from_Rc_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.Rc_after_vaccination[i - 1 + (j - 1) * shared.dim.Rc_after_vaccination.mult[1] + (k - 1) * shared.dim.Rc_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[i - 1 + (j - 1) * shared.dim.long_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
@@ -1696,14 +1696,14 @@ public:
     for (size_t i = 1; i <= shared.dim.waning_from_S_short.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_S_short.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_S_short.dim[2]; ++k) {
-          internal.waning_from_S_short[i - 1 + (j - 1) * shared.dim.waning_from_S_short.mult[1] + (k - 1) * shared.dim.waning_from_S_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_S_short[i - 1 + (j - 1) * shared.dim.waning_from_S_short.mult[1] + (k - 1) * shared.dim.waning_from_S_short.mult[2]] = (std::fmod(j, 2) == 1 && j > 1 && internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.short_term_waning[i - 1 + (j - 1) * shared.dim.short_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }
     for (size_t i = 1; i <= shared.dim.waning_from_S_long.dim[0]; ++i) {
       for (size_t j = 1; j <= shared.dim.waning_from_S_long.dim[1]; ++j) {
         for (size_t k = 1; k <= shared.dim.waning_from_S_long.dim[2]; ++k) {
-          internal.waning_from_S_long[i - 1 + (j - 1) * shared.dim.waning_from_S_long.mult[1] + (k - 1) * shared.dim.waning_from_S_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && static_cast<int>(j) <= shared.n_vacc && internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[j - 1], 1), 0)) : 0);
+          internal.waning_from_S_long[i - 1 + (j - 1) * shared.dim.waning_from_S_long.mult[1] + (k - 1) * shared.dim.waning_from_S_long.mult[2]] = (std::fmod(j, 2) == 0 && j > 1 && static_cast<int>(j) <= shared.n_vacc && internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]] > 0 ? monty::random::binomial<real_type>(rng_state, internal.S_after_vaccination[i - 1 + (j - 1) * shared.dim.S_after_vaccination.mult[1] + (k - 1) * shared.dim.S_after_vaccination.mult[2]], monty::math::max<real_type>(monty::math::min<real_type>(shared.long_term_waning[i - 1 + (j - 1) * shared.dim.long_term_waning.mult[1]], 1), 0)) : 0);
         }
       }
     }

@@ -43,6 +43,8 @@ year with reported coverage of that booster (of any booster of the country if it
 first year of WHO's booster coverage data, if the country reports none). Most low- and lower-middle-income
 countries added the second-year, school-entry and adolescent boosters after 2005, and WHO recommended all three
 only in 2017 (WHO, Wkly Epidemiol Rec 2017;92:417-36), so a 1980 start gave school-age Td at DTP3 coverage to
-cohorts that never had it. A number gives every booster that year, as before.
+cohorts that never had it. A number gives every booster that year, as before. A history row with `year_type`
+`"at_or_before"` (a year by which the booster was given, as from WHO's introduction flags, which start in 2002) only
+moves the default year earlier.
 }
 \keyword{internal}

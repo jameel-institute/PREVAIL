@@ -125,6 +125,11 @@ collapse_risk <- function(x, f = sum) {
 #' `vaccinated_long_primary` and `vaccinated_long_boosted` to `vaccinated_long`. Measles has no boosters, so its
 #' boosted shares are 0.
 #'
+#' By dose `d` (the last dose received): `immune_vaccine_dose<d>` is the part of `immune_vaccine` in the strata of
+#' dose `d` (they sum to `immune_vaccine`), and `vaccinated_short_dose<d>` and `vaccinated_long_dose<d>` the shares in
+#' its short- and long-term strata whatever the infection history (they sum to `vaccinated`). `maternal_protected` is
+#' the part of `susceptible` whose susceptibility is removed by maternal antibody (see [maternal_protection()]).
+#'
 #' @param state A list of arrays `S`, `E`, `I`, `R`, `Is` and `Rc` (age by stratum by risk group), as returned by
 #'   `dust2::dust_unpack_state()`.
 #' @param params The parameter list the state was produced with (for the contact matrix and vaccine protection).
@@ -155,6 +160,7 @@ summarise_immunity <- function(state, params, R0) {
   # dose d sits in strata 2d (long) and 2d + 1 (short); doses 4 to 6 are the DTP boosters (measles has two doses)
   boosted_strata <- vaccinated_strata[vaccinated_strata > 2 * 3 + 1]
   in_strata <- function(strata) rowSums(total[, strata, drop = FALSE])
+  maternal <- maternal_protection(state, params)
 
   age_labels <- if (!is.null(params$input_data$age_breaks) && nrow(S) > 1) {
     labs <- tryCatch(age_breaks_to_labels(params$input_data$age_breaks), error = function(e) NULL)
@@ -181,11 +187,18 @@ summarise_immunity <- function(state, params, R0) {
     vaccinated_short_boosted = share(in_strata(intersect(short_strata, boosted_strata))),
     vaccinated_long_primary = share(in_strata(setdiff(long_strata, boosted_strata))),
     vaccinated_long_boosted = share(in_strata(intersect(long_strata, boosted_strata))),
+    maternal_protected = share((susceptible_unvaccinated + susceptible_vaccinated) * maternal),
     stringsAsFactors = FALSE
   )
+  # by dose: protected, and in the short- and long-term strata whatever the infection history
+  for (d in seq_len((n_vacc - 1) / 2)) {
+    by_age[[paste0("immune_vaccine_dose", d)]] <- share(protected(c(2 * d, 2 * d + 1)))
+    by_age[[paste0("vaccinated_short_dose", d)]] <- share(in_strata(2 * d + 1))
+    by_age[[paste0("vaccinated_long_dose", d)]] <- share(in_strata(2 * d))
+  }
 
   list(
-    reff = effective_reproduction_number(S, N, protection, params$contact_matrix, R0, maternal_protection(state, params)),
+    reff = effective_reproduction_number(S, N, protection, params$contact_matrix, R0, maternal),
     population = sum(N),
     susceptible = sum(susceptible_unvaccinated + susceptible_vaccinated) / sum(N),
     vaccinated = sum(total[, vaccinated_strata, drop = FALSE]) / sum(N),
@@ -212,6 +225,14 @@ summarise_immunity <- function(state, params, R0) {
 #' @param burn_in_years Years of endemic transmission without vaccination run before the first year, so that people
 #'   alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
 #'   for diphtheria and pertussis, 0 (none) for measles.
+#' @param seeding How case-driven infections are placed under `transmission_history = "reported_cases_only"`, once
+#'   transmission is switched off: `"hazard"` (default), an annual age-specific hazard that follows the contact matrix
+#'   and spares the vaccine- and maternally protected, with saturated years flagged (see [seed_by_hazard()]); or
+#'   `"pulse"`, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).
+#' @param annual_ageing Logical; move everyone up one single year of age on 1 January (see [age_cohorts()]) rather
+#'   than the model's daily exponential ageing. `NULL` (default): `TRUE` with single years of age
+#'   (`aggregate_age = FALSE`), `FALSE` with age groups. Snapshots and the returned state are taken at the end of each
+#'   year, before the step, so age group `a + 1` holds those aged `a` in completed years on 1 January.
 #' @param snapshot_years Years at whose start to record immunity by age (as in `by_age`), for example the years of
 #'   several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
 #'   Default `NULL`, none.
@@ -228,7 +249,9 @@ summarise_immunity <- function(state, params, R0) {
 #'   \item{`infections`}{By year: modelled infections (all ages and under five), reported cases (`NA` in years
 #'   without a report), the cases used for seeding (`cases_used`: missing years filled in, see
 #'   [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
-#'   seeded infections and whether transmission was on.}
+#'   seeded infections and whether transmission was on. With `seeding = "hazard"`: the infections asked for in each
+#'   case-driven year (`requested_infections`), those placed (`placed_infections`) and whether the year was
+#'   `saturated` (every effective susceptible infected and still short); `NA` in other years.}
 #'   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
 #'   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
 #'   `year` column first, or `NULL` if none were asked for.}
@@ -267,16 +290,21 @@ run_immunity_history <- function(iso, disease, R0,
                                  keep_params = FALSE,
                                  snapshot_years = NULL,
                                  burn_in_years = "default",
+                                 annual_ageing = NULL,
+                                 seeding = c("hazard", "pulse"),
                                  ...) {
 
   transmission_history <- match.arg(transmission_history)
   coverage_source <- match.arg(coverage_source)
+  seeding <- match.arg(seeding)
+  if (is.null(annual_ageing)) annual_ageing <- isFALSE(list(...)$aggregate_age)
 
   params <- custom_data_process_wrapper(
     iso = iso, disease = disease, R0 = R0, cfr_off = TRUE, year_end = year_end,
     transmission_history = transmission_history, circulation_threshold = circulation_threshold,
     reporting_fraction = reporting_fraction, coverage_accuracy = coverage_accuracy,
-    vaccine_waning = vaccine_waning, coverage_source = coverage_source, seed_floor = seed_floor, ...
+    vaccine_waning = vaccine_waning, coverage_source = coverage_source, seed_floor = seed_floor,
+    annual_ageing = annual_ageing, ...
   )
 
   burn_in_years <- resolve_burn_in_years(burn_in_years, disease)
@@ -287,10 +315,35 @@ run_immunity_history <- function(iso, disease, R0,
   n_years <- year_end - year_start
   if (n_years < 1) stop("year_end must be after year_start")
 
+  # case-driven years: seeded here by the age-specific hazard, so the model's own pulses from the switch-off on are
+  # removed (the daily seed before it stays)
+  hist_tr <- params$history$transmission
+  hazard <- transmission_history == "reported_cases_only" && seeding == "hazard" && any(!hist_tr$transmission_on)
+  requested <- rep(NA_real_, n_years)
+  placed <- rep(NA_real_, n_years)
+  saturated <- rep(NA, n_years)
+  if (hazard) {
+    off <- which(!hist_tr$transmission_on)[1]
+    params$seeded[, , , params$tt_seeded >= (off - 1) * 365] <- 0
+    requested[seq_len(n_years) >= off] <- hist_tr$seeded_infections[seq_len(n_years)][seq_len(n_years) >= off]
+  }
+
+  # pertussis: protection and waning by birth cohort (whole-cell or acellular), recomputed each year
+  cohort <- params$history$pertussis_cohort
+  set_cohort_pars <- function(year, sys = NULL) {
+    a <- pertussis_cohort_arrays(cohort, year, params$n_risk)
+    params[names(a)] <<- a
+    if (!is.null(sys)) dust2::dust_system_update_pars(sys, a)
+  }
+  if (!is.null(cohort)) set_cohort_pars(year_start)
+
   sys <- dust2::dust_system_create(transmission_model(), params, n_particles = 1, seed = seed)
   dust2::dust_system_set_state_initial(sys)
   index <- dust2::dust_unpack_index(sys)
   n_age <- params$n_age
+  # the starting population is by age in completed years; on 1 January of the first year it moves up a year, so that
+  # age group 1 holds only those born during the year
+  if (annual_ageing) age_cohorts(sys, index)
   # age group of each element of new_case (age by stratum by risk group)
   case_age <- as.vector(slice.index(index$new_case, 1))
 
@@ -310,6 +363,12 @@ run_immunity_history <- function(iso, disease, R0,
   infections_by_age <- matrix(0, n_years, n_age)
   snapshots <- list()
   for (y in seq_len(n_years)) {
+    if (!is.null(cohort) && y > 1) set_cohort_pars(year_start + y - 1, sys)
+    if (hazard && !is.na(requested[y])) {
+      res <- seed_model_by_hazard(sys, index, params, requested[y])
+      placed[y] <- res$placed
+      saturated[y] <- res$saturated
+    }
     days <- ((y - 1) * 365 + 1):(y * 365)
     new_case <- dust2::dust_system_simulate(sys, days, index_state = as.vector(index$new_case))
     infections_by_age[y, ] <- rowsum(rowSums(new_case), case_age)[, 1]
@@ -317,6 +376,9 @@ run_immunity_history <- function(iso, disease, R0,
       snapshot <- summarise_immunity(current_compartments(), params, R0)$by_age
       snapshots[[length(snapshots) + 1]] <- cbind(year = year_start + y, snapshot)
     }
+    # 1 January: everyone moves up a year of age (not after the last year, so the state returned is labelled by age
+    # in completed years)
+    if (annual_ageing && y < n_years) age_cohorts(sys, index)
   }
   infections <- rowSums(infections_by_age)
   infections_first_age_group <- infections_by_age[, 1]
@@ -334,6 +396,9 @@ run_immunity_history <- function(iso, disease, R0,
     cases_used = history$cases_used,
     implied_reporting = ifelse(infections > 0, history$reported_cases / infections, NA_real_),
     seeded_infections = history$seeded_infections,
+    requested_infections = requested,
+    placed_infections = placed,
+    saturated = saturated,
     transmission_on = history$transmission_on
   )
   dimnames(infections_by_age) <- list(history$year, immunity$by_age$age)
@@ -365,11 +430,16 @@ run_immunity_history <- function(iso, disease, R0,
       circulation_threshold = circulation_threshold,
       reporting_fraction = reporting_fraction,
       coverage_accuracy = coverage_accuracy,
+      backfill_odds = params$input_data$backfill_odds,
+      dtp3_odds = params$input_data$dtp3_odds,
+      sia_never_reached_mix = params$input_data$sia_never_reached_mix,
       vaccine_waning = params$input_data$vaccine_waning,
       vaccine_duration_scale = params$input_data$vaccine_duration_scale,
       long_term_protection_odds = params$input_data$long_term_protection_odds,
       infection_immunity_years = params$input_data$infection_immunity_years,
       burn_in_years = burn_in_years,
+      annual_ageing = annual_ageing,
+      seeding = if (transmission_history == "reported_cases_only") seeding else NA_character_,
       coverage_source = coverage_source,
       seed_floor = seed_floor,
       demography_last_year = params$input_data$demography_last_year
@@ -412,7 +482,8 @@ run_immunity_history <- function(iso, disease, R0,
 #' The share of each single year of age that received a dose (routine or campaign) in the past 1, 2 and 5 years, at
 #' the start of each of `years`. Time since a dose is lost in the model's strata, which wane at a constant rate, so it
 #' is computed from the same inputs the model uses: routine coverage by dose and year, the scheduled age of each dose,
-#' campaign coverage by year and age, and the coverage accuracy (applied to the odds of each dose, as in the model).
+#' campaign coverage by year and age, and the coverage multipliers of [adjust_routine_coverage()] (campaign coverage
+#' is taken as reported, as in the model).
 #'
 #' Someone aged `a` at the start of year `Y` is taken to be `a + 0.5` years old. A routine dose scheduled at age `s`
 #' was given `a + 0.5 - s` years ago, in the year that many years before `Y`, and is recent if that is more than 0
@@ -420,10 +491,8 @@ run_immunity_history <- function(iso, disease, R0,
 #' the earliest recent dose. A campaign in year `y` reached those it covered at that age `Y - y - 0.5` years ago.
 #' Routine and campaign doses are taken as independent.
 #'
-#' For pertussis, doses are also split by vaccine: whole-cell before the country's switch to acellular vaccine for
-#' infants ([pertussis_ap_history]), the country's current type from then on (and in every year where no switch
-#' year is documented), and boosters by the product in the schedule where it names one type (DTaP and Tdap are
-#' acellular). The model itself uses one set of pertussis vaccine parameters for every year.
+#' For pertussis, doses are also split by vaccine (see [pertussis_dose_type()]), as the model does by birth cohort
+#' (see [pertussis_cohort_arrays()]).
 #'
 #' @param params Parameter list from [custom_data_process_wrapper()] (with its `history` element).
 #' @param years Years at whose start the shares are computed.
@@ -436,35 +505,24 @@ run_immunity_history <- function(iso, disease, R0,
 recent_doses <- function(params, years, windows = c(1, 2, 5), max_age = 100) {
   h <- params$history
   pertussis <- tolower(params$input_data$disease) == "pertussis"
-  accuracy <- params$input_data$coverage_accuracy
   cov <- h$routine_coverage
   cov_years <- as.numeric(rownames(cov))
   n_doses <- ncol(cov)
   ages <- 0:max_age
   types <- if (pertussis) c("dose", "ap", "wp") else "dose"
 
-  # cumulative coverage of each dose, with the coverage accuracy applied to each conditional step as in the model
-  cum <- cov
-  cum[, 1] <- adjust_coverage_odds(cov[, 1], accuracy)
-  if (n_doses > 1) for (d in 2:n_doses) {
-    cond <- ifelse(cov[, d - 1] > 0, pmin(cov[, d] / cov[, d - 1], 1), 0)
-    cum[, d] <- cum[, d - 1] * adjust_coverage_odds(cond, accuracy)
-  }
+  # coverage of each dose as the model gives it (see adjust_routine_coverage())
+  cum <- if (!is.null(h$routine_coverage_true)) h$routine_coverage_true else cov
   schedule_age <- h$dose_ages[nrow(h$dose_ages), ]
 
   # pertussis vaccine type of dose d given in year y
   current <- if (identical(params$input_data$pertussis_vaccine, "whole_cell")) "wp" else "ap"
-  switch_year <- PREVAIL::pertussis_ap_history$ap_from[PREVAIL::pertussis_ap_history$iso3 == params$input_data$iso]
+  switch_year <- if (!is.null(h$pertussis_cohort)) h$pertussis_cohort$switch_year else
+    PREVAIL::pertussis_ap_history$ap_from[PREVAIL::pertussis_ap_history$iso3 == params$input_data$iso]
   booster_codes <- if (is.null(h$boosters)) character(0) else h$boosters$vaccine_codes
   dose_type <- function(d, y) {
     if (!pertussis) return("dose")
-    if (length(switch_year) && y < switch_year[1]) return("wp")
-    if (d > 3 && d - 3 <= length(booster_codes)) {
-      codes <- booster_codes[d - 3]
-      if (grepl("AP", codes) && !grepl("WP", codes)) return("ap")
-      if (grepl("WP", codes) && !grepl("AP", codes)) return("wp")
-    }
-    current
+    pertussis_dose_type(d, y, switch_year, booster_codes, current)
   }
 
   sia <- h$sia
@@ -494,7 +552,7 @@ recent_doses <- function(params, years, windows = c(1, 2, 5), max_age = 100) {
             if (age_then < 0) next
             c_y <- sia$coverage[sia$year == y_c & sia$age == age_then]
             if (!length(c_y)) next
-            p_c <- adjust_coverage_odds(max(c_y), accuracy)
+            p_c <- min(max(c_y), 0.99)
             for (t in intersect(unique(c("dose", dose_type(1, y_c))), types)) none[[t]] <- none[[t]] * (1 - p_c)
           }
         }

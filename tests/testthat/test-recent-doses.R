@@ -4,7 +4,9 @@ toy_params <- function(disease = "pertussis", iso = "GBR", sia = NULL, accuracy 
   rownames(cov) <- years
   ages <- matrix(c(0.2, 0.3, 0.4, 3.3), nrow = length(years), ncol = 4, byrow = TRUE, dimnames = list(years, NULL))
   list(
-    history = list(routine_coverage = cov, dose_ages = ages, boosters = boosters, sia = sia),
+    history = list(routine_coverage = cov, dose_ages = ages, boosters = boosters, sia = sia,
+                   routine_coverage_true = PREVAIL:::adjust_routine_coverage(cov, years, disease,
+                                                                             coverage_accuracy = accuracy)),
     input_data = list(disease = disease, iso = iso, coverage_accuracy = accuracy, pertussis_vaccine = "acellular")
   )
 }
@@ -13,11 +15,12 @@ test_that("recent routine doses follow the schedule and the chain of doses", {
   r <- PREVAIL:::recent_doses(toy_params(), 2010, windows = c(1, 2), max_age = 6)
   # age 0 (0.5 years): the primary series, so the first dose's coverage
   expect_equal(r$dose_1y[r$age == 0], 0.9)
-  # age 3 (3.5 years): the booster at 3.3, given in 2009, at the booster's cumulative coverage (as in the model, a
-  # conditional coverage of 1 for dose 2 is capped at 0.99)
-  expect_equal(r$dose_1y[r$age == 3], 0.6 * 0.99)
+  # age 3 (3.5 years): the booster at 3.3, given in 2009, at the booster's coverage as the model gives it (DTP3 at
+  # 0.8 times its odds, the booster as reported among DTP3 recipients)
+  booster <- (0.8 * 0.8) / (0.2 + 0.8 * 0.8) * 0.6 / 0.8
+  expect_equal(r$dose_1y[r$age == 3], booster)
   expect_equal(r$dose_1y[r$age == 2], 0)
-  expect_equal(r$dose_2y[r$age == 4], 0.6 * 0.99)
+  expect_equal(r$dose_2y[r$age == 4], booster)
   expect_equal(r$dose_2y[r$age == 5], 0)
   # the United Kingdom switched to acellular vaccine for infants in 2004
   r2000 <- PREVAIL:::recent_doses(toy_params(), 2000, windows = 1, max_age = 2)
@@ -27,7 +30,7 @@ test_that("recent routine doses follow the schedule and the chain of doses", {
   expect_true(all(r$wp_1y == 0))
 })
 
-test_that("campaigns add to routine doses and the coverage accuracy applies", {
+test_that("campaigns add to routine doses and the coverage accuracy applies to dose 1", {
   sia <- data.frame(year = 2009, age = 6, coverage = 0.5)
   r <- PREVAIL:::recent_doses(toy_params(sia = sia), 2010, windows = 1, max_age = 8)
   # aged 6 during the 2009 campaign, so 7 at the start of 2010

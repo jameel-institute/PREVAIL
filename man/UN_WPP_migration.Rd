@@ -12,7 +12,8 @@ A data frame with columns:
 - migration_rate_1000: Net migration rate
 }
 \source{
-UN DESA Population Division, World Population Prospects 2024
+UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+  projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 }
 \usage{
 UN_WPP_migration

@@ -1,14 +1,14 @@
 test_that("the effective reproduction number is R0 in a fully susceptible population", {
   set.seed(1)
   C <- matrix(runif(16), 4, 4)
-  C <- PREVAIL:::project_to_symmetric_doubly_stochastic(C)
+  C <- PREVAIL:::normalise_contact_matrix(C)
   N <- c(100, 300, 50, 20)
   S <- cbind(N, 0, 0)
   expect_equal(effective_reproduction_number(S, N, protection = c(0, 0.85, 0.93), contact_matrix = C, R0 = 15), 15)
 })
 
 test_that("uniform immunity scales the reproduction number", {
-  C <- PREVAIL:::project_to_symmetric_doubly_stochastic(matrix(c(4, 1, 1, 1, 3, 1, 1, 1, 2), 3, 3))
+  C <- PREVAIL:::normalise_contact_matrix(matrix(c(4, 1, 1, 1, 3, 1, 1, 1, 2), 3, 3))
   N <- c(100, 200, 300)
   expect_equal(effective_reproduction_number(cbind(0.2 * N), N, 0, C, 10), 2)
   # everyone vaccinated with protection m: susceptibility and infectiousness both fall by (1 - m)
@@ -17,7 +17,7 @@ test_that("uniform immunity scales the reproduction number", {
 })
 
 test_that("it is the dominant eigenvalue of the next-generation matrix, not a mean of row sums", {
-  C <- PREVAIL:::project_to_symmetric_doubly_stochastic(matrix(c(10, 1, 1, 1), 2, 2))
+  C <- PREVAIL:::normalise_contact_matrix(matrix(c(10, 1, 1, 1), 2, 2))
   N <- c(100, 100)
   S <- cbind(c(100, 0))  # children all susceptible, adults all immune
   r <- effective_reproduction_number(S, N, 0, C, 10)
@@ -49,7 +49,7 @@ test_that("the model no longer has a Reff output", {
 })
 
 test_that("maternal protection reduces the reproduction number through infants' susceptibility", {
-  C <- PREVAIL:::project_to_symmetric_doubly_stochastic(matrix(c(4, 1, 1, 1, 3, 1, 1, 1, 2), 3, 3))
+  C <- PREVAIL:::normalise_contact_matrix(matrix(c(4, 1, 1, 1, 3, 1, 1, 1, 2), 3, 3))
   N <- c(100, 200, 300)
   expect_equal(effective_reproduction_number(cbind(N), N, 0, C, 10, maternal = 0.5), 5)
   expect_lt(effective_reproduction_number(cbind(N), N, 0, C, 10, maternal = c(0.5, 0, 0)), 10)

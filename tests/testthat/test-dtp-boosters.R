@@ -74,10 +74,11 @@ test_that("booster coverage before its data is the same share of DTP3, from boos
 test_that("each dose takes its own row of the table, else the primary or the last booster row", {
   vp <- PREVAIL::vaccine_parameters[PREVAIL::vaccine_parameters$disease == "diphtheria", ]
   s <- PREVAIL:::vaccine_strata_parameters(vp, 13, vaccine_waning = TRUE, n_primary = 3)
-  expect_equal(s$table$table_dose, c(3, 3, 3, 4, 5, 5))
-  expect_equal(s$protection, c(0, rep(c(0.5, 0.97), 3), 0.7, 0.99, rep(c(0.9, 0.99), 2)))
-  # diphtheria: time above 0.1 IU/mL from Kitamura et al. 2022, and no return to the unvaccinated stratum
-  expect_equal(s$table$short_term_waning_years, c(2.5, 2.5, 2.5, 10.3, 25.1, 25.1) / log(2))
+  # doses 1-2 take the 1-2 dose row, dose 3 its own, the boosters theirs (dose 6 the 5+ row)
+  expect_equal(s$table$table_dose, c(1, 1, 3, 4, 5, 5))
+  expect_equal(s$protection, c(0, rep(c(0.25, 0.30), 2), rep(c(0.25, 0.40), 2), rep(c(0.30, 0.40), 2)))
+  # diphtheria: median time above 0.1 IU/mL, and no return to the unvaccinated stratum
+  expect_equal(s$table$short_term_waning_years, c(1, 1, 2.5, 10.3, 15, 15) / log(2))
   expect_true(all(s$long_term_waning == 0))
   expect_true(all(s$short_term_waning[c(3, 5, 7, 9, 11, 13)] > 0))
 
@@ -92,38 +93,38 @@ test_that("waning durations and long-term protection can be scaled", {
   base <- PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3)
   s <- PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3, duration_scale = 2, long_term_protection_odds = 3)
   expect_equal(s$short_term_waning, base$short_term_waning / 2)
-  expect_equal(s$table$long_term_protection[1], 0.75)  # odds 1 -> 3
-  expect_equal(s$table$long_term_protection[4], 0.7 * 3 / (0.3 + 0.7 * 3))
+  expect_equal(s$table$long_term_protection[1], 0.25 * 3 / (0.75 + 0.25 * 3))
+  expect_equal(s$table$long_term_protection[5], 0.3 * 3 / (0.7 + 0.3 * 3))
   expect_equal(s$table$short_term_protection, base$table$short_term_protection)
   expect_error(PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3, duration_scale = 0))
   expect_error(PREVAIL:::vaccine_strata_parameters(vp, 11, n_primary = 3, long_term_protection_odds = -1))
 })
 
-test_that("infection immunity is lifelong for diphtheria by default and can be set", {
+test_that("infection immunity lasts 50 years for diphtheria and 20 for pertussis by default and can be set", {
   d <- cached_params("GBR", "diphtheria", default_R0[["diphtheria"]])
-  expect_equal(d$natural_immunity_waning, 0)
-  expect_equal(d$input_data$infection_immunity_years, Inf)
+  expect_equal(d$natural_immunity_waning, 1 / (50 * 365))
+  expect_equal(d$input_data$infection_immunity_years, 50)
   p <- cached_params("GBR", "pertussis", default_R0[["pertussis"]])
-  expect_equal(p$natural_immunity_waning, 1 / (10 * 365))
+  expect_equal(p$natural_immunity_waning, 1 / (20 * 365))
   p50 <- cached_params("GBR", "pertussis", default_R0[["pertussis"]], infection_immunity_years = 50)
   expect_equal(p50$natural_immunity_waning, 1 / (50 * 365))
   pinf <- cached_params("GBR", "pertussis", default_R0[["pertussis"]], infection_immunity_years = Inf)
   expect_equal(pinf$natural_immunity_waning, 0)
 })
 
-test_that("whole-cell pertussis uses its own primary-series rows and shares the booster row", {
+test_that("whole-cell pertussis uses its own primary-series and booster rows", {
   vp <- PREVAIL::vaccine_parameters[PREVAIL::vaccine_parameters$disease == "pertussis", ]
   wp <- PREVAIL:::select_pertussis_vaccine(vp, "whole_cell")
   ap <- PREVAIL:::select_pertussis_vaccine(vp, "acellular")
   expect_equal(unique(wp$vaccine[wp$dose == 3]), "DTwP")
   expect_equal(unique(ap$vaccine), "DTP")
-  expect_equal(wp[wp$dose == 5, ], ap[ap$dose == 5, ])
+  expect_equal(unique(wp$vaccine[wp$dose == 5]), "DTwP")
   sw <- PREVAIL:::vaccine_strata_parameters(wp, 9, vaccine_waning = TRUE, n_primary = 3)
   sa <- PREVAIL:::vaccine_strata_parameters(ap, 9, vaccine_waning = TRUE, n_primary = 3)
-  # same protection, slower waning after a whole-cell primary series
-  expect_equal(sw$protection, sa$protection)
-  expect_true(all(sw$short_term_waning[c(3, 5, 7)] < sa$short_term_waning[c(3, 5, 7)]))
-  expect_equal(sw$short_term_waning[9], sa$short_term_waning[9])
+  # higher primary-series protection and slower waning after whole-cell vaccine, boosters included
+  expect_equal(sw$protection[c(3, 5, 7)], rep(0.90, 3))
+  expect_equal(sa$protection[c(3, 5, 7)], rep(0.85, 3))
+  expect_true(all(sw$short_term_waning[c(3, 5, 7, 9)] < sa$short_term_waning[c(3, 5, 7, 9)]))
 
   expect_equal(PREVAIL:::pertussis_vaccine_type(toy_schedule(rep("DTWPHIBHEPB", 3), c("W6", "W10", "W14")), "XXX"),
                "whole_cell")

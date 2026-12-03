@@ -104,3 +104,24 @@ test_that("WHO_seed_switch = FALSE still means transmission throughout, with a w
   expect_equal(p$input_data$circulation_threshold, 0)
   expect_error(data_load_process_wrapper("PSE", "measles", R0 = 15, transmission_history = "endemic"))
 })
+
+test_that("reported cases only: transmission stops at the first report, even a zero", {
+  reports <- data.frame(year = c(2001, 2002, 2003), cases = c(0, 0, 50))
+  h <- PREVAIL:::build_transmission_history(reports, population, years, R0 = 15, disease = "measles",
+                                            transmission_history = "reported_cases_only")
+  expect_equal(h$summary$transmission_on, c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE))
+  expect_equal(h$tt_R0, c(0, 365))
+})
+
+test_that("Ireland has no modelled diphtheria infections across its zero years", {
+  skip_if_slow()
+  # IRL reports zero diphtheria cases every year from 1980 to 2014 (2000 missing, so interpolated as zero)
+  h <- run_immunity_history("IRL", "diphtheria", R0 = 2.6, transmission_history = "reported_cases_only",
+                            reporting_fraction = 0.1, year_end = 2015, burn_in_years = 0, seed = 1,
+                            aggregate_age = FALSE)
+  inf <- h$infections
+  expect_true(all(!inf$transmission_on[inf$year %in% 1980:2014]))
+  # 1980 only counts people exposed in 1979 becoming infectious
+  expect_lt(inf$infections[inf$year == 1980], 0.05 * inf$infections[inf$year == 1979])
+  expect_equal(sum(inf$infections[inf$year %in% 1981:2014]), 0)
+})

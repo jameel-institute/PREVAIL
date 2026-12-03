@@ -1,14 +1,30 @@
-#' Social Contact Matrices from Prem et al. (2017)
+#' Social Contact Matrices (Prem et al. 2021)
 #'
-#' These are the contact matrices generated from the paper "Projecting social contact matrices in 152 countries using contact surveys and demographic data" by Prem et al., (2017). Each matrix estimates contact rates across 16 age groups (0–4, 5–9, ..., 75–79) for 152 countries. Data is found in a list where the name of the object in the list is the country/territories ISO3 code.
+#' Contacts a day of a person in each five-year age band (0-4, ..., 70-74, 75+) with people in each band, all
+#' locations, by country (a list named by ISO3 code). Countries take the matrix of Prem et al. (2021, 177 countries),
+#' else that of Prem et al. (2017), else the mean of the Prem 2021 matrices in their WHO region and income group; see
+#' [contact_matrix_sources]. Built by `data-raw/contact_matrices.R`. Expanded to single years of age by
+#' [contact_matrix_single_year()].
 #'
-#' @format A list of 152 numeric 16x16 matrices.
-#' @source Prem K, Cook AR, Jit M (2017). PLoS Comput Biol 13(9): e1005697. https://doi.org/10.1371/journal.pcbi.1005697
+#' @format A list of 16x16 numeric matrices named by ISO3 code.
+#' @source Prem K, van Zandvoort K, Klepac P, et al. (2021). PLoS Comput Biol 17(7): e1009098.
+#'   https://doi.org/10.1371/journal.pcbi.1009098; github.com/kieshaprem/synthetic-contact-matrices. Prem K, Cook AR,
+#'   Jit M (2017). PLoS Comput Biol 13(9): e1005697. https://doi.org/10.1371/journal.pcbi.1005697
 "contact_matricies"
 
-#' WHO Global Reported Cases of Vaccine-Preventable Diseases (1980–2023)
+#' Source of Each Country's Contact Matrix
 #'
-#' Annual country-level case reports for vaccine-preventable diseases collected by WHO via the Joint Reporting Form.
+#' Which matrix each country in [contact_matricies] takes: `"Prem 2021"`, `"Prem 2017"`, or the mean of the Prem 2021
+#' matrices of its WHO region and income group (for example Australia, Japan and Niue: WPR high income; Haiti: AMR
+#' lower-middle income).
+#'
+#' @format A data frame with columns `iso3` and `source`.
+"contact_matrix_sources"
+
+#' WHO Global Reported Cases of Vaccine-Preventable Diseases (1980–2025)
+#'
+#' Annual country-level case reports for vaccine-preventable diseases collected by WHO via the Joint Reporting Form
+#' (2025 values provisional). Built by `data-raw/WHO_disease_reports.R` from the portal export of 2 December 2026.
 #'
 #' @format A data frame with columns:
 #' - iso3: 3-digit ISO country code
@@ -29,7 +45,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x15 to x49: Live births per 1,000 women, by age
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_fertility"
 
 #' UN World Population Prospects 2024: Crude Death Rates
@@ -41,7 +58,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x0 to x100: Crude death rates
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_mortality"
 
 #' UN World Population Prospects 2024: Net Migration Rate
@@ -53,7 +71,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - migration_rate_1000: Net migration rate
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_migration"
 
 #' UN World Population Prospects 2024: Total Population
@@ -65,7 +84,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x0 to x100: Total population counts
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_population_total"
 
 #' UN World Population Prospects 2024: Female Population
@@ -77,7 +97,8 @@
 #' - iso3: 3-digit ISO code
 #' - year: Year
 #' - x0 to x100: Female population counts
-#' @source UN DESA Population Division, World Population Prospects 2024
+#' @source UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+#'   projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 "UN_WPP_population_female"
 
 #' Supplementary Immunization Activities (SIA) Coverage Estimates
@@ -95,7 +116,9 @@
 #' (`data-raw/sia_campaigns_literature.csv`).
 #' Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
 #' everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
-#' EPI50 pipeline. Built by `data-raw/sia_campaigns.R`.
+#' EPI50 pipeline, with the campaigns of 2020-25 from the WHO immunization data portal (to 2025; 2024-25 coverage over
+#' the WPP 2024 medium-variant population). Built by
+#' `data-raw/sia_campaigns.R`.
 #'
 #' @format A data frame with columns:
 #' - area: Country
@@ -191,7 +214,9 @@
 #' Built by `data-raw/pre1980_backfill.R` from the measles, diphtheria and pertussis history files, with national
 #' diphtheria and pertussis starts found since in `data-raw/dtp_introduction_years.csv` (diphtheria: France 1938,
 #' Australia 1940, New Zealand 1941, Japan 1948, Denmark 1950, Norway 1952; pertussis: Australia 1942, New Zealand
-#' 1960, Denmark 1961).
+#' 1960, Denmark 1961), and overridden where `data-raw/introduction_years_2026.csv` (a literature search for countries
+#' whose first WUENIC report is after 1980) has a high- or medium-confidence year: for example measles in Denmark from
+#' 1987 (MMR), Luxembourg 1986, Belgium 1985, Switzerland 1976 and Austria 1974.
 #'
 #' @format A data frame with columns `iso3`, `disease`, `dose`, `introduction_year`, `confidence` (`"high"` or
 #'   `"medium"`),
@@ -249,19 +274,23 @@
 #' Documented years from which a country gave a pertussis-containing booster dose at a given age, used to set when
 #' each modelled booster starts (see [booster_start_years()]). A booster in the latest WHO schedule matches a row when
 #' its age is within `age_min` to `age_max`; for boosters without a row see [booster_start_years()]. Built by
-#' `data-raw/dtp_booster_history.R` from the pertussis vaccination history notes.
+#' `data-raw/dtp_booster_history.R` from the pertussis vaccination history notes and, for diphtheria, the ESEN/ESEN2
+#' schedules, national sources and WHO introduction flags (`data-raw/diph_boosters_2026.csv`).
 #'
-#' @format A data frame with columns `disease`, `iso3`, `age_min`, `age_max` (years), `from_year`, `source` and
-#'   `note`.
+#' @format A data frame with columns `disease`, `iso3`, `age_min`, `age_max` (years), `from_year`, `source`, `note`
+#'   and `year_type` (`"introduction"`, the start year, or `"at_or_before"`, a year by which the booster was given).
 #' @source Sources are given by row in the `source` column.
 "dtp_booster_history"
 
 #' Year of the Switch to Acellular Pertussis Vaccine
 #'
 #' The first year acellular pertussis vaccine was used for the infant series, by country, used to split recent
-#' pertussis doses into whole-cell and acellular (see [recent_doses()]). Countries without a row keep the vaccine
-#' type of their latest WHO schedule in every year. Built by `data-raw/pertussis_ap_history.R` from the pertussis
-#' vaccination history notes; low-confidence years (Greece, Croatia) are left out.
+#' pertussis doses and vaccinated birth cohorts into whole-cell and acellular (see [recent_doses()] and
+#' [pertussis_cohort_arrays()]). Countries without a row keep the vaccine type of their latest WHO schedule in every
+#' year. Built by `data-raw/pertussis_ap_history.R` from the pertussis vaccination history notes and the 2026
+#' literature search (`data-raw/introduction_years_2026.csv`), which adds Croatia from 2008 (when acellular vaccine
+#' replaced whole-cell for the whole infant series), and Greece from 1997 (Makis et al. 2017; one review gives
+#' 1995).
 #'
 #' @format A data frame with columns `iso3`, `ap_from`, `confidence` and `source`.
 #' @source Sources are given by row in the `source` column.

@@ -24,7 +24,7 @@ data_load_process_wrapper(
   seed_floor = 10,
   dtp_boosters = TRUE,
   booster_since = "history",
-  pertussis_vaccine = c("schedule", "acellular", "whole_cell"),
+  pertussis_vaccine = c("history", "schedule", "acellular", "whole_cell"),
   ...
 )
 }
@@ -79,9 +79,10 @@ and otherwise 1980 in high- and upper-middle-income countries and the first year
 in low- and lower-middle-income countries; a year applies to every booster. See [booster_start_years()] and
 [backfill_booster_coverage()].}
 
-\item{pertussis_vaccine}{`"schedule"` (default: whole-cell or acellular as in the country's WHO schedule, see
-[pertussis_vaccine_type()]), `"acellular"` or `"whole_cell"`. Sets which primary-series row of the vaccine
-parameter table pertussis uses.}
+\item{pertussis_vaccine}{`"history"` (default): whole-cell or acellular by birth cohort, whole-cell before the
+country's switch year in `ap_history` and the type of the current WHO schedule from then on (see
+[pertussis_cohort_arrays()]; applied by [run_immunity_history()]); `"schedule"`: the type of the current schedule
+for every cohort (see [pertussis_vaccine_type()]); or `"acellular"` or `"whole_cell"` for every cohort.}
 
 \item{...}{Further arguments passed to [custom_data_process_wrapper()], for example `vaccine_duration_scale`,
 `long_term_protection_odds`, `infection_immunity_years` or `burn_in_years`.}
@@ -117,10 +118,17 @@ chosen with `transmission_history`:
   of each year so that infection can return after fade-out. The number of infections is whatever the model implies.
   With `circulation_threshold = 0` transmission is on throughout (what `WHO_seed_switch = FALSE` meant in 0.1.0).}
   \item{`"reported_cases_only"`}{Case reporting and reported vaccination are taken as complete. Transmission runs
-  at `R0` until the first year with a reported case and is switched off from then on; after that the only
+  at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.}
 }
+
+A year with no report is not a year with no cases. Missing years between two reported years take cases
+interpolated linearly between them, and years after the last report carry the last reported value forward (as
+routine coverage is carried forward); see [impute_missing_cases()]. A reported zero stays zero. Years before the
+first report have no cases. The imputed cases are seeded (and, under `"reported_cases_only"`, are the only
+infections) in the same way as reported ones; whether transmission is on is still set by reported cases only.
+Up to 0.2.0.9000 a missing year seeded no infections, as if zero cases had been reported.
 
 Seeded infections enter the exposed compartment, placed across ages and vaccination strata in proportion to the
 effective number of susceptibles on the day.

@@ -58,7 +58,8 @@ test_that("each dose is back-filled from its own first reported year, capped by 
     year = c(1980, 1990, 1992, 1993), dose_order = c(1, 1, 3, 3), vaccine = "DTP", vaccine_description = "DTPCV",
     coverage = c(60, 70, 50, 65)
   )
-  out <- backfill_pre1980_coverage(pv, "diphtheria", "LVA", year_start = 1950)
+  # SVN: no documented diphtheria introduction year, so the doc's 1950 for high-income Europe
+  out <- backfill_pre1980_coverage(pv, "diphtheria", "SVN", year_start = 1950)
   d1 <- out[out$dose_order == 1]
   d3 <- out[out$dose_order == 3]
   expect_equal(min(d3$year), 1950)

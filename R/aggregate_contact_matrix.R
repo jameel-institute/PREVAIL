@@ -2,23 +2,22 @@
 #'
 #' Aggregate and Rescale a Square Contact Matrix
 #'
-#' Aggregates a square contact matrix to custom age groups using population-weighted means,
-#' then rescales the result to preserve the total sum of the original matrix.
+#' Aggregates a square contact matrix (contacts a day of a person in row group with people of each column group)
+#' to custom age groups: each group's contacts are the population-weighted mean over its rows, summed over the
+#' columns of the other group.
 #'
-#' @param mat A square numeric matrix of contact rates (e.g., 101 x 101 for ages 0–100).
+#' @param mat A square numeric matrix of contacts (e.g., 101 x 101 for ages 0-100).
 #' @param age_breaks Numeric vector of lower age boundaries for groups (e.g., \code{c(0, 5, 10, ..., Inf)}).
 #' @param population A data frame with columns \code{time}, \code{age} (integer, 1-based), and \code{value} (population count).
 #' @param symmetric Logical; if \code{TRUE}, enforces reciprocity between age groups (default: \code{TRUE}).
 #'
 #' @details
-#' The function first computes the mean population per single-year age across time,
-#' assigns each age to a group defined by \code{age_breaks}, and aggregates the contact matrix
-#' using population-weighted averages. It then rescales the aggregated matrix so that
-#' the total sum is equal to that of the original matrix. Optionally, it enforces symmetry
-#' (reciprocity) using population group weights.
+#' The population weights are the mean population of each single year of age over time. With `symmetric = TRUE` the
+#' contacts are made reciprocal, \eqn{N_G C_{GH} = N_H C_{HG}}, and the matrix is scaled to a dominant eigenvalue of
+#' 1, so that the model's \eqn{\beta = R_0 / D} reproduces `R0` (see [contact_matrix_single_year()]). Up to
+#' 0.2.0.9000 the result was made doubly stochastic instead.
 #'
-#' @return A square numeric matrix of dimension \code{length(age_breaks) - 1},
-#' with sum preserved.
+#' @return A square numeric matrix of dimension \code{length(age_breaks) - 1}.
 #'
 #' @importFrom dplyr group_by summarise pull
 #' @importFrom magrittr %>%
@@ -57,32 +56,16 @@ aggregate_contact_matrix <- function(mat, age_breaks, population, symmetric = TR
     }
   }
 
-  # Step 4: Optional reciprocity enforcement
+  # Step 4: reciprocity (total contacts between two groups agree), then a dominant eigenvalue of 1, as for single
+  # years (see contact_matrix_single_year())
   if (symmetric) {
     group_weights <- pop_by_age %>%
       dplyr::group_by(group) %>%
       dplyr::summarise(pop = sum(weight, na.rm = TRUE), .groups = "drop") %>%
       dplyr::pull(pop)
-
-    for (i in seq_len(n_groups)) {
-      for (j in seq_len(n_groups)) {
-        agg_mat[i, j] <- (agg_mat[i, j] * group_weights[j] + agg_mat[j, i] * group_weights[i]) /
-          (group_weights[i] + group_weights[j])
-      }
-    }
+    agg_mat <- reciprocal_contacts(agg_mat, group_weights)
   }
-
-  # Step 5: Normalize both rows and columns to sum to 1 (Sinkhorn-Knopp)
-  tol <- 1e-8
-  max_iter <- 100
-  for (k in seq_len(max_iter)) {
-    # Normalize rows
-    agg_mat <- sweep(agg_mat, 1, rowSums(agg_mat), "/")
-    # Normalize columns
-    agg_mat <- sweep(agg_mat, 2, colSums(agg_mat), "/")
-    # Convergence check
-    if (all(abs(rowSums(agg_mat) - 1) < tol) && all(abs(colSums(agg_mat) - 1) < tol)) break
-  }
+  agg_mat <- normalise_contact_matrix(agg_mat)
 
   return(agg_mat)
 }

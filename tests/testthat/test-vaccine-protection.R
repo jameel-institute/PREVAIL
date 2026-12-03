@@ -23,10 +23,12 @@ test_that("protection is a proportion and short-term is at least long-term, for 
 
 test_that("each measles dose uses its own row of the table", {
   vp <- PREVAIL::vaccine_parameters[PREVAIL::vaccine_parameters$disease == "measles", ]
+  vp <- PREVAIL:::select_measles_dose1(vp, 0.75)
   s <- PREVAIL:::vaccine_strata_parameters(vp, 5, vaccine_waning = TRUE)
-  expect_equal(s$protection, c(0, 0.85, 0.93, 0.90, 0.97))
-  expect_equal(1 / (s$short_term_waning[c(3, 5)] * 365), c(15, 25))
-  expect_equal(1 / (s$long_term_waning[c(2, 4)] * 365), c(25, 75))
+  # no short-term step; MCV1 at 9 months
+  expect_equal(s$protection, c(0, 0.85, 0.85, 0.97, 0.97))
+  expect_equal(1 / (s$short_term_waning[c(3, 5)] * 365), c(1, 1))
+  expect_equal(1 / (s$long_term_waning[c(2, 4)] * 365), c(500, 500))
 })
 
 test_that("protection in the packaged parameters is in [0, 1] with short >= long", {
@@ -49,20 +51,22 @@ test_that("measles vaccine protection does not wane by default, and the table is
   p <- cached_params("GBR", "measles", 15)
   expect_true(all(p$short_term_waning == 0) && all(p$long_term_waning == 0))
   q <- cached_params("GBR", "measles", 15, vaccine_waning = "table")
-  expect_equal(as.numeric(1 / (q$short_term_waning[c(3, 5)] * 365)), c(15, 25))
+  expect_equal(as.numeric(1 / (q$long_term_waning[1, c(2, 4)] * 365)), c(500, 500))
   d <- cached_params("GBR", "diphtheria", 3)
-  expect_true(all(d$short_term_waning[c(3, 5, 7)] > 0))
+  expect_true(all(d$short_term_waning[, c(3, 5, 7)] > 0))
 })
 
-test_that("every DTP dose uses the primary series row of the table", {
+test_that("DTP primary doses without their own row use the first row of the table", {
   for (disease in c("diphtheria", "pertussis")) {
     vp <- PREVAIL::vaccine_parameters[PREVAIL::vaccine_parameters$disease == disease, ]
     vp <- vp[vp$vaccine == "DTP", ]  # the acellular rows (pertussis also has whole-cell rows, tagged DTwP)
     s <- PREVAIL:::vaccine_strata_parameters(vp, 7, vaccine_waning = TRUE)
     first <- min(vp$dose)
-    expect_equal(s$table$table_dose, rep(first, 3), info = disease)
-    protection <- vp$value[vp$dose == first & vp$parameter == "short_term_protection"]
-    expect_equal(s$protection[c(3, 5, 7)], rep(protection, 3), info = disease)
+    # diphtheria has rows for doses 1-2 and 3; pertussis one primary-series row (dose 3)
+    expected <- if (disease == "diphtheria") c(1, 1, 3) else c(3, 3, 3)
+    expect_equal(s$table$table_dose, expected, info = disease)
+    protection <- vapply(expected, function(d) vp$value[vp$dose == d & vp$parameter == "short_term_protection"], 1)
+    expect_equal(s$protection[c(3, 5, 7)], protection, info = disease)
   }
 })
 
@@ -75,8 +79,8 @@ test_that("custom vaccine parameters reach the model", {
   p <- custom_data_process_wrapper("GBR", "measles", R0 = 15, year_end = 2025,
                                    custom_vaccine_parameters = custom, vaccine_waning = "table")
   expect_equal(p$age_vaccination_beta_modifier[1, , 1], c(0, 0.5, 0.8, 0.7, 0.95))
-  expect_equal(as.numeric(1 / (p$short_term_waning[c(3, 5)] * 365)), c(10, 25))
-  expect_equal(as.numeric(1 / (p$long_term_waning[c(2, 4)] * 365)), c(50, 75))
+  expect_equal(as.numeric(1 / (p$short_term_waning[1, c(3, 5)] * 365)), c(10, 25))
+  expect_equal(as.numeric(1 / (p$long_term_waning[1, c(2, 4)] * 365)), c(50, 75))
 })
 
 test_that("a custom schedule sets the age of each dose", {
@@ -101,7 +105,7 @@ test_that("a custom vaccine parameter without a dose applies to every dose, and 
                                                                                 value = 0.4, dose = 3))
   tab <- primary$history$vaccine_strata
   expect_equal(tab$long_term_protection[tab$dose <= 3], rep(0.4, 3))
-  expect_equal(tab$long_term_protection[tab$dose > 3], rep(0.5, sum(tab$dose > 3)))
+  expect_equal(tab$long_term_protection[tab$dose > 3], rep(0.3, sum(tab$dose > 3)))
   # the whole-cell rows are still used for the parameters not given
   expect_equal(tab$short_term_waning_years[tab$dose <= 3], rep(8, 3))
 })

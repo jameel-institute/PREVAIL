@@ -38,8 +38,9 @@ test_that("the force of infection uses the prevalence in the contacted age group
   dust2::dust_system_set_state_initial(sys)
   dust2::dust_system_run_to_time(sys, 1)
   s <- dust2::dust_unpack_state(sys, dust2::dust_system_state(sys))
-  # with uniform prevalence every age group faces the same force of infection
-  attack <- s$E[, 1, 1] / N
+  # with uniform prevalence each age group's force of infection is proportional to its number of contacts (the row
+  # sums of the contact matrix, which are no longer forced to be equal)
+  attack <- s$E[, 1, 1] / N / rowSums(p$contact_matrix)
   expect_lt(diff(range(attack)) / mean(attack), 0.02)
 })
 

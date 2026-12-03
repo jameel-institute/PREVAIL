@@ -44,7 +44,7 @@ aggregate_inputs <- function(preprocessed,
 
   # Vaccination rates, built directly in the age structure the model will use (see build_vaccination_rates())
   vaccination_rates <- build_vaccination_rates(
-    routine_coverage = cv_params$routine_coverage,
+    routine_coverage = if (is.null(cv_params$routine_coverage_true)) cv_params$routine_coverage else cv_params$routine_coverage_true,
     dose_ages = cv_params$dose_ages,
     sia = cv_params$sia,
     years = preprocessed$processed_demographic_data$input_data$year_start:preprocessed$processed_demographic_data$input_data$year_end,
@@ -52,7 +52,10 @@ aggregate_inputs <- function(preprocessed,
     population = preprocessed$processed_demographic_data$population_data,
     aggregate_age = aggregate_age,
     new_age_breaks = new_age_breaks,
-    coverage_accuracy = cv_params$coverage_accuracy
+    # the accuracy multipliers are already in routine_coverage_true (see adjust_routine_coverage()), and campaign
+    # coverage is taken as reported
+    coverage_accuracy = 1,
+    annual_ageing = isTRUE(cv_params$annual_ageing)
   )
 
   cv_params$age_vaccination_beta_modifier_upd <- cv_params$age_vaccination_beta_modifier %>%

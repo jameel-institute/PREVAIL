@@ -10,15 +10,15 @@ test_that("births, deaths, migration and fertile-age weights are present in the 
     p <- cached_params(iso, "measles", 15)
     n <- unname(dim(p$crude_birth)[2])
     expect_equal(n, 2025 - 1950 + 1)
-    expect_equal(p$input_data$demography_last_year, 2023)
+    # WPP estimates to 2023 and medium-variant projections to 2030, so a run to 2025 needs no carrying forward
+    expect_equal(p$input_data$demography_last_year, 2025)
     for (k in (n - 2):n) {
       expect_gt(sum(p$crude_birth[, k]), 0)
       expect_gt(sum(p$crude_death[, , k]), 0)
       expect_gt(sum(p$repro_weight[, k]), 0)
       expect_gt(sum(p$population[, k]), 0)
     }
-    expect_equal(p$crude_birth[, n], p$crude_birth[, n - 2])
-    expect_equal(p$migration_in_number[, , , n], p$migration_in_number[, , , n - 2])
+    expect_false(isTRUE(all.equal(p$crude_birth[, n], p$crude_birth[, n - 2])))
   }
 })
 
@@ -36,15 +36,15 @@ test_that("the population grows through the final years of a run", {
   expect_gt(under5, 0.13)
 })
 
-test_that("empty age groups give a finite symmetric contact matrix", {
+test_that("empty age groups give a finite reciprocal contact matrix", {
   C <- matrix(c(4, 2, 1, 1, 3, 2, 1, 1, 2), 3, 3)
   pop <- c(100, 50, 0)
-  out <- PREVAIL:::symmetrize_contact_matrix(C, pop)
+  out <- PREVAIL:::reciprocal_contacts(C, pop)
   expect_false(anyNA(out))
-  expect_equal(out, t(out))
-  expect_equal(out[3, 3], C[3, 3])
-  expect_equal(out[1, 2], (100 * C[1, 2] + 50 * C[2, 1]) / 150)
-  expect_false(anyNA(PREVAIL:::project_to_symmetric_doubly_stochastic(out)))
+  expect_equal((pop * out)[1:2, 1:2], t(pop * out)[1:2, 1:2])
+  expect_equal(out[3, ], C[3, ])
+  expect_equal(out[1, 2], (100 * C[1, 2] + 50 * C[2, 1]) / 2 / 100)
+  expect_false(anyNA(PREVAIL:::normalise_contact_matrix(out)))
 })
 
 test_that("countries with an empty oldest age group run in single years of age", {

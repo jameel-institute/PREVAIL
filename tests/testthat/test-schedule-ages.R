@@ -32,8 +32,8 @@ test_that("the first measles dose is given to under fives in the model", {
   for (iso in c("GBR", "SDN", "PSE")) {
     p <- cached_params(iso, "measles", 15)
     # routine first doses are in the first age group; campaigns can reach older ages (in SDN at near full coverage,
-    # so this checks a year with no campaign)
-    routine_only_year <- which(rownames(p$history$routine_coverage) == "2024")
+    # so this checks a year with no campaign: SDN has campaigns in 2023-25)
+    routine_only_year <- which(rownames(p$history$routine_coverage) == "2022")
     expect_gt(p$vaccination_coverage[1, 1, 1, routine_only_year], 0)
     expect_true(all(p$vaccination_coverage[-1, 1, 1, routine_only_year] == 0), info = iso)
   }

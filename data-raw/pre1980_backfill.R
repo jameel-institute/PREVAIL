@@ -87,6 +87,25 @@ intro <- rbind(intro, data.frame(iso3 = mcv2$iso3, disease = "measles", introduc
 scare <- intro$disease == "pertussis" & intro$iso3 %in% c("GBR", "IRL", "SWE", "DEU")
 stopifnot(sum(scare) == 4)
 intro$fell_before_first_report <- scare
+
+# ---- introduction years documented for the 2026 rebuild ----
+# introduction_years_2026.csv (literature search, one row per country and vaccine with its source) overrides the years
+# above where it has a high- or medium-confidence year (DNK MMR 1987, LUX 1986, BEL 1985, GRC 1981, AUT 1974, CHE
+# 1976, ...). Where a country and vaccine have two rows the first is the one used (the others are alternatives or, for
+# DNK 1976, Greenland only). The acellular switch years (AP_SWITCH) are not back-fill years and are not used here.
+new <- read.csv("data-raw/introduction_years_2026.csv", stringsAsFactors = FALSE)
+map <- data.frame(vaccine = c("MCV1", "MCV2", "DIPH_PRIMARY", "PERT_WP"),
+                  disease = c("measles", "measles", "diphtheria", "pertussis"), dose = c(1L, 2L, 1L, 1L))
+new$row <- seq_len(nrow(new))
+new <- merge(new[!is.na(new$year) & new$confidence %in% c("high", "medium"), ], map, by = "vaccine")
+new <- new[order(new$row), ]
+new <- new[!duplicated(new[, c("iso3", "disease", "dose")]), ]
+new <- data.frame(iso3 = new$iso3, disease = new$disease, introduction_year = new$year, confidence = new$confidence,
+                  source = trimws(paste(new$source, new$url_or_doi, sep = "; "), whitespace = "[; ]"),
+                  note = new$note, dose = new$dose, fell_before_first_report = FALSE, stringsAsFactors = FALSE)
+key <- function(x) paste(x$iso3, x$disease, x$dose)
+new$fell_before_first_report <- intro$fell_before_first_report[match(key(new), key(intro))] %in% TRUE
+intro <- rbind(intro[!key(intro) %in% key(new), ], new)
 vaccination_introduction_years <- intro[order(intro$disease, intro$dose, intro$iso3), ]
 rownames(vaccination_introduction_years) <- NULL
 

@@ -103,8 +103,9 @@ param_packager <- function(
     tt_vaccination_coverage = tt_vaccination_coverage,
     no_vacc_changes = length(tt_vaccination_coverage),
     age_vaccination_beta_modifier = format_array(age_vaccination_beta_modifier, dims_3d),
-    short_term_waning = format_array(short_term_waning, n_vacc),
-    long_term_waning = format_array(long_term_waning, n_vacc),
+    # waning rates by age group and stratum: a vector by stratum applies to every age group
+    short_term_waning = waning_by_age(format_array(short_term_waning, n_vacc), n_age),
+    long_term_waning = waning_by_age(format_array(long_term_waning, n_vacc), n_age),
     R0 = R0,
     tt_R0 = tt_R0,
     no_R0_changes = length(tt_R0),
@@ -139,4 +140,19 @@ param_packager <- function(
   )
 
   return(params)
+}
+
+#' Waning Rates by Age Group and Stratum
+#'
+#' The model takes vaccine waning rates by age group and vaccination stratum (so that, for example, pertussis cohorts
+#' primed with whole-cell vaccine can wane as whole-cell). A vector with one rate per stratum is repeated for every
+#' age group; a matrix is returned as it is.
+#'
+#' @param x Rates: a vector (one per stratum) or a matrix (age group by stratum).
+#' @param n_age Number of age groups.
+#' @return A matrix with `n_age` rows.
+#' @keywords internal
+waning_by_age <- function(x, n_age) {
+  if (length(dim(x)) == 2) return(x)
+  matrix(as.numeric(x), nrow = n_age, ncol = length(x), byrow = TRUE)
 }

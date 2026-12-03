@@ -12,7 +12,8 @@ A data frame with columns:
 - x15 to x49: Live births per 1,000 women, by age
 }
 \source{
-UN DESA Population Division, World Population Prospects 2024
+UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
+  projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
 }
 \usage{
 UN_WPP_fertility

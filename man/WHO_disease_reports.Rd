@@ -3,7 +3,7 @@
 \docType{data}
 \name{WHO_disease_reports}
 \alias{WHO_disease_reports}
-\title{WHO Global Reported Cases of Vaccine-Preventable Diseases (1980–2023)}
+\title{WHO Global Reported Cases of Vaccine-Preventable Diseases (1980–2025)}
 \format{
 A data frame with columns:
 - iso3: 3-digit ISO country code
@@ -20,6 +20,7 @@ WHO Immunization Dashboard: https://immunizationdata.who.int/
 WHO_disease_reports
 }
 \description{
-Annual country-level case reports for vaccine-preventable diseases collected by WHO via the Joint Reporting Form.
+Annual country-level case reports for vaccine-preventable diseases collected by WHO via the Joint Reporting Form
+(2025 values provisional). Built by `data-raw/WHO_disease_reports.R` from the portal export of 2 December 2026.
 }
 \keyword{datasets}

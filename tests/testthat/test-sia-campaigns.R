@@ -8,9 +8,10 @@ test_that("campaign coverage is doses over the population and includes VIMC's ca
   expect_true(all(c(2005, 2006) %in% measles$year[measles$area == "NGA"]))
   expect_true(2010 %in% measles$year[measles$area == "CHN"])
 
-  # No country-year comes from both sources for one disease
-  key <- unique(sia[, c("area", "disease", "year", "source")])
-  expect_false(anyDuplicated(key[, c("area", "disease", "year")]) > 0)
+  # No country-year-age comes from two sources for one disease (China 2010 takes ages 0-4 from VIMC and 5-14 from the
+  # literature; campaigns in one year combine by age with the maximum)
+  key <- unique(sia[, c("area", "disease", "year", "age", "source")])
+  expect_false(anyDuplicated(key[, c("area", "disease", "year", "age")]) > 0)
 })
 
 test_that("rubella campaign rows from the EPI50 export are doses, not fully vaccinated persons", {
@@ -57,4 +58,12 @@ test_that("diphtheria and pertussis campaigns have parsed ages and persons reach
   rus <- dip[dip$area == "RUS" & dip$year == 1993, ]
   expect_equal(unique(rus$source), "literature")
   expect_equal(range(rus$age), c(15, 60))
+  # China's 2010 national measles campaign reached ages 8 months to 14 years (103 million doses): VIMC's ages 0-4
+  # plus the literature's ages 5-14
+  chn <- sia[sia$area == "CHN" & sia$year == 2010 & sia$disease == "measles", ]
+  expect_equal(sort(chn$age), 0:14)
+  expect_equal(unique(chn$source[chn$age >= 5]), "literature")
+  pop <- PREVAIL::UN_WPP_population_total
+  pop <- unlist(pop[pop$iso3 == "CHN" & pop$year == 2010, paste0("x", 0:14)]) * 1000
+  expect_equal(sum(chn$coverage[order(chn$age)] * pop) / 1e6, 103, tolerance = 0.01)
 })

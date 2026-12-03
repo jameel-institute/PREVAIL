@@ -51,8 +51,10 @@ Routine doses are given in the model age group that contains the scheduled age, 
 vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). With annual
 cohort ageing (`annual_ageing = TRUE`, single years of age) a cohort reaches a scheduled age `s` in its calendar
 year of age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so the dose is
-split between those two age groups in that proportion (see [annual_cohort_daily_rate()]); MCV1 at 9 months is
-given a quarter in the year of birth and three quarters in the year after. Dose 1 moves
+split between those two age groups, each part at the coverage of the calendar year it reaches the age in, and the
+rates are solved cohort by cohort so that the cohort's coverage of every dose reaches its target, with each dose
+given only to holders of the one before (see [cohort_routine_rates()]); MCV1 at 9 months is given to a quarter of
+the cohort in its year of birth and three quarters in the year after. Dose 1 moves
 people out of the unvaccinated stratum. Dose `d > 1` moves people out of both strata of dose `d - 1`, at the rate
 that reproduces the coverage of dose `d` among those who have had dose `d - 1`.
 

@@ -102,30 +102,89 @@ model_aging_rate <- function(aggregate_age, new_age_breaks) {
   1 / (365 * diff(breaks))
 }
 
-#' Daily Vaccination Probability Under Annual Cohort Ageing
+#' Routine Vaccination Rates for One Birth Cohort Under Annual Cohort Ageing
 #'
-#' With annual cohort ageing (see [age_cohorts()]) a birth cohort spends a whole calendar year in each single year of
-#' age, except the year of birth, which it enters through the year (on average half a year). A constant daily
-#' probability `r` gives an annual hazard \eqn{q = -365 \log(1 - r)}, and coverage \eqn{1 - e^{-q}} on leaving an
-#' age group of one year, or \eqn{1 - (1 - e^{-q}) / q} on leaving age group 0 when births are spread evenly over
-#' the year. This returns the `r` that gives `coverage`.
+#' With annual cohort ageing a birth cohort spends its year of birth in age group 0 (entering through the year) and
+#' each later calendar year in the next group, so a rate in age group `a` and year `y` applies to one cohort only. This
+#' finds, dose by dose, the constant daily probabilities that take the cohort's cumulative coverage to its targets,
+#' following the cohort through each year with births spread evenly over the year of birth and each dose given only to
+#' those who hold the dose before it (as the model does). A cohort reaches scheduled age `s` in its calendar year of
+#' age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so dose `d` is given in
+#' those two age groups, with the coverage of the calendar year in which each part reaches the age: by the end of age
+#' group `floor(s)` the cohort reaches `(1 - f) * target[1, d]`, and by the end of the next `(1 - f) * target[1, d] +
+#' f * target[2, d]`, with `f = s - floor(s)`. Targets that cannot be reached (more than hold the dose before) are
+#' reached as far as possible.
 #'
-#' @param coverage Coverage (proportion) to reach on leaving the age group.
-#' @param first_group Logical; is the age group the year of birth (age 0)?
-#' @return Daily probability.
+#' @param targets Matrix with two rows (coverage of each dose in the two calendar years in which the cohort reaches
+#'   its scheduled age) and one column per dose: cumulative coverage, each dose's share of the cohort.
+#' @param ages Scheduled age of each dose in years.
+#' @return Matrix of daily probabilities, one row per age group from 0 and one column per dose.
 #' @keywords internal
-annual_cohort_daily_rate <- function(coverage, first_group = FALSE) {
-  vapply(seq_along(coverage), function(i) {
-    c_i <- min(max(coverage[i], 0), 0.999)
-    if (c_i <= 0) return(0)
-    q <- if (!first_group) {
-      -log(1 - c_i)
-    } else {
-      f <- function(lq) 1 - (1 - exp(-exp(lq))) / exp(lq) - c_i
-      exp(stats::uniroot(f, c(-20, 10), tol = 1e-10)$root)
+cohort_routine_rates <- function(targets, ages) {
+  n <- length(ages)
+  g0 <- floor(ages)
+  late <- ages - g0
+  n_groups <- max(g0 + (late > 0)) + 1
+  rates <- matrix(0, n_groups, n)
+  # daily transition of the shares with 0..n doses, and the year in a group
+  daily <- function(r) {
+    m <- diag(n + 1)
+    for (d in seq_len(n)) {
+      m[d, d] <- m[d, d] - r[d]
+      m[d + 1, d] <- m[d + 1, d] + r[d]
     }
-    1 - exp(-q / 365)
-  }, numeric(1))
+    m
+  }
+  # M^k and the sum of M^1..M^k, by doubling
+  pow_sum <- function(m, k) {
+    if (k == 1) return(list(p = m, s = m))
+    h <- pow_sum(m, k %/% 2)
+    p <- h$p %*% h$p
+    s <- h$s + h$p %*% h$s
+    if (k %% 2 == 1) {
+      p <- p %*% m
+      s <- s + p
+    }
+    list(p = p, s = s)
+  }
+  year_end <- function(a, r, start) {
+    ps <- pow_sum(daily(r), 365)
+    if (a == 0) as.vector(ps$s %*% start) / 365 else as.vector(ps$p %*% start)
+  }
+  start0 <- c(1, rep(0, n))
+  states <- function(upto) {
+    p <- start0
+    out <- list()
+    for (a in 0:upto) {
+      out[[a + 1]] <- p
+      p <- year_end(a, rates[a + 1, ], p)
+    }
+    out[[upto + 2]] <- p
+    out
+  }
+  at_least <- function(p, d) sum(p[(d + 1):(n + 1)])
+  solve_group <- function(a, d, start, target) {
+    f <- function(r) {
+      rr <- rates[a + 1, ]
+      rr[d] <- r
+      at_least(year_end(a, rr, start), d) - target
+    }
+    if (target <= at_least(start, d) + 1e-12) return(0)
+    if (f(1) <= 0) return(1)
+    stats::uniroot(f, c(0, 1), tol = 1e-9)$root
+  }
+  for (d in seq_len(n)) {
+    t1 <- (1 - late[d]) * targets[1, d]
+    t2 <- t1 + late[d] * targets[2, d]
+    if (t2 <= 0) next
+    st <- states(g0[d])
+    rates[g0[d] + 1, d] <- solve_group(g0[d], d, st[[g0[d] + 1]], t1)
+    if (late[d] > 0) {
+      st <- states(g0[d] + 1)
+      rates[g0[d] + 2, d] <- solve_group(g0[d] + 1, d, st[[g0[d] + 2]], t2)
+    }
+  }
+  rates
 }
 
 #' Routine Coverage as the Model Gives It
@@ -586,8 +645,10 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
 #' vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). With annual
 #' cohort ageing (`annual_ageing = TRUE`, single years of age) a cohort reaches a scheduled age `s` in its calendar
 #' year of age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so the dose is
-#' split between those two age groups in that proportion (see [annual_cohort_daily_rate()]); MCV1 at 9 months is
-#' given a quarter in the year of birth and three quarters in the year after. Dose 1 moves
+#' split between those two age groups, each part at the coverage of the calendar year it reaches the age in, and the
+#' rates are solved cohort by cohort so that the cohort's coverage of every dose reaches its target, with each dose
+#' given only to holders of the one before (see [cohort_routine_rates()]); MCV1 at 9 months is given to a quarter of
+#' the cohort in its year of birth and three quarters in the year after. Dose 1 moves
 #' people out of the unvaccinated stratum. Dose `d > 1` moves people out of both strata of dose `d - 1`, at the rate
 #' that reproduces the coverage of dose `d` among those who have had dose `d - 1`.
 #'
@@ -630,22 +691,42 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
   rate <- array(0, dim = c(n_age, n_vacc, length(years)))
 
   # Routine doses
-  for (d in seq_len(n_doses)) {
-    cov_d <- routine_coverage[, d]
-    conditional <- if (d == 1) cov_d else ifelse(routine_coverage[, d - 1] > 0, pmin(cov_d / routine_coverage[, d - 1], 1), 0)
-    strata <- if (d == 1) 1 else c(2 * d - 2, 2 * d - 1)
-    for (y in which(conditional > 0)) {
-      g <- group_of_age(dose_ages[y, d])
-      if (!annual_ageing) {
-        rate[g, strata, y] <- coverage_to_daily_rate(conditional[y], aging[g], coverage_accuracy)
-        next
+  strata_of <- function(d) if (d == 1) 1 else c(2 * d - 2, 2 * d - 1)
+  if (!annual_ageing) {
+    for (d in seq_len(n_doses)) {
+      cov_d <- routine_coverage[, d]
+      conditional <- if (d == 1) cov_d else ifelse(routine_coverage[, d - 1] > 0, pmin(cov_d / routine_coverage[, d - 1], 1), 0)
+      for (y in which(conditional > 0)) {
+        g <- group_of_age(dose_ages[y, d])
+        rate[g, strata_of(d), y] <- coverage_to_daily_rate(conditional[y], aging[g], coverage_accuracy)
       }
-      c_all <- adjust_coverage_odds(conditional[y], coverage_accuracy)
-      late <- dose_ages[y, d] - floor(dose_ages[y, d])
-      c_first <- c_all * (1 - late)
-      rate[g, strata, y] <- annual_cohort_daily_rate(c_first, first_group = g == 1)
-      if (late > 0 && g < n_age) {
-        rate[g + 1, strata, y] <- annual_cohort_daily_rate((c_all - c_first) / (1 - c_first))
+    }
+  } else if (n_doses > 0) {
+    # cohort by cohort: a rate in age group a and year y reaches only the cohort born in y - a (see
+    # cohort_routine_rates()); the coverage of each calendar year applies to the part of the cohort reaching the
+    # scheduled age in it
+    cumulative <- routine_coverage
+    cumulative[, 1] <- adjust_coverage_odds(routine_coverage[, 1], coverage_accuracy)
+    if (n_doses > 1) for (d in 2:n_doses) {
+      cond <- ifelse(routine_coverage[, d - 1] > 0, pmin(routine_coverage[, d] / routine_coverage[, d - 1], 1), 0)
+      cumulative[, d] <- cumulative[, d - 1] * cond
+    }
+    row_of <- function(y) pmin(pmax(y - years[1] + 1, 1), length(years))
+    memo <- list()
+    max_group <- max(floor(dose_ages)) + 1
+    for (b in (years[1] - max_group):years[length(years)]) {
+      ages <- dose_ages[row_of(b), ]
+      g0 <- floor(ages)
+      targets <- rbind(cumulative[cbind(row_of(b + g0), seq_len(n_doses))],
+                       cumulative[cbind(row_of(b + g0 + 1), seq_len(n_doses))])
+      if (all(targets == 0)) next
+      key <- paste(c(signif(targets, 10), ages), collapse = ";")
+      if (is.null(memo[[key]])) memo[[key]] <- cohort_routine_rates(targets, ages)
+      r <- memo[[key]]
+      for (a in seq_len(nrow(r)) - 1) {
+        y <- b + a - years[1] + 1
+        if (y < 1 || y > length(years) || a + 1 > n_age) next
+        for (d in which(r[a + 1, ] > 0)) rate[a + 1, strata_of(d), y] <- r[a + 1, d]
       }
     }
   }

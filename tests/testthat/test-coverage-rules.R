@@ -11,16 +11,26 @@ test_that("accuracy acts on dose 1 from the first report, the back-fill multipli
   expect_equal(out[, 2], out[, 1] * 0.8)
 })
 
-test_that("DTP3 takes 0.8 on its odds among DTP1 recipients, DTP2 stays midway, boosters as reported", {
+test_that("DTP3 takes the dose-1 multiplier and 0.8 on its own odds, capped at DTP1; DTP2 midway; boosters as reported", {
   years <- 2000:2002
   cov <- cbind(rep(0.9, 3), rep(0.85, 3), rep(0.8, 3), rep(0.7, 3))
   attr(cov, "interpolated_doses") <- 2
   out <- PREVAIL:::adjust_routine_coverage(cov, years, "diphtheria", coverage_accuracy = 1.5, first_report_year = 1980)
   c1 <- odds(0.9, 1.5)
   expect_equal(out[, 1], rep(c1, 3))
-  expect_equal(out[, 3], rep(c1 * odds(0.8 / 0.9, 0.8), 3))
+  expect_equal(out[, 3], rep(odds(0.8, 1.5 * 0.8), 3))
   expect_equal(out[, 2], (out[, 1] + out[, 3]) / 2)
   expect_equal(out[, 4], out[, 3] * 0.7 / 0.8)
+  # where reported DTP3 equals DTP1 (GBR 2000-11) the 0.8 still lowers DTP3
+  same <- cbind(rep(0.95, 3), rep(0.95, 3), rep(0.95, 3))
+  attr(same, "interpolated_doses") <- 2
+  o2 <- PREVAIL:::adjust_routine_coverage(same, years, "pertussis", first_report_year = 1980)
+  expect_equal(o2[, 3], rep(odds(0.95, 0.8), 3))
+  expect_lt(o2[1, 3], o2[1, 1])
+  # and never above DTP1
+  hi <- PREVAIL:::adjust_routine_coverage(cbind(0.5, 0.5, 0.5), 2000, "diphtheria", coverage_accuracy = 0.5,
+                                          dtp3_odds = 10, first_report_year = 1980)
+  expect_equal(hi[1, 3], hi[1, 1])
 })
 
 test_that("campaigns take no accuracy multiplier, and their rule sees adjusted routine coverage", {

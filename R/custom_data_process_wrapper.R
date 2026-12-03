@@ -76,8 +76,8 @@
 #' @param backfill_odds Odds multiplier on dose-1 coverage in the years before its first report (back-filled by
 #'   assumption; see [backfill_pre1980_coverage()]). Default 1. `coverage_accuracy` applies from the first report on,
 #'   to dose 1 only; see [adjust_routine_coverage()].
-#' @param dtp3_odds Odds multiplier on DTP3 coverage among those with DTP1. `NULL` (default) is 0.8 for diphtheria
-#'   and pertussis (DHS surveys find DTP3 over-reported against DTP1).
+#' @param dtp3_odds Odds multiplier on DTP3 coverage, on top of the dose-1 multiplier, with DTP3 capped at DTP1.
+#'   `NULL` (default) is 0.8 for diphtheria and pertussis (DHS surveys find DTP3 over-reported, DTP1 not).
 #' @param sia_never_reached_mix Between 0 (default) and 1: the never-reached share of each birth cohort is
 #'   `(1 - u) * sia_never_reached + u * (1 - DTP1)`, with DTP1 the country's WUENIC coverage in the birth year
 #'   ([never_reached_by_cohort()]).

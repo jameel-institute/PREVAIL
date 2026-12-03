@@ -16,8 +16,8 @@ test_that("recent routine doses follow the schedule and the chain of doses", {
   # age 0 (0.5 years): the primary series, so the first dose's coverage
   expect_equal(r$dose_1y[r$age == 0], 0.9)
   # age 3 (3.5 years): the booster at 3.3, given in 2009, at the booster's coverage as the model gives it (DTP3 at
-  # 0.8 times its odds among DTP1 recipients, the booster as reported among DTP3 recipients)
-  booster <- 0.9 * (0.8 * 8 / 9) / (1 / 9 + 0.8 * 8 / 9) * 0.6 / 0.8
+  # 0.8 times its odds, the booster as reported among DTP3 recipients)
+  booster <- (0.8 * 0.8) / (0.2 + 0.8 * 0.8) * 0.6 / 0.8
   expect_equal(r$dose_1y[r$age == 3], booster)
   expect_equal(r$dose_1y[r$age == 2], 0)
   expect_equal(r$dose_2y[r$age == 4], booster)

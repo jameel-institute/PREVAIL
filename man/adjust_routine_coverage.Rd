@@ -25,8 +25,8 @@ adjust_routine_coverage(
 
 \item{first_report_year}{First year with reported coverage of dose 1.}
 
-\item{dtp3_odds}{Odds multiplier on DTP3 among those with DTP1. `NULL` (default): 0.8 for diphtheria and
-pertussis, unused for measles.}
+\item{dtp3_odds}{Odds multiplier on DTP3 coverage. `NULL` (default): 0.8 for diphtheria and pertussis, unused for
+measles.}
 }
 \value{
 Matrix like `routine_coverage` of coverage by dose (each dose's share of the cohort, not conditional).
@@ -41,8 +41,10 @@ Reported coverage is taken to differ from true coverage in three ways, each an o
   country-level term a fit estimates.
 * `backfill_odds` on the odds of dose 1 in years before the first report, which are back-filled by assumption
   ([backfill_pre1980_coverage()]); default 1.
-* `dtp3_odds` on the odds of DTP3 among those with DTP1, fixed at 0.8 for diphtheria and pertussis: DHS surveys find
-  DTP3 over-reported against DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
+* `dtp3_odds` on the odds of DTP3, fixed at 0.8 for diphtheria and pertussis: DHS surveys find marginal DTP3
+  coverage over-reported (odds ratio about 0.8 against WUENIC) while DTP1 is not (1.03). Adjusted DTP3 odds are the
+  reported DTP3 odds times the dose-1 multiplier of the year (`coverage_accuracy` or `backfill_odds`) times
+  `dtp3_odds`, capped at adjusted DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
   first and third.
 
 Every other dose (MCV2, DTP boosters) keeps its reported coverage among those with the dose before it. Campaign

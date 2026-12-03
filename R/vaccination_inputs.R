@@ -138,8 +138,10 @@ annual_cohort_daily_rate <- function(coverage, first_group = FALSE) {
 #'   country-level term a fit estimates.
 #' * `backfill_odds` on the odds of dose 1 in years before the first report, which are back-filled by assumption
 #'   ([backfill_pre1980_coverage()]); default 1.
-#' * `dtp3_odds` on the odds of DTP3 among those with DTP1, fixed at 0.8 for diphtheria and pertussis: DHS surveys find
-#'   DTP3 over-reported against DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
+#' * `dtp3_odds` on the odds of DTP3, fixed at 0.8 for diphtheria and pertussis: DHS surveys find marginal DTP3
+#'   coverage over-reported (odds ratio about 0.8 against WUENIC) while DTP1 is not (1.03). Adjusted DTP3 odds are the
+#'   reported DTP3 odds times the dose-1 multiplier of the year (`coverage_accuracy` or `backfill_odds`) times
+#'   `dtp3_odds`, capped at adjusted DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
 #'   first and third.
 #'
 #' Every other dose (MCV2, DTP boosters) keeps its reported coverage among those with the dose before it. Campaign
@@ -151,8 +153,8 @@ annual_cohort_daily_rate <- function(coverage, first_group = FALSE) {
 #' @param disease Disease name.
 #' @param coverage_accuracy,backfill_odds Odds multipliers on dose 1 from and before `first_report_year`.
 #' @param first_report_year First year with reported coverage of dose 1.
-#' @param dtp3_odds Odds multiplier on DTP3 among those with DTP1. `NULL` (default): 0.8 for diphtheria and
-#'   pertussis, unused for measles.
+#' @param dtp3_odds Odds multiplier on DTP3 coverage. `NULL` (default): 0.8 for diphtheria and pertussis, unused for
+#'   measles.
 #'
 #' @return Matrix like `routine_coverage` of coverage by dose (each dose's share of the cohort, not conditional).
 #' @keywords internal
@@ -173,7 +175,9 @@ adjust_routine_coverage <- function(routine_coverage, years, disease, coverage_a
   }
   if (n_doses >= 2) for (d in 2:n_doses) out[, d] <- out[, d - 1] * cond(d)
   if (is_dtp && n_doses >= 3) {
-    out[, 3] <- out[, 1] * adjust_coverage_odds(cond(3, 1), dtp3_odds, max_coverage = 1)
+    # the DHS odds ratio is on marginal DTP3 coverage, so DTP3 takes the dose-1 multiplier and dtp3_odds on its own
+    # odds, and no more than DTP1
+    out[, 3] <- pmin(adjust_coverage_odds(routine_coverage[, 3], odds * dtp3_odds), out[, 1])
     if (2 %in% attr(routine_coverage, "interpolated_doses")) out[, 2] <- (out[, 1] + out[, 3]) / 2
     else out[, 2] <- pmax(pmin(out[, 1] * cond(2), out[, 1]), out[, 3])
     if (n_doses >= 4) for (d in 4:n_doses) out[, d] <- out[, d - 1] * cond(d)

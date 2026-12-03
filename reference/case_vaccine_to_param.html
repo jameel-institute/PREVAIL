@@ -11,7 +11,7 @@ prior to 1980 if available."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,6 +85,7 @@ prior to 1980 if available.</p>
 <span>  backfill_odds <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  dtp3_odds <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sia_never_reached_mix <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  mcv2_reach <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  introduction_years <span class="op">=</span> <span class="fu">PREVAIL</span><span class="fu">::</span><span class="va"><a href="vaccination_introduction_years.html">vaccination_introduction_years</a></span>,</span>
 <span>  routine_vaccination <span class="op">=</span> <span class="fu">PREVAIL</span><span class="fu">::</span><span class="va"><a href="WHO_vaccination_routine.html">WHO_vaccination_routine</a></span>,</span>
 <span>  pertussis_tables <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -189,6 +190,11 @@ their scheduled age, with coverage filled in before 2018 by [backfill_booster_co
 
 <dt id="arg-sia-never-reached-mix">sia_never_reached_mix<a class="anchor" aria-label="anchor" href="#arg-sia-never-reached-mix"></a></dt>
 <dd><p>Mix `u` between `sia_never_reached` and 1 - DTP1; see [never_reached_by_cohort()].</p></dd>
+
+
+<dt id="arg-mcv-reach">mcv2_reach<a class="anchor" aria-label="anchor" href="#arg-mcv-reach"></a></dt>
+<dd><p>Measles only: how far dose 2 reaches children without dose 1 (0 to 1); see
+[mcv2_reach_split()]. Here it only tells the campaign rule ([sia_stratum_coverage()]) who has no routine dose.</p></dd>
 
 
 <dt id="arg-introduction-years">introduction_years<a class="anchor" aria-label="anchor" href="#arg-introduction-years"></a></dt>

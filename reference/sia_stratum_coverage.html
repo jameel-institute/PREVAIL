@@ -15,7 +15,7 @@ github.com/lshtm-vimc/dynamice, `vaccine2019_sia_adjBeta_mcv2_siaNever.F95`):"><
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,7 +66,10 @@ github.com/lshtm-vimc/dynamice, `vaccine2019_sia_adjBeta_mcv2_siaNever.F95`):</p
 <span>  zero_dose_reach <span class="op">=</span> <span class="fl">0.65</span>,</span>
 <span>  max_coverage <span class="op">=</span> <span class="fl">0.9</span>,</span>
 <span>  routine_first <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  first_dose_age <span class="op">=</span> <span class="fl">0.75</span></span>
+<span>  first_dose_age <span class="op">=</span> <span class="fl">0.75</span>,</span>
+<span>  routine_second <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  second_dose_age <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  mcv2_reach <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -103,6 +106,13 @@ gives every stratum the capped coverage.</p></dd>
 
 <dt id="arg-first-dose-age">first_dose_age<a class="anchor" aria-label="anchor" href="#arg-first-dose-age"></a></dt>
 <dd><p>Age (years) of routine dose 1: one value, or one per year named by year.</p></dd>
+
+
+<dt id="arg-routine-second-second-dose-age-mcv-reach">routine_second, second_dose_age, mcv2_reach<a class="anchor" aria-label="anchor" href="#arg-routine-second-second-dose-age-mcv-reach"></a></dt>
+<dd><p>Measles dose 2 reaching children without dose 1 (see
+[mcv2_reach_split()]): coverage of routine dose 2 by year and its age, like `routine_first` and `first_dose_age`,
+and the reach `u`. From the year of age that contains `second_dose_age`, the share without a routine dose is
+`1 - c1 - catchup` rather than `1 - c1`. Default `mcv2_reach = 0`, unused.</p></dd>
 
 </dl></div>
     <div class="section level2">

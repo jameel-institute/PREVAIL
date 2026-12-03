@@ -18,7 +18,8 @@ build_vaccination_rates(
   aggregate_age,
   new_age_breaks,
   coverage_accuracy = 1,
-  annual_ageing = FALSE
+  annual_ageing = FALSE,
+  mcv2_reach = 0
 )
 ```
 
@@ -63,6 +64,17 @@ build_vaccination_rates(
 
   Logical; does the model age cohorts once a year (single years of age
   only)? Default \`FALSE\`.
+
+- mcv2_reach:
+
+  Measles only: how far dose 2 reaches children without dose 1, between
+  0 (default, dose 2 only after dose 1) and 1 (dose 2 independent of
+  dose 1); see \[mcv2_reach_split()\]. Those reached are given one dose,
+  out of the unvaccinated stratum, at the age of dose 2. With annual
+  ageing the split uses the cohort's dose-1 coverage and its dose-2
+  coverage in each of the two years it reaches the dose-2 age
+  (\[cohort_routine_rates()\]); otherwise both of the same year, as the
+  conditional rates are.
 
 ## Value
 

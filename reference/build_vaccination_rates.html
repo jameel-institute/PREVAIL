@@ -11,7 +11,7 @@ group and year."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,8 @@ group and year.</p>
 <span>  <span class="va">aggregate_age</span>,</span>
 <span>  <span class="va">new_age_breaks</span>,</span>
 <span>  coverage_accuracy <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  annual_ageing <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  annual_ageing <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  mcv2_reach <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -106,6 +107,14 @@ optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.</p></dd>
 
 <dt id="arg-annual-ageing">annual_ageing<a class="anchor" aria-label="anchor" href="#arg-annual-ageing"></a></dt>
 <dd><p>Logical; does the model age cohorts once a year (single years of age only)? Default `FALSE`.</p></dd>
+
+
+<dt id="arg-mcv-reach">mcv2_reach<a class="anchor" aria-label="anchor" href="#arg-mcv-reach"></a></dt>
+<dd><p>Measles only: how far dose 2 reaches children without dose 1, between 0 (default, dose 2 only
+after dose 1) and 1 (dose 2 independent of dose 1); see [mcv2_reach_split()]. Those reached are given one dose,
+out of the unvaccinated stratum, at the age of dose 2. With annual ageing the split uses the cohort's dose-1
+coverage and its dose-2 coverage in each of the two years it reaches the dose-2 age ([cohort_routine_rates()]);
+otherwise both of the same year, as the conditional rates are.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -66,6 +66,12 @@ at adjusted DTP1. The second DTP dose, which WUENIC does not report,
 stays midway between the first and third.
 
 Every other dose (MCV2, DTP boosters) keeps its reported coverage among
-those with the dose before it. Campaign coverage is not adjusted. Up to
-0.2.0.9000 one \`coverage_accuracy\` multiplied the odds of every
-routine dose in every year, back-filled or not, and of every campaign.
+those with the dose before it. Campaign coverage is not adjusted. The
+matrix returned is each dose's share of the cohort; with \`mcv2_reach\`
+above 0 part of MCV2 then goes to children without MCV1 when the rates
+are built (\[build_vaccination_rates()\], \[mcv2_reach_split()\]), on
+top of these multipliers: \`c1\` is dose 1 after \`coverage_accuracy\`
+or \`backfill_odds\`, and \`c2\` is that \`c1\` times the reported MCV2
+coverage among MCV1 recipients. Up to 0.2.0.9000 one
+\`coverage_accuracy\` multiplied the odds of every routine dose in every
+year, back-filled or not, and of every campaign.

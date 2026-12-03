@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -82,6 +82,7 @@
 <span>  backfill_odds <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  dtp3_odds <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sia_never_reached_mix <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  mcv2_reach <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  introduction_years <span class="op">=</span> <span class="fu">PREVAIL</span><span class="fu">::</span><span class="va"><a href="vaccination_introduction_years.html">vaccination_introduction_years</a></span>,</span>
 <span>  booster_history <span class="op">=</span> <span class="fu">PREVAIL</span><span class="fu">::</span><span class="va"><a href="dtp_booster_history.html">dtp_booster_history</a></span>,</span>
 <span>  custom_migration <span class="op">=</span> <span class="cn">NA</span>,</span>
@@ -274,6 +275,14 @@ to dose 1 only; see [adjust_routine_coverage()].</p></dd>
 <dd><p>Between 0 (default) and 1: the never-reached share of each birth cohort is
 `(1 - u) * sia_never_reached + u * (1 - DTP1)`, with DTP1 the country's WUENIC coverage in the birth year
 ([never_reached_by_cohort()]).</p></dd>
+
+
+<dt id="arg-mcv-reach">mcv2_reach<a class="anchor" aria-label="anchor" href="#arg-mcv-reach"></a></dt>
+<dd><p>Measles only, between 0 (default) and 1: how far the second routine dose (MCV2) reaches children
+who missed the first. Children without MCV1 get MCV2 with probability `mcv2_reach * c2`, and MCV1 recipients with
+`(c2 - (1 - c1) * mcv2_reach * c2) / c1`, so that MCV2 coverage stays `c2`; 0 gives MCV2 to MCV1 recipients only
+(as up to 0.3.2) and 1 makes the two doses independent. A child with MCV2 but not MCV1 has one dose, given at
+the MCV2 age. See [mcv2_reach_split()].</p></dd>
 
 
 <dt id="arg-introduction-years">introduction_years<a class="anchor" aria-label="anchor" href="#arg-introduction-years"></a></dt>

@@ -39,6 +39,7 @@ case_vaccine_to_param(
   backfill_odds = 1,
   dtp3_odds = NULL,
   sia_never_reached_mix = 0,
+  mcv2_reach = 0,
   introduction_years = PREVAIL::vaccination_introduction_years,
   routine_vaccination = PREVAIL::WHO_vaccination_routine,
   pertussis_tables = NULL,
@@ -148,6 +149,12 @@ case_vaccine_to_param(
 
   Mix \`u\` between \`sia_never_reached\` and 1 - DTP1; see
   \[never_reached_by_cohort()\].
+
+- mcv2_reach:
+
+  Measles only: how far dose 2 reaches children without dose 1 (0 to 1);
+  see \[mcv2_reach_split()\]. Here it only tells the campaign rule
+  (\[sia_stratum_coverage()\]) who has no routine dose.
 
 - introduction_years:
 

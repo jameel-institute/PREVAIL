@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,7 +107,10 @@ measles.</p></dd>
   `dtp3_odds`, capped at adjusted DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
   first and third.</p>
 <p>Every other dose (MCV2, DTP boosters) keeps its reported coverage among those with the dose before it. Campaign
-coverage is not adjusted. Up to 0.2.0.9000 one `coverage_accuracy` multiplied the odds of every routine dose in
+coverage is not adjusted. The matrix returned is each dose's share of the cohort; with `mcv2_reach` above 0 part of
+MCV2 then goes to children without MCV1 when the rates are built ([build_vaccination_rates()],
+[mcv2_reach_split()]), on top of these multipliers: `c1` is dose 1 after `coverage_accuracy` or `backfill_odds`,
+and `c2` is that `c1` times the reported MCV2 coverage among MCV1 recipients. Up to 0.2.0.9000 one `coverage_accuracy` multiplied the odds of every routine dose in
 every year, back-filled or not, and of every campaign.</p>
     </div>
 

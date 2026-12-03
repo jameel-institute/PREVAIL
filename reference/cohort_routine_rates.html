@@ -25,7 +25,7 @@ reached as far as possible."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,7 +74,7 @@ reached as far as possible.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cohort_routine_rates</span><span class="op">(</span><span class="va">targets</span>, <span class="va">ages</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">cohort_routine_rates</span><span class="op">(</span><span class="va">targets</span>, <span class="va">ages</span>, catchup <span class="op">=</span> <span class="cn">NULL</span>, catchup_age <span class="op">=</span> <span class="cn">NA_real_</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -89,10 +89,28 @@ its scheduled age) and one column per dose: cumulative coverage, each dose's sha
 <dt id="arg-ages">ages<a class="anchor" aria-label="anchor" href="#arg-ages"></a></dt>
 <dd><p>Scheduled age of each dose in years.</p></dd>
 
+
+<dt id="arg-catchup">catchup<a class="anchor" aria-label="anchor" href="#arg-catchup"></a></dt>
+<dd><p>`NULL` (default), or the share of the cohort given one dose at `catchup_age` with no dose before, in
+each of the two calendar years in which it reaches that age (as a row of `targets`).</p></dd>
+
+
+<dt id="arg-catchup-age">catchup_age<a class="anchor" aria-label="anchor" href="#arg-catchup-age"></a></dt>
+<dd><p>Age in years of the `catchup` dose.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Matrix of daily probabilities, one row per age group from 0 and one column per dose.</p>
+    <p>Matrix of daily probabilities, one row per age group from 0 and one column per dose, with a last column
+  for `catchup` (out of the unvaccinated stratum) if it is given.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>`catchup` gives a dose to those with no dose at `catchup_age` (measles dose 2 reaching children who missed dose 1,
+see [mcv2_reach_split()]): it moves them into the dose-1 strata, split between two years of age in the same way,
+with the cohort's share holding at least one dose rising by `catchup` on top of dose 1. The model has one rate out
+of the unvaccinated stratum, so where this falls in a year of age that also gives dose 1 the two are combined
+(`1 - (1 - r1) (1 - r)`). It is solved after dose 1 and before dose 2, so dose 2 is solved with it in place.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

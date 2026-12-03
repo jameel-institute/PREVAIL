@@ -20,7 +20,7 @@ reached as far as possible.
 ## Usage
 
 ``` r
-cohort_routine_rates(targets, ages)
+cohort_routine_rates(targets, ages, catchup = NULL, catchup_age = NA_real_)
 ```
 
 ## Arguments
@@ -35,7 +35,30 @@ cohort_routine_rates(targets, ages)
 
   Scheduled age of each dose in years.
 
+- catchup:
+
+  \`NULL\` (default), or the share of the cohort given one dose at
+  \`catchup_age\` with no dose before, in each of the two calendar years
+  in which it reaches that age (as a row of \`targets\`).
+
+- catchup_age:
+
+  Age in years of the \`catchup\` dose.
+
 ## Value
 
 Matrix of daily probabilities, one row per age group from 0 and one
-column per dose.
+column per dose, with a last column for \`catchup\` (out of the
+unvaccinated stratum) if it is given.
+
+## Details
+
+\`catchup\` gives a dose to those with no dose at \`catchup_age\`
+(measles dose 2 reaching children who missed dose 1, see
+\[mcv2_reach_split()\]): it moves them into the dose-1 strata, split
+between two years of age in the same way, with the cohort's share
+holding at least one dose rising by \`catchup\` on top of dose 1. The
+model has one rate out of the unvaccinated stratum, so where this falls
+in a year of age that also gives dose 1 the two are combined (\`1 - (1 -
+r1) (1 - r)\`). It is solved after dose 1 and before dose 2, so dose 2
+is solved with it in place.

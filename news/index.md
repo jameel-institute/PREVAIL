@@ -1,5 +1,13 @@
 # Changelog
 
+## PREVAIL 0.3.2
+
+- China’s national measles campaign of September 2010 reached about 103
+  million children aged 8 months to 14 years (the upper age varied by
+  province). `VIMC_vaccination_sia` held only ages 0-4, capped at 0.996,
+  so the doses beyond them are added for ages 5-14 at coverage 0.11
+  (`data-raw/sia_campaigns_literature.csv`). No other rows change.
+
 ## PREVAIL 0.3.1
 
 - [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)

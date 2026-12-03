@@ -82,9 +82,11 @@ test_that("GBR DTP3 at age 2 and MCV2 at age 5 match their cohort targets", {
 
 test_that("DNK cohorts around MMR's start in 1987 get the coverage of the years they reach the dose age", {
   skip_if_slow()
+  # routine doses only: the 1987 MMR offer to children born 1974-86 (a campaign) would vaccinate these cohorts too
   h <- run_immunity_history("DNK", "measles", R0 = 15, transmission_history = "reported_cases_only",
                             reporting_fraction = 0.05, year_end = 1993, aggregate_age = FALSE,
-                            snapshot_years = 1992, keep_params = TRUE)
+                            snapshot_years = 1992, keep_params = TRUE,
+                            custom_sia_vaccination = data.frame(year = 2000, age = 1, dose = 1, coverage = 0))
   # cohorts 1984-87 are aged 7, 6, 5, 4 on 1 January 1992
   shares <- vapply(7:4, function(age) with_dose(h, 1992, age, 1), 1)
   targets <- vapply(1984:1987, function(b) target(h, b, 1), 1)

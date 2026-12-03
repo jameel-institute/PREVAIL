@@ -90,6 +90,19 @@ test_that("MCV2 before its first WUENIC report follows the 2026 overrides, by th
   }
   # Sweden's 12-year dose of 1993 went to the cohort born 1981, which reaches PREVAIL's MCV2 age (7) in 1988
   expect_equal(unname(cached_params("SWE", "measles", 15)$history$dose_ages["1988", 2]), 7)
+  # the school-age dose reaches each cohort once: the MMR catch-up campaigns end with the cohort before the first one
+  # MCV2 reaches (Finland 1976-80, Sweden 1970-80, Norway 1971-81)
+  sia <- PREVAIL::VIMC_vaccination_sia
+  for (iso in c("FIN", "SWE", "NOR")) {
+    p <- cached_params(iso, "measles", 15)$history
+    yrs <- as.character(1980:1999)
+    on <- p$routine_coverage[yrs, 2] > 0
+    mcv2_cohorts <- as.numeric(yrs)[on] - floor(p$dose_ages[yrs, 2][on])
+    s <- sia[sia$area == iso & sia$disease == "measles" & sia$year < 2000, ]
+    sia_cohorts <- s$year - s$age
+    expect_equal(max(sia_cohorts) + 1, min(mcv2_cohorts), label = iso)
+    expect_false(anyDuplicated(sia_cohorts) > 0, label = iso)
+  }
   # German MCV1 in 1980-90 includes the East
   o <- ov[ov$iso3 == "DEU" & ov$disease == "measles" & ov$dose_order == 1, ]
   rc <- cached_params("DEU", "measles", 15)$history$routine_coverage

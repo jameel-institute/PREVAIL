@@ -229,6 +229,9 @@ summarise_immunity <- function(state, params, R0) {
 #'   transmission is switched off: `"hazard"` (default), an annual age-specific hazard that follows the contact matrix
 #'   and spares the vaccine- and maternally protected, with saturated years flagged (see [seed_by_hazard()]); or
 #'   `"pulse"`, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).
+#' @param rescale_population Logical; on 1 January of each year, rescale the susceptible and recovered compartments of
+#'   each age group so that its total matches the UN WPP population by age (the mean of the 1 July values of the years either side), keeping
+#'   the shares within the age group (see [rescale_population()]). Default `TRUE`.
 #' @param annual_ageing Logical; move everyone up one single year of age on 1 January (see [age_cohorts()]) rather
 #'   than the model's daily exponential ageing. `NULL` (default): `TRUE` with single years of age
 #'   (`aggregate_age = FALSE`), `FALSE` with age groups. Snapshots and the returned state are taken at the end of each
@@ -251,7 +254,9 @@ summarise_immunity <- function(state, params, R0) {
 #'   [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
 #'   seeded infections and whether transmission was on. With `seeding = "hazard"`: the infections asked for in each
 #'   case-driven year (`requested_infections`), those placed (`placed_infections`) and whether the year was
-#'   `saturated` (every effective susceptible infected and still short); `NA` in other years.}
+#'   `saturated` (every effective susceptible infected and still short); `NA` in other years. With
+#'   `rescale_population = TRUE`, `population_drift`: the model's population at the end of the year over WPP's, before
+#'   it is rescaled.}
 #'   \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
 #'   \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
 #'   `year` column first, or `NULL` if none were asked for.}
@@ -292,6 +297,7 @@ run_immunity_history <- function(iso, disease, R0,
                                  burn_in_years = "default",
                                  annual_ageing = NULL,
                                  seeding = c("hazard", "pulse"),
+                                 rescale_population = TRUE,
                                  ...) {
 
   transmission_history <- match.arg(transmission_history)
@@ -361,6 +367,7 @@ run_immunity_history <- function(iso, disease, R0,
   }
 
   infections_by_age <- matrix(0, n_years, n_age)
+  population_drift <- rep(NA_real_, n_years)
   snapshots <- list()
   for (y in seq_len(n_years)) {
     if (!is.null(cohort) && y > 1) set_cohort_pars(year_start + y - 1, sys)
@@ -372,6 +379,12 @@ run_immunity_history <- function(iso, disease, R0,
     days <- ((y - 1) * 365 + 1):(y * 365)
     new_case <- dust2::dust_system_simulate(sys, days, index_state = as.vector(index$new_case))
     infections_by_age[y, ] <- rowsum(rowSums(new_case), case_age)[, 1]
+    # 1 January: population by age back to WPP (thousands, 1 July of each year; mean of the years either side)
+    if (rescale_population) {
+      pop <- matrix(params$population, nrow = n_age)
+      col <- function(k) min(max(k, 1), ncol(pop))
+      population_drift[y] <- rescale_population(sys, index, 1000 * (pop[, col(y)] + pop[, col(y + 1)]) / 2)
+    }
     if ((year_start + y) %in% snapshot_years) {
       snapshot <- summarise_immunity(current_compartments(), params, R0)$by_age
       snapshots[[length(snapshots) + 1]] <- cbind(year = year_start + y, snapshot)
@@ -399,7 +412,8 @@ run_immunity_history <- function(iso, disease, R0,
     requested_infections = requested,
     placed_infections = placed,
     saturated = saturated,
-    transmission_on = history$transmission_on
+    transmission_on = history$transmission_on,
+    population_drift = population_drift
   )
   dimnames(infections_by_age) <- list(history$year, immunity$by_age$age)
 
@@ -439,6 +453,7 @@ run_immunity_history <- function(iso, disease, R0,
       infection_immunity_years = params$input_data$infection_immunity_years,
       burn_in_years = burn_in_years,
       annual_ageing = annual_ageing,
+      rescale_population = rescale_population,
       seeding = if (transmission_history == "reported_cases_only") seeding else NA_character_,
       coverage_source = coverage_source,
       seed_floor = seed_floor,

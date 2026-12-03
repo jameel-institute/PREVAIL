@@ -88,8 +88,10 @@
 #' @param annual_ageing Logical; age birth cohorts once a year, everyone moving up one single year of age on 1 January
 #'   (see [age_cohorts()]), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
 #'   SD about the square root of age + 1). Needs single years of age (`aggregate_age = FALSE`), and a runner that does
-#'   the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0 and splits routine doses
-#'   between the two calendar years of age in which a cohort reaches the scheduled age. Default `FALSE`.
+#'   the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0, gives each age group from
+#'   1 the mean of the death rates of its age and the age below (it holds people half a year younger than its WPP age
+#'   through the year), and splits routine doses between the two calendar years of age in which a cohort reaches the
+#'   scheduled age. Default `FALSE`.
 #' @param custom_migration Optional. Data frame to override default migration data.
 #' @param custom_fertility Optional. Data frame to override default fertility data.
 #' @param custom_mortality Optional. Data frame to override default mortality data.
@@ -413,6 +415,14 @@ custom_data_process_wrapper <- function(
     #Cases
     seeded                       = inputs$seeded
   )
+
+  # With annual ageing an age group holds, through the year, people half a year younger than the WPP age it is named
+  # by (age a in completed years on 1 January, a + 1 on 31 December), so it takes the mean of the death rates of ages
+  # a - 1 and a (age 0, filled by births through the year, keeps its own)
+  if (annual_ageing) {
+    cd <- packed_params$crude_death
+    packed_params$crude_death[-1, , ] <- (cd[-1, , , drop = FALSE] + cd[-dim(cd)[1], , , drop = FALSE]) / 2
+  }
 
   # Attach input metadata
   packed_params$input_data <- data.frame(

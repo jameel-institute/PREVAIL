@@ -35,7 +35,8 @@ repository, and a few campaigns missing from WIISE from the literature
 (`data-raw/sia_campaigns_literature.csv`).
 Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
 everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
-EPI50 pipeline, with the campaigns of 2020-25 from the WHO immunization data portal (to 2025). Built by
+EPI50 pipeline, with the campaigns of 2020-25 from the WHO immunization data portal (to 2025; 2024-25 coverage over
+the WPP 2024 medium-variant population). Built by
 `data-raw/sia_campaigns.R`.
 }
 \keyword{datasets}

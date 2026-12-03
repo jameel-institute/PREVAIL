@@ -22,6 +22,8 @@
 #' @param coverage_accuracy,backfill_odds,dtp3_odds Odds multipliers on routine coverage; see
 #'   [adjust_routine_coverage()].
 #' @param sia_never_reached_mix Mix `u` between `sia_never_reached` and 1 - DTP1; see [never_reached_by_cohort()].
+#' @param mcv2_reach Measles only: how far dose 2 reaches children without dose 1 (0 to 1); see
+#'   [mcv2_reach_split()]. Here it only tells the campaign rule ([sia_stratum_coverage()]) who has no routine dose.
 #' @param introduction_years Table of documented introduction years, like [vaccination_introduction_years], used by
 #'   the pre-1980 back-fill ([backfill_pre1980_coverage()]).
 #' @param routine_vaccination WHO routine coverage (for DTP1 in [never_reached_by_cohort()]).
@@ -78,6 +80,7 @@ case_vaccine_to_param <- function(
     backfill_odds = 1,
     dtp3_odds = NULL,
     sia_never_reached_mix = 0,
+    mcv2_reach = 0,
     introduction_years = PREVAIL::vaccination_introduction_years,
     routine_vaccination = PREVAIL::WHO_vaccination_routine,
     pertussis_tables = NULL,
@@ -163,7 +166,10 @@ case_vaccine_to_param <- function(
                          rule = sia_reach, never_reached = never,
                          zero_dose_reach = sia_zero_dose_reach, max_coverage = sia_max_coverage,
                          routine_first = stats::setNames(routine_true[, 1], years),
-                         first_dose_age = stats::setNames(dose_ages[, 1], years))
+                         first_dose_age = stats::setNames(dose_ages[, 1], years),
+                         routine_second = if (n_doses >= 2) stats::setNames(routine_true[, 2], years),
+                         second_dose_age = if (n_doses >= 2) stats::setNames(dose_ages[, 2], years),
+                         mcv2_reach = if (n_doses >= 2) mcv2_reach else 0)
   } else {
     NULL
   }

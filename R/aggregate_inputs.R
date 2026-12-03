@@ -55,7 +55,8 @@ aggregate_inputs <- function(preprocessed,
     # the accuracy multipliers are already in routine_coverage_true (see adjust_routine_coverage()), and campaign
     # coverage is taken as reported
     coverage_accuracy = 1,
-    annual_ageing = isTRUE(cv_params$annual_ageing)
+    annual_ageing = isTRUE(cv_params$annual_ageing),
+    mcv2_reach = if (is.null(cv_params$mcv2_reach)) 0 else cv_params$mcv2_reach
   )
 
   cv_params$age_vaccination_beta_modifier_upd <- cv_params$age_vaccination_beta_modifier %>%

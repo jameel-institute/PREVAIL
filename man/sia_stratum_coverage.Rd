@@ -11,7 +11,10 @@ sia_stratum_coverage(
   zero_dose_reach = 0.65,
   max_coverage = 0.9,
   routine_first = NULL,
-  first_dose_age = 0.75
+  first_dose_age = 0.75,
+  routine_second = NULL,
+  second_dose_age = NULL,
+  mcv2_reach = 0
 )
 }
 \arguments{
@@ -31,6 +34,11 @@ gives every stratum the capped coverage.}
 \item{routine_first}{Coverage (proportion) of routine dose 1 by year, named by year, or `NULL` (no routine dose).}
 
 \item{first_dose_age}{Age (years) of routine dose 1: one value, or one per year named by year.}
+
+\item{routine_second, second_dose_age, mcv2_reach}{Measles dose 2 reaching children without dose 1 (see
+[mcv2_reach_split()]): coverage of routine dose 2 by year and its age, like `routine_first` and `first_dose_age`,
+and the reach `u`. From the year of age that contains `second_dose_age`, the share without a routine dose is
+`1 - c1 - catchup` rather than `1 - c1`. Default `mcv2_reach = 0`, unused.}
 }
 \value{
 `sia` with one row per year and age, `coverage` (after the cap of the rule), `coverage_vaccinated`, the

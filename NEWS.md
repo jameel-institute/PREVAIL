@@ -1,3 +1,14 @@
+# PREVAIL 0.4.0
+
+* New measles argument `mcv2_reach` (`custom_data_process_wrapper()`, passed on by `run_immunity_history()`), between 0
+  and 1: how far the second routine dose reaches children who missed the first. MCV2 went only to MCV1 recipients, so
+  the share `1 - c1` of each cohort never had a routine dose, while fits put high-income cohorts of the 1980s and 90s
+  at 91-98% seropositive. Children without MCV1 now get MCV2 with probability `u * c2` and MCV1 recipients with
+  `(c2 - (1 - c1) * u * c2) / c1`, so MCV2 coverage stays `c2` (`mcv2_reach_split()`). A child with MCV2 but not
+  MCV1 has one dose, given at the MCV2 age out of the unvaccinated stratum, with dose-1 protection. The default 0
+  keeps the nested doses and leaves every output unchanged; 1 makes the doses independent. Campaigns see the
+  catch-up as a routine dose from the MCV2 age.
+
 # PREVAIL 0.3.2
 
 * China's national measles campaign of September 2010 reached about 103 million children aged 8 months to 14 years

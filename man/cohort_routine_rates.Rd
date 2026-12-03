@@ -4,16 +4,22 @@
 \alias{cohort_routine_rates}
 \title{Routine Vaccination Rates for One Birth Cohort Under Annual Cohort Ageing}
 \usage{
-cohort_routine_rates(targets, ages)
+cohort_routine_rates(targets, ages, catchup = NULL, catchup_age = NA_real_)
 }
 \arguments{
 \item{targets}{Matrix with two rows (coverage of each dose in the two calendar years in which the cohort reaches
 its scheduled age) and one column per dose: cumulative coverage, each dose's share of the cohort.}
 
 \item{ages}{Scheduled age of each dose in years.}
+
+\item{catchup}{`NULL` (default), or the share of the cohort given one dose at `catchup_age` with no dose before, in
+each of the two calendar years in which it reaches that age (as a row of `targets`).}
+
+\item{catchup_age}{Age in years of the `catchup` dose.}
 }
 \value{
-Matrix of daily probabilities, one row per age group from 0 and one column per dose.
+Matrix of daily probabilities, one row per age group from 0 and one column per dose, with a last column
+  for `catchup` (out of the unvaccinated stratum) if it is given.
 }
 \description{
 With annual cohort ageing a birth cohort spends its year of birth in age group 0 (entering through the year) and
@@ -26,5 +32,12 @@ those two age groups, with the coverage of the calendar year in which each part 
 group `floor(s)` the cohort reaches `(1 - f) * target[1, d]`, and by the end of the next `(1 - f) * target[1, d] +
 f * target[2, d]`, with `f = s - floor(s)`. Targets that cannot be reached (more than hold the dose before) are
 reached as far as possible.
+}
+\details{
+`catchup` gives a dose to those with no dose at `catchup_age` (measles dose 2 reaching children who missed dose 1,
+see [mcv2_reach_split()]): it moves them into the dose-1 strata, split between two years of age in the same way,
+with the cohort's share holding at least one dose rising by `catchup` on top of dose 1. The model has one rate out
+of the unvaccinated stratum, so where this falls in a year of age that also gives dose 1 the two are combined
+(`1 - (1 - r1) (1 - r)`). It is solved after dose 1 and before dose 2, so dose 2 is solved with it in place.
 }
 \keyword{internal}

@@ -39,6 +39,7 @@ custom_data_process_wrapper(
   backfill_odds = 1,
   dtp3_odds = NULL,
   sia_never_reached_mix = 0,
+  mcv2_reach = 0,
   introduction_years = PREVAIL::vaccination_introduction_years,
   booster_history = PREVAIL::dtp_booster_history,
   custom_migration = NA,
@@ -162,6 +163,12 @@ to dose 1 only; see [adjust_routine_coverage()].}
 \item{sia_never_reached_mix}{Between 0 (default) and 1: the never-reached share of each birth cohort is
 `(1 - u) * sia_never_reached + u * (1 - DTP1)`, with DTP1 the country's WUENIC coverage in the birth year
 ([never_reached_by_cohort()]).}
+
+\item{mcv2_reach}{Measles only, between 0 (default) and 1: how far the second routine dose (MCV2) reaches children
+who missed the first. Children without MCV1 get MCV2 with probability `mcv2_reach * c2`, and MCV1 recipients with
+`(c2 - (1 - c1) * mcv2_reach * c2) / c1`, so that MCV2 coverage stays `c2`; 0 gives MCV2 to MCV1 recipients only
+(as up to 0.3.2) and 1 makes the two doses independent. A child with MCV2 but not MCV1 has one dose, given at
+the MCV2 age. See [mcv2_reach_split()].}
 
 \item{introduction_years}{Documented vaccine introduction years used by the pre-1980 back-fill. Default
 [vaccination_introduction_years]; pass a replacement table with the same columns to use other years.}

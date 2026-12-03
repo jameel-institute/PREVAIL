@@ -115,23 +115,36 @@ model_aging_rate <- function(aggregate_age, new_age_breaks) {
 #' f * target[2, d]`, with `f = s - floor(s)`. Targets that cannot be reached (more than hold the dose before) are
 #' reached as far as possible.
 #'
+#' `catchup` gives a dose to those with no dose at `catchup_age` (measles dose 2 reaching children who missed dose 1,
+#' see [mcv2_reach_split()]): it moves them into the dose-1 strata, split between two years of age in the same way,
+#' with the cohort's share holding at least one dose rising by `catchup` on top of dose 1. The model has one rate out
+#' of the unvaccinated stratum, so where this falls in a year of age that also gives dose 1 the two are combined
+#' (`1 - (1 - r1) (1 - r)`). It is solved after dose 1 and before dose 2, so dose 2 is solved with it in place.
+#'
 #' @param targets Matrix with two rows (coverage of each dose in the two calendar years in which the cohort reaches
 #'   its scheduled age) and one column per dose: cumulative coverage, each dose's share of the cohort.
 #' @param ages Scheduled age of each dose in years.
-#' @return Matrix of daily probabilities, one row per age group from 0 and one column per dose.
+#' @param catchup `NULL` (default), or the share of the cohort given one dose at `catchup_age` with no dose before, in
+#'   each of the two calendar years in which it reaches that age (as a row of `targets`).
+#' @param catchup_age Age in years of the `catchup` dose.
+#' @return Matrix of daily probabilities, one row per age group from 0 and one column per dose, with a last column
+#'   for `catchup` (out of the unvaccinated stratum) if it is given.
 #' @keywords internal
-cohort_routine_rates <- function(targets, ages) {
+cohort_routine_rates <- function(targets, ages, catchup = NULL, catchup_age = NA_real_) {
   n <- length(ages)
+  catch <- !is.null(catchup) && n >= 1 && sum(catchup) > 0
   g0 <- floor(ages)
   late <- ages - g0
-  n_groups <- max(g0 + (late > 0)) + 1
-  rates <- matrix(0, n_groups, n)
+  all_ages <- if (catch) c(ages, catchup_age) else ages
+  n_groups <- max(floor(all_ages) + (all_ages > floor(all_ages))) + 1
+  rates <- matrix(0, n_groups, n + catch)
   # daily transition of the shares with 0..n doses, and the year in a group
   daily <- function(r) {
     m <- diag(n + 1)
     for (d in seq_len(n)) {
-      m[d, d] <- m[d, d] - r[d]
-      m[d + 1, d] <- m[d + 1, d] + r[d]
+      leave <- if (catch && d == 1) 1 - (1 - r[1]) * (1 - r[n + 1]) else r[d]
+      m[d, d] <- m[d, d] - leave
+      m[d + 1, d] <- m[d + 1, d] + leave
     }
     m
   }
@@ -163,25 +176,46 @@ cohort_routine_rates <- function(targets, ages) {
     out
   }
   at_least <- function(p, d) sum(p[(d + 1):(n + 1)])
-  solve_group <- function(a, d, start, target) {
+  # rate of column `col` in age group `a` that takes the share with at least `level` doses to `target`
+  solve_group <- function(a, col, start, target, level = col) {
     f <- function(r) {
       rr <- rates[a + 1, ]
-      rr[d] <- r
-      at_least(year_end(a, rr, start), d) - target
+      rr[col] <- r
+      at_least(year_end(a, rr, start), level) - target
     }
-    if (target <= at_least(start, d) + 1e-12) return(0)
-    if (f(1) <= 0) return(1)
-    stats::uniroot(f, c(0, 1), tol = 1e-9)$root
+    if (target <= at_least(start, level) + 1e-12) return(0)
+    f1 <- f(1)
+    if (f1 <= 0) return(1)
+    # already met by the other rates of the group (dose 1 alongside a catch-up that adds almost nothing)
+    f0 <- f(0)
+    if (f0 >= 0) return(0)
+    stats::uniroot(f, c(0, 1), f.lower = f0, f.upper = f1, tol = 1e-9)$root
   }
-  for (d in seq_len(n)) {
-    t1 <- (1 - late[d]) * targets[1, d]
-    t2 <- t1 + late[d] * targets[2, d]
-    if (t2 <= 0) next
-    st <- states(g0[d])
-    rates[g0[d] + 1, d] <- solve_group(g0[d], d, st[[g0[d] + 1]], t1)
-    if (late[d] > 0) {
-      st <- states(g0[d] + 1)
-      rates[g0[d] + 2, d] <- solve_group(g0[d] + 1, d, st[[g0[d] + 2]], t2)
+  # column `col` given in age groups g and g + 1 (if lt > 0), reaching t1 and t2 at their ends
+  solve_dose <- function(col, level, g, t1, t2, lt) {
+    st <- states(g)
+    rates[g + 1, col] <<- solve_group(g, col, st[[g + 1]], t1, level)
+    if (lt > 0) {
+      st <- states(g + 1)
+      rates[g + 2, col] <<- solve_group(g + 1, col, st[[g + 2]], t2, level)
+    }
+  }
+  for (k in if (catch) append(seq_len(n), n + 1, after = 1) else seq_len(n)) {
+    if (k <= n) {
+      t1 <- (1 - late[k]) * targets[1, k]
+      t2 <- t1 + late[k] * targets[2, k]
+      if (t2 <= 0) next
+      solve_dose(k, k, g0[k], t1, t2, late[k])
+    } else {
+      # at least one dose: dose 1 so far, plus the catch-up so far
+      dose1_by <- function(a) {
+        if (a < g0[1]) 0 else (1 - late[1]) * targets[1, 1] + (a > g0[1]) * late[1] * targets[2, 1]
+      }
+      gc <- floor(catchup_age)
+      lc <- catchup_age - gc
+      t1 <- dose1_by(gc) + (1 - lc) * catchup[1]
+      t2 <- dose1_by(gc + 1) + (1 - lc) * catchup[1] + lc * catchup[2]
+      solve_dose(n + 1, 1, gc, t1, t2, lc)
     }
   }
   rates
@@ -204,7 +238,10 @@ cohort_routine_rates <- function(targets, ages) {
 #'   first and third.
 #'
 #' Every other dose (MCV2, DTP boosters) keeps its reported coverage among those with the dose before it. Campaign
-#' coverage is not adjusted. Up to 0.2.0.9000 one `coverage_accuracy` multiplied the odds of every routine dose in
+#' coverage is not adjusted. The matrix returned is each dose's share of the cohort; with `mcv2_reach` above 0 part of
+#' MCV2 then goes to children without MCV1 when the rates are built ([build_vaccination_rates()],
+#' [mcv2_reach_split()]), on top of these multipliers: `c1` is dose 1 after `coverage_accuracy` or `backfill_odds`,
+#' and `c2` is that `c1` times the reported MCV2 coverage among MCV1 recipients. Up to 0.2.0.9000 one `coverage_accuracy` multiplied the odds of every routine dose in
 #' every year, back-filled or not, and of every campaign.
 #'
 #' @param routine_coverage Matrix from [routine_dose_coverage()] (years by dose, proportions).
@@ -242,6 +279,38 @@ adjust_routine_coverage <- function(routine_coverage, years, disease, coverage_a
     if (n_doses >= 4) for (d in 4:n_doses) out[, d] <- out[, d - 1] * cond(d)
   }
   out
+}
+
+#' Measles Dose 2 Among Children Without Dose 1
+#'
+#' Splits a cohort's MCV2 coverage between children with and without MCV1. Reported coverage of each dose is its
+#' share of the cohort, and up to 0.3.2 MCV2 went only to MCV1 recipients, so the share `1 - c1` never had a routine
+#' dose. Second-dose and school-entry checks also reach children who missed dose 1, and `mcv2_reach` (`u`) sets how
+#' far: \deqn{P(\mathrm{dose\ 2} \mid \mathrm{no\ dose\ 1}) = u c_2, \quad P(\mathrm{dose\ 2} \mid \mathrm{dose\ 1}) =
+#' \frac{c_2 - (1 - c_1) u c_2}{c_1},} so that the cohort's MCV2 coverage stays `c2`. `u = 0` is the nested model
+#' (dose 2 only after dose 1) and `u = 1` makes dose 2 independent of dose 1.
+#'
+#' `P(dose 2 | dose 1)` is capped at 1. With `c2 <= c1`, as [routine_dose_coverage()] and
+#' [adjust_routine_coverage()] always give, the cap never binds. If `c2 > c1` it would, and the doses dose-1 holders
+#' cannot take go to children without dose 1: `P(dose 2 | no dose 1) = max(u c2, (c2 - c1) / (1 - c1))`, which keeps
+#' MCV2 coverage at `c2`.
+#'
+#' A child with dose 2 but not dose 1 has had one dose: the model moves them into the dose-1 strata (see
+#' [cohort_routine_rates()]).
+#'
+#' @param c1,c2 Coverage of dose 1 and dose 2, each a share of the cohort (vectors recycled together).
+#' @param reach `u`, between 0 and 1.
+#' @return A list with `catchup`, the cohort share given dose 2 without dose 1 (one dose), `two`, the share with
+#'   both doses, and `any`, the share with at least one dose (`c1 + catchup`).
+#' @keywords internal
+mcv2_reach_split <- function(c1, c2, reach) {
+  if (length(reach) != 1 || is.na(reach) || reach < 0 || reach > 1) stop("mcv2_reach must be between 0 and 1")
+  c1 <- pmin(pmax(c1, 0), 1)
+  c2 <- pmin(pmax(c2, 0), 1)
+  # max() is the cap on P(dose 2 | dose 1): what dose-1 holders cannot take goes to those without dose 1
+  catchup <- pmin(pmax((1 - c1) * reach * c2, c2 - c1), 1 - c1)
+  two <- pmax(c2 - catchup, 0)
+  list(catchup = catchup, two = two, any = c1 + catchup)
 }
 
 #' Never-Reached Share by Birth Cohort
@@ -550,6 +619,10 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 #' @param max_coverage Cap on campaign coverage (`rule = "capped"`).
 #' @param routine_first Coverage (proportion) of routine dose 1 by year, named by year, or `NULL` (no routine dose).
 #' @param first_dose_age Age (years) of routine dose 1: one value, or one per year named by year.
+#' @param routine_second,second_dose_age,mcv2_reach Measles dose 2 reaching children without dose 1 (see
+#'   [mcv2_reach_split()]): coverage of routine dose 2 by year and its age, like `routine_first` and `first_dose_age`,
+#'   and the reach `u`. From the year of age that contains `second_dose_age`, the share without a routine dose is
+#'   `1 - c1 - catchup` rather than `1 - c1`. Default `mcv2_reach = 0`, unused.
 #'
 #' @return `sia` with one row per year and age, `coverage` (after the cap of the rule), `coverage_vaccinated`, the
 #'   share of the vaccinated strata each campaign vaccinates, and `coverage_zero_dose`, the share of the
@@ -557,7 +630,8 @@ resolve_vaccine_waning <- function(vaccine_waning, disease) {
 #' @keywords internal
 sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reached = 0.077,
                                  zero_dose_reach = 0.65, max_coverage = 0.9, routine_first = NULL,
-                                 first_dose_age = 0.75) {
+                                 first_dose_age = 0.75, routine_second = NULL, second_dose_age = NULL,
+                                 mcv2_reach = 0) {
   if (is.null(sia) || nrow(sia) == 0) return(sia)
   rule <- match.arg(rule)
   if (length(never_reached) < 1 || anyNA(never_reached) || any(never_reached < 0 | never_reached >= 1) ||
@@ -599,6 +673,12 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
         # whatever the order of the campaign within that year, so it counts from that year of age
         dose_age <- at_year(first_dose_age, cohort)
         if (sia$age[i] >= floor(dose_age)) routine <- at_year(routine_first, cohort + floor(dose_age))
+        if (mcv2_reach > 0 && !is.null(routine_second) && !is.null(second_dose_age)) {
+          age2 <- at_year(second_dose_age, cohort)
+          if (sia$age[i] >= floor(age2)) {
+            routine <- mcv2_reach_split(routine, at_year(routine_second, cohort + floor(age2)), mcv2_reach)$any
+          }
+        }
       }
       before <- if (is.na(missed[key])) 1 else missed[[key]]
       z <- (1 - routine) * before
@@ -669,13 +749,22 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
 #' @param aggregate_age,new_age_breaks Age structure of the model.
 #' @param coverage_accuracy Multiplier on the odds of vaccination.
 #' @param annual_ageing Logical; does the model age cohorts once a year (single years of age only)? Default `FALSE`.
+#' @param mcv2_reach Measles only: how far dose 2 reaches children without dose 1, between 0 (default, dose 2 only
+#'   after dose 1) and 1 (dose 2 independent of dose 1); see [mcv2_reach_split()]. Those reached are given one dose,
+#'   out of the unvaccinated stratum, at the age of dose 2. With annual ageing the split uses the cohort's dose-1
+#'   coverage and its dose-2 coverage in each of the two years it reaches the dose-2 age ([cohort_routine_rates()]);
+#'   otherwise both of the same year, as the conditional rates are.
 #'
 #' @return A data frame with columns `dim1` (age group), `dim2` (stratum left), `dim3`, `dim4` (year index), `year`
 #'   and `value` (daily probability), holding non-zero entries only.
 #' @keywords internal
 build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_vacc, population,
-                                    aggregate_age, new_age_breaks, coverage_accuracy = 1, annual_ageing = FALSE) {
+                                    aggregate_age, new_age_breaks, coverage_accuracy = 1, annual_ageing = FALSE,
+                                    mcv2_reach = 0) {
   if (annual_ageing && aggregate_age) stop("annual ageing needs single years of age (aggregate_age = FALSE)")
+  if (length(mcv2_reach) != 1 || is.na(mcv2_reach) || mcv2_reach < 0 || mcv2_reach > 1) {
+    stop("mcv2_reach must be between 0 and 1")
+  }
 
   n_doses <- ncol(routine_coverage)
   aging <- model_aging_rate(aggregate_age, new_age_breaks)
@@ -694,13 +783,30 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
 
   # Routine doses
   strata_of <- function(d) if (d == 1) 1 else c(2 * d - 2, 2 * d - 1)
+  reach <- mcv2_reach > 0 && n_doses >= 2
   if (!annual_ageing) {
     for (d in seq_len(n_doses)) {
       cov_d <- routine_coverage[, d]
       conditional <- if (d == 1) cov_d else ifelse(routine_coverage[, d - 1] > 0, pmin(cov_d / routine_coverage[, d - 1], 1), 0)
+      if (reach && d == 2) {
+        # dose 2 among those holding a dose on leaving its age group, catch-ups included
+        split <- mcv2_reach_split(routine_coverage[, 1], cov_d, mcv2_reach)
+        conditional <- ifelse(split$any > 0, pmin(split$two / split$any, 1), 0)
+      }
       for (y in which(conditional > 0)) {
         g <- group_of_age(dose_ages[y, d])
         rate[g, strata_of(d), y] <- coverage_to_daily_rate(conditional[y], aging[g], coverage_accuracy)
+      }
+    }
+    if (reach) {
+      # dose 2 to those without dose 1, out of the unvaccinated stratum in the age group of dose 2: the share of those
+      # entering it without a dose, or, where dose 1 is given in the same age group, the share with at least one dose
+      split <- mcv2_reach_split(routine_coverage[, 1], routine_coverage[, 2], mcv2_reach)
+      for (y in which(split$catchup > 0)) {
+        g1 <- group_of_age(dose_ages[y, 1])
+        g2 <- group_of_age(dose_ages[y, 2])
+        target <- if (g1 == g2) split$any[y] else split$catchup[y] / (1 - routine_coverage[y, 1])
+        rate[g2, 1, y] <- coverage_to_daily_rate(target, aging[g2], coverage_accuracy)
       }
     }
   } else if (n_doses > 0) {
@@ -728,13 +834,28 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
       if (!length(offered)) next
       targets <- targets[, offered, drop = FALSE]
       ages <- ages[offered]
-      key <- paste(c(signif(targets, 10), ages), collapse = ";")
-      if (is.null(memo[[key]])) memo[[key]] <- cohort_routine_rates(targets, ages)
+      catchup <- NULL
+      if (reach && length(offered) >= 2 && all(offered[1:2] == 1:2)) {
+        # dose 2 split between dose-1 holders and the rest by the cohort's own dose-1 coverage
+        f1 <- ages[1] - floor(ages[1])
+        split <- mcv2_reach_split((1 - f1) * targets[1, 1] + f1 * targets[2, 1], targets[, 2], mcv2_reach)
+        targets[, 2] <- split$two
+        catchup <- split$catchup
+      }
+      key <- paste(c(signif(targets, 10), ages, if (!is.null(catchup)) signif(catchup, 10)), collapse = ";")
+      if (is.null(memo[[key]])) {
+        memo[[key]] <- if (is.null(catchup)) cohort_routine_rates(targets, ages) else
+          cohort_routine_rates(targets, ages, catchup = catchup, catchup_age = ages[2])
+      }
       r <- memo[[key]]
+      n_off <- length(offered)
       for (a in seq_len(nrow(r)) - 1) {
         y <- b + a - years[1] + 1
         if (y < 1 || y > length(years) || a + 1 > n_age) next
-        for (d in which(r[a + 1, ] > 0)) rate[a + 1, strata_of(d), y] <- r[a + 1, d]
+        for (d in which(r[a + 1, seq_len(n_off)] > 0)) rate[a + 1, strata_of(d), y] <- r[a + 1, d]
+        if (ncol(r) > n_off && r[a + 1, n_off + 1] > 0) {
+          rate[a + 1, 1, y] <- 1 - (1 - rate[a + 1, 1, y]) * (1 - r[a + 1, n_off + 1])
+        }
       }
     }
   }

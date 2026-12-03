@@ -112,8 +112,9 @@
 #' for one campaign, which gives persons reached. A WIISE measles campaign is dropped where VIMC has measles
 #' campaigns in that country-year, in which case VIMC's are used. Rubella, MenA and polio campaigns come from the
 #' campaign data used in Shattock et al. (2024), VIMC's measles, rubella and MenA campaigns from the same
-#' repository, and a few campaigns missing from WIISE from the literature
-#' (`data-raw/sia_campaigns_literature.csv`).
+#' repository, and campaigns missing from WIISE from the literature (`data-raw/sia_campaigns_literature.csv`;
+#' coverage is the share of each age in the band, and a literature row replaces other sources at the same country,
+#' year and age, as for Great Britain's 1994 school campaign, ages 5-16 at 92\%).
 #' Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
 #' everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
 #' EPI50 pipeline, with the campaigns of 2020-25 from the WHO immunization data portal (to 2025; 2024-25 coverage over
@@ -260,10 +261,14 @@
 #'
 #' Antigen-specific coverage that replaces the WUENIC DTP series where it does not measure the antigen modelled: United
 #' Kingdom and Ireland diphtheria (WUENIC DTP3 follows pertussis uptake; diphtheria-containing coverage was higher),
-#' and Swedish pertussis (no pertussis vaccine in 1979-1995). Used when
+#' and Swedish pertussis (no pertussis vaccine in 1979-1995). For measles: the second dose before its first WUENIC
+#' report in Finland (to 2015), Sweden, Norway, Denmark and Great Britain (`data-raw/measles_overrides_2026.csv`),
+#' indexed by the year the cohort reaches PREVAIL's MCV2 age rather than the year it was given (a dose given at 12 in
+#' Sweden in 1993 went to the cohort born 1981, which reaches PREVAIL's age 7 in 1988); and German MCV1 in 1980-90,
+#' where WUENIC appears to cover West Germany only (0.2 x 0.95 + 0.8 x WUENIC, low confidence). Used when
 #' routine coverage is prepared in [run_immunity_history()]. Built by `data-raw/pre1980_backfill.R`.
 #'
-#' @format A data frame with columns `iso3`, `disease`, `dose_order` (primary doses 1 and 3), `year` and
+#' @format A data frame with columns `iso3`, `disease`, `dose_order`, `year` and
 #'   `coverage_percent` (anchor years, interpolated linearly between), `override_to` (last year the override can
 #'   apply; WUENIC is used earlier where it reaches an override that raises coverage) and `source`.
 #' @source Sources are given by row in the `source` column.

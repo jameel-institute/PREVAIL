@@ -81,6 +81,11 @@
 #' @param sia_never_reached_mix Between 0 (default) and 1: the never-reached share of each birth cohort is
 #'   `(1 - u) * sia_never_reached + u * (1 - DTP1)`, with DTP1 the country's WUENIC coverage in the birth year
 #'   ([never_reached_by_cohort()]).
+#' @param mcv2_reach Measles only, between 0 (default) and 1: how far the second routine dose (MCV2) reaches children
+#'   who missed the first. Children without MCV1 get MCV2 with probability `mcv2_reach * c2`, and MCV1 recipients with
+#'   `(c2 - (1 - c1) * mcv2_reach * c2) / c1`, so that MCV2 coverage stays `c2`; 0 gives MCV2 to MCV1 recipients only
+#'   (as up to 0.3.2) and 1 makes the two doses independent. A child with MCV2 but not MCV1 has one dose, given at
+#'   the MCV2 age. See [mcv2_reach_split()].
 #' @param introduction_years Documented vaccine introduction years used by the pre-1980 back-fill. Default
 #'   [vaccination_introduction_years]; pass a replacement table with the same columns to use other years.
 #' @param booster_history Documented DTP booster start years, used with `booster_since = "history"`. Default
@@ -158,6 +163,7 @@ custom_data_process_wrapper <- function(
     backfill_odds = 1,
     dtp3_odds = NULL,
     sia_never_reached_mix = 0,
+    mcv2_reach = 0,
     introduction_years = PREVAIL::vaccination_introduction_years,
     booster_history = PREVAIL::dtp_booster_history,
     custom_migration = NA,
@@ -188,6 +194,10 @@ custom_data_process_wrapper <- function(
 
   if (isTRUE(annual_ageing) && isTRUE(aggregate_age)) stop("annual_ageing needs single years of age (aggregate_age = FALSE)")
   annual_ageing <- isTRUE(annual_ageing)
+  if (length(mcv2_reach) != 1 || is.na(mcv2_reach) || mcv2_reach < 0 || mcv2_reach > 1) {
+    stop("mcv2_reach must be a single number between 0 and 1")
+  }
+  if (mcv2_reach > 0 && tolower(disease) != "measles") stop("mcv2_reach is for measles only")
 
   # ---- Load Package Data ----
   datasets <- list(
@@ -310,6 +320,7 @@ custom_data_process_wrapper <- function(
     backfill_odds = backfill_odds,
     dtp3_odds = dtp3_odds,
     sia_never_reached_mix = sia_never_reached_mix,
+    mcv2_reach = mcv2_reach,
     introduction_years = introduction_years,
     routine_vaccination = datasets$routine_vaccination,
     pertussis_tables = pertussis_tables,
@@ -329,6 +340,7 @@ custom_data_process_wrapper <- function(
   cfr_severe_daily <- cfr_to_daily_probability(disease_value("cfr for severe cases"), recovery_rate)
 
   cv_params$annual_ageing <- annual_ageing
+  cv_params$mcv2_reach <- mcv2_reach
 
   # ---- Time Scaling and Change Points ----
   times <- list(
@@ -456,6 +468,7 @@ custom_data_process_wrapper <- function(
     sia_zero_dose_reach = sia_zero_dose_reach,
     sia_max_coverage = sia_max_coverage,
     sia_never_reached_mix = sia_never_reached_mix,
+    mcv2_reach = mcv2_reach,
     infection_immunity_years = if (cv_params$nat_waning == 0) Inf else cv_params$nat_waning / 365,
     demography_last_year = preprocessed$processed_demographic_data$input_data$demography_last_year,
     annual_ageing = annual_ageing

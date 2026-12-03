@@ -179,11 +179,17 @@ wiise <- wiise[!(disease == "measles" & overlap)]
 stopifnot(!any(wiise[, paste(area, disease, year)] %in% vimc[, paste(area, disease, year)]),
           !any(epi50[, paste(area, disease, year)] %in% vimc[, paste(area, disease, year)]))
 
-# ---- Campaigns missing from WIISE, from the literature (medium or high confidence only) ----
+# ---- Campaigns missing from WIISE, from the literature (rows with a coverage) ----
+# Coverage is the share of each single year of age in the band. A literature row replaces other sources at the same
+# country, year and age (GBR 1994: the school campaign reached ages 5-16 at 92%, WIISE holds 5-14 at 87%).
 lit <- as.data.table(read.csv("data-raw/sia_campaigns_literature.csv", stringsAsFactors = FALSE))
-lit <- lit[confidence %in% c("medium", "high")]
+lit <- lit[!is.na(coverage)]
 lit <- lit[, .(age = age_min:age_max), by = .(area = iso3, year, disease, coverage)][
   , .(area, year, age, coverage, disease, vaccine = disease, source = "literature")]
+lit_key <- lit[, paste(area, disease, year, age)]
+wiise <- wiise[!paste(area, disease, year, age) %in% lit_key]
+epi50 <- epi50[!paste(area, disease, year, age) %in% lit_key]
+vimc <- vimc[!paste(area, disease, year, age) %in% lit_key]
 
 cols <- names(vimc)
 VIMC_vaccination_sia <- as.data.frame(rbind(wiise[, ..cols], epi50[, ..cols], vimc, lit[, ..cols]))

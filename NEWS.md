@@ -1,3 +1,30 @@
+# PREVAIL 0.4.0
+
+* New measles argument `mcv2_reach` (`custom_data_process_wrapper()`, passed on by `run_immunity_history()`), between 0
+  and 1: how far the second routine dose reaches children who missed the first. MCV2 went only to MCV1 recipients, so
+  the share `1 - c1` of each cohort never had a routine dose, while fits put high-income cohorts of the 1980s and 90s
+  at 91-98% seropositive. Children without MCV1 now get MCV2 with probability `u * c2` and MCV1 recipients with
+  `(c2 - (1 - c1) * u * c2) / c1`, so MCV2 coverage stays `c2` (`mcv2_reach_split()`). A child with MCV2 but not
+  MCV1 has one dose, given at the MCV2 age out of the unvaccinated stratum, with dose-1 protection. The default 0
+  keeps the nested doses and leaves every output unchanged; 1 makes the doses independent. Campaigns see the
+  catch-up as a routine dose from the MCV2 age.
+* Measles campaigns from the literature (`data-raw/sia_campaigns_literature.csv`, added to `VIMC_vaccination_sia`):
+  Great Britain's November 1994 school measles-rubella campaign reached ages 5-16 at 92% (Hansard), replacing WIISE's
+  ages 5-14 at 87%; Denmark's 1987 MMR offer to children born 1974-86 (ages 2-13, 24-79% by age band); the
+  Netherlands 1987-89 (age 4, 85%, low confidence); Sweden 1982-85 (age 12, 88%); Canada 1996 (ages 5-17, 72%, low);
+  Singapore 1997 (ages 12-18, 82%); Japan 2008-12 (ages 12 and 17, 88% and 81%); Turkey 2003 (ages 6-14, 97%) and
+  2004 (ages 1-5, 90%, low). Coverage is the share of each age in the band. `data-raw/sia_campaigns.R` now keeps
+  literature rows of any confidence that have a coverage, and a literature row replaces other sources at the same
+  country, year and age (it was not rerun: that would change Qatar 2024).
+* MCV2 before its first WUENIC report: Finland (1987-2015, 85-95%), Sweden (88-93%), Norway (90%), Denmark (85%) and
+  Great Britain (1996-99, 10-70%) take documented or proposed coverage (`vaccination_overrides`,
+  `data-raw/measles_overrides_2026.csv`) instead of the 5-year ramp from introduction, mostly low confidence. Rows
+  are moved from the year the dose was given to the year the same birth cohort reaches PREVAIL's MCV2 age (Sweden's
+  12-year dose of 1993 went to the 1981 cohort, which reaches PREVAIL's age 7 in 1988; Norway 13 to 11, Denmark 12 to
+  4), and the school-age dose is 0 until the first toddler cohorts reach it. Other countries keep the ramp.
+* German MCV1 in 1980-90 is 0.20 x 0.95 + 0.80 x WUENIC (39-79% against WUENIC's 25-75%): WUENIC appears to cover
+  West Germany only, and vaccination was compulsory in the East. Low confidence.
+
 # PREVAIL 0.3.2
 
 * China's national measles campaign of September 2010 reached about 103 million children aged 8 months to 14 years

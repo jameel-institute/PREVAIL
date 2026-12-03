@@ -67,3 +67,26 @@ test_that("diphtheria and pertussis campaigns have parsed ages and persons reach
   pop <- unlist(pop[pop$iso3 == "CHN" & pop$year == 2010, paste0("x", 0:14)]) * 1000
   expect_equal(sum(chn$coverage[order(chn$age)] * pop) / 1e6, 103, tolerance = 0.01)
 })
+
+test_that("the 2026 literature measles campaigns are in with their ages", {
+  sia <- PREVAIL::VIMC_vaccination_sia
+  sia <- sia[sia$disease == "measles", ]
+  ages_of <- function(iso, year) sort(sia$age[sia$area == iso & sia$year == year])
+  # Great Britain's November 1994 school campaign: ages 5-16 at 92%, replacing WIISE's ages 5-14
+  gbr <- sia[sia$area == "GBR" & sia$year == 1994, ]
+  expect_equal(sort(gbr$age), 5:16)
+  expect_equal(unique(gbr$coverage), 0.92)
+  expect_equal(unique(gbr$source), "literature")
+  expect_equal(ages_of("DNK", 1987), 2:13)
+  expect_equal(sia$coverage[sia$area == "DNK" & sia$year == 1987 & sia$age %in% c(2, 4, 13)], c(0.79, 0.68, 0.24))
+  for (y in 1987:1989) expect_equal(ages_of("NLD", y), 4)
+  for (y in 1982:1985) expect_equal(ages_of("SWE", y), 12)
+  expect_equal(ages_of("CAN", 1996), 5:17)
+  expect_equal(ages_of("SGP", 1997), 12:18)
+  for (y in 2008:2012) expect_equal(ages_of("JPN", y), c(12, 17))
+  expect_equal(ages_of("TUR", 2003), 6:14)
+  expect_equal(ages_of("TUR", 2004), 1:5)
+  # left out as negligible
+  expect_length(ages_of("ITA", 2004), 0)
+  expect_length(ages_of("GBR", 2013), 0)
+})

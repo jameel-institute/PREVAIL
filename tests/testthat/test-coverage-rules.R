@@ -74,3 +74,24 @@ test_that("a cohort's MCV1 coverage in a run is reported coverage times the accu
   achieved <- h$snapshots$vaccinated[h$snapshots$age_group == 6]
   expect_equal(achieved, odds(reported, 2), tolerance = 0.01)
 })
+
+test_that("MCV2 before its first WUENIC report follows the 2026 overrides, by the cohort that got it", {
+  skip_if_slow()
+  ov <- PREVAIL::vaccination_overrides
+  for (iso in c("FIN", "SWE", "NOR", "DNK")) {
+    o <- ov[ov$iso3 == iso & ov$disease == "measles" & ov$dose_order == 2 & ov$year %in% 1985:1999, ]
+    rc <- cached_params(iso, "measles", 15)$history$routine_coverage
+    # MCV2 is held at or below MCV1 of the same year (DNK 1990: 0.84, not 0.85)
+    expect_equal(unname(rc[as.character(o$year), 2]), pmin(o$coverage_percent / 100, unname(rc[as.character(o$year), 1])),
+                 label = iso)
+    expect_true(all(abs(rc[as.character(o$year), 2] - o$coverage_percent / 100) <= 0.011))
+    # nothing before the first toddler cohorts reach the school-age dose
+    expect_equal(unname(rc[as.character(1980:(min(o$year) - 1)), 2]), rep(0, min(o$year) - 1980), label = iso)
+  }
+  # Sweden's 12-year dose of 1993 went to the cohort born 1981, which reaches PREVAIL's MCV2 age (7) in 1988
+  expect_equal(unname(cached_params("SWE", "measles", 15)$history$dose_ages["1988", 2]), 7)
+  # German MCV1 in 1980-90 includes the East
+  o <- ov[ov$iso3 == "DEU" & ov$disease == "measles" & ov$dose_order == 1, ]
+  rc <- cached_params("DEU", "measles", 15)$history$routine_coverage
+  expect_equal(unname(rc[as.character(1980:1990), 1]), o$coverage_percent / 100)
+})

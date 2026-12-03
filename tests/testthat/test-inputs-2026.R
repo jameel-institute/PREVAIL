@@ -35,5 +35,7 @@ test_that("documented acellular switch years are in pertussis_ap_history", {
   ap <- as.data.frame(pertussis_ap_history)
   expect_equal(ap$ap_from[ap$iso3 == "HRV"], 2008)
   expect_equal(ap$ap_from[ap$iso3 == "DNK"], 1997)
-  expect_false(any(c("GRC", "CHE", "LUX", "RUS", "ARM") %in% ap$iso3))
+  expect_false(any(c("CHE", "LUX", "RUS", "ARM") %in% ap$iso3))
+  # Greece: documented separately (Makis et al. 2017), so its whole-cell-primed cohorts wane as whole-cell
+  expect_equal(ap$ap_from[ap$iso3 == "GRC"], 1997)
 })

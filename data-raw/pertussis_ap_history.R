@@ -1,7 +1,7 @@
 # Builds pertussis_ap_history: the first year acellular pertussis vaccine was used for the infant series, by country.
 # Run from the package root: source("data-raw/pertussis_ap_history.R")
-# Inputs: data-raw/pertussis_ap_history.csv (from the pertussis vaccination history notes; low-confidence years are
-# left out) and the AP_SWITCH rows of data-raw/introduction_years_2026.csv (literature search for the 2026 rebuild),
+# Inputs: data-raw/pertussis_ap_history.csv (from the pertussis vaccination history notes, plus Greece 1997 from Makis
+# et al. 2017; low-confidence years are left out) and the AP_SWITCH rows of data-raw/introduction_years_2026.csv (literature search for the 2026 rebuild),
 # which add or replace a country's year where they document a different one with high or medium confidence (where
 # the year is the same the existing row and its source are kept). Where a country has two documented
 # years the later is used, the year aP replaced wP for the whole infant series (HRV: one aP dose in a mixed primary

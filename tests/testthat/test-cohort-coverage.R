@@ -92,3 +92,21 @@ test_that("DNK cohorts around MMR's start in 1987 get the coverage of the years 
   expect_lt(shares[1], 0.01)                 # born 1984: past the dose age before 1987
   expect_lt(shares[2], 0.5 * shares[4])      # born 1985: only those reaching it in 1987
 })
+
+test_that("IND cohorts too old for the toddler booster when both boosters start still reach the school-booster target", {
+  skip_if_slow()
+  # IND: the toddler (1 y 8 m) and school (5 y 6 m) DTP boosters both start in 2002; cohorts born 1997-99 were past
+  # the toddler age, so the school booster is their fourth dose
+  h <- run_immunity_history("IND", "diphtheria", R0 = 2.6, transmission_history = "reported_cases_only",
+                            reporting_fraction = 0.1, year_end = 2026, burn_in_years = 0, aggregate_age = FALSE,
+                            snapshot_years = 2010, keep_params = TRUE)
+  b <- h$params$history$boosters
+  expect_equal(b$age[1:2], c(1.667, 5.5), tolerance = 0.01)
+  for (cohort in 1997:1999) {
+    age <- 2009 - cohort
+    expect_lt(target(h, cohort, 4), 0.01)
+    expect_gt(target(h, cohort, 5), 0.3)
+    expect_lt(abs(with_dose(h, 2010, age, 4) - target(h, cohort, 5)), 0.01, label = paste("cohort", cohort))
+    expect_lt(with_dose(h, 2010, age, 5), 0.01)
+  }
+})

@@ -647,7 +647,9 @@ sia_stratum_coverage <- function(sia, rule = c("dynamice", "capped"), never_reac
 #' year of age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so the dose is
 #' split between those two age groups, each part at the coverage of the calendar year it reaches the age in, and the
 #' rates are solved cohort by cohort so that the cohort's coverage of every dose reaches its target, with each dose
-#' given only to holders of the one before (see [cohort_routine_rates()]); MCV1 at 9 months is given to a quarter of
+#' given only to holders of the one before (see [cohort_routine_rates()]). Doses are counted per person: each cohort
+#' is offered the doses in force when it reaches their ages, and the k-th of them moves people from k - 1 to k doses
+#' (a school booster for a cohort too old for a toddler booster that started the same year is its fourth dose); MCV1 at 9 months is given to a quarter of
 #' the cohort in its year of birth and three quarters in the year after. Dose 1 moves
 #' people out of the unvaccinated stratum. Dose `d > 1` moves people out of both strata of dose `d - 1`, at the rate
 #' that reproduces the coverage of dose `d` among those who have had dose `d - 1`.
@@ -704,7 +706,10 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
   } else if (n_doses > 0) {
     # cohort by cohort: a rate in age group a and year y reaches only the cohort born in y - a (see
     # cohort_routine_rates()); the coverage of each calendar year applies to the part of the cohort reaching the
-    # scheduled age in it
+    # scheduled age in it. Doses are counted per person: a cohort is offered the doses in force (coverage above 0)
+    # when it reaches each dose's age, in age order, and the k-th dose it is offered moves people from k - 1 to k
+    # doses, so a school booster given to a cohort that never had the toddler booster (it started later) is its
+    # fourth dose, with the four-dose protection and waning
     cumulative <- routine_coverage
     cumulative[, 1] <- adjust_coverage_odds(routine_coverage[, 1], coverage_accuracy)
     if (n_doses > 1) for (d in 2:n_doses) {
@@ -719,7 +724,10 @@ build_vaccination_rates <- function(routine_coverage, dose_ages, sia, years, n_v
       g0 <- floor(ages)
       targets <- rbind(cumulative[cbind(row_of(b + g0), seq_len(n_doses))],
                        cumulative[cbind(row_of(b + g0 + 1), seq_len(n_doses))])
-      if (all(targets == 0)) next
+      offered <- which(colSums(targets) > 0)
+      if (!length(offered)) next
+      targets <- targets[, offered, drop = FALSE]
+      ages <- ages[offered]
       key <- paste(c(signif(targets, 10), ages), collapse = ";")
       if (is.null(memo[[key]])) memo[[key]] <- cohort_routine_rates(targets, ages)
       r <- memo[[key]]

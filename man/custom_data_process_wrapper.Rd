@@ -15,7 +15,8 @@ custom_data_process_wrapper(
   aggregate_age = TRUE,
   new_age_breaks = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80,
     Inf),
-  transmission_history = c("circulating_years", "reported_cases_only"),
+  transmission_history = c("circulating_years", "reported_cases_only",
+    "transmission_only"),
   circulation_threshold = 2,
   reporting_fraction = 1,
   coverage_accuracy = 1,
@@ -77,7 +78,8 @@ custom_data_process_wrapper(
 
 \item{transmission_history}{The assumption about how reported cases relate to true infections over the
 historical period: `"circulating_years"` (default), `"reported_cases_only"` (the assumption 0.1.0 made: case
-reporting is complete). See the section below.}
+reporting is complete) or `"transmission_only"` (infections from the model alone, with importations). See the
+section below.}
 
 \item{circulation_threshold}{Under `"circulating_years"`, the reported cases per million people per year at or
 above which the disease is taken to be circulating. Default 2; 0 keeps transmission on throughout.}
@@ -247,6 +249,10 @@ chosen with `transmission_history`:
   at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.}
+  \item{`"transmission_only"`}{Infections come from the model alone. Transmission is on at `R0` in every year and
+  only `seed_floor` infections (importations) are introduced on the first day of each year; reported cases are
+  not seeded and `reporting_fraction` is not used. Reported cases are kept in the summary, so the reporting
+  fraction the run implies is reported cases over modelled infections.}
 }
 
 A year with no report is not a year with no cases. Missing years between two reported years take cases

@@ -1,6 +1,6 @@
 Package: PREVAIL
 Title: PRojection of Epidemics and VAccination Impact under Lapses in Coverage
-Version: 0.4.1
+Version: 0.5.0
 Authors@R: c(
     person(given = "Arran", 
            family = "Hamlet", 
@@ -55,7 +55,6 @@ LinkingTo:
     cpp11, 
     dust2, 
     monty
-RoxygenNote: 7.3.2
 Depends:
     R (>= 3.5)
 Suggests: 
@@ -66,3 +65,4 @@ VignetteBuilder: knitr
 URL: https://jameel-institute.github.io/PREVAIL/, https://github.com/jameel-institute/PREVAIL
 BugReports: https://github.com/jameel-institute/PREVAIL/issues
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

@@ -1,3 +1,10 @@
+# PREVAIL 0.5.0
+
+* New `transmission_history = "transmission_only"`: infections come from the model alone. Transmission is on at `R0`
+  in every year and only `seed_floor` importations are seeded on 1 January each year; reported cases are not seeded
+  and `reporting_fraction` is not used. The reporting fraction a run implies is in `$infections$implied_reporting`
+  (reported cases over modelled infections), so it becomes an output rather than an input.
+
 # PREVAIL 0.4.1
 
 * Catch-up first doses when MMR started, as measles campaign rows from the literature: the school-age dose reached

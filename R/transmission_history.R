@@ -21,6 +21,10 @@
 #'   at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
 #'   infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
 #'   This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.}
+#'   \item{`"transmission_only"`}{Infections come from the model alone. Transmission is on at `R0` in every year and
+#'   only `seed_floor` infections (importations) are introduced on the first day of each year; reported cases are
+#'   not seeded and `reporting_fraction` is not used. Reported cases are kept in the summary, so the reporting
+#'   fraction the run implies is reported cases over modelled infections.}
 #' }
 #'
 #' A year with no report is not a year with no cases. Missing years between two reported years take cases
@@ -56,7 +60,7 @@
 #'   on.
 #' @keywords internal
 build_transmission_history <- function(case_reports, population, years, R0, disease,
-                                       transmission_history = c("circulating_years", "reported_cases_only"),
+                                       transmission_history = c("circulating_years", "reported_cases_only", "transmission_only"),
                                        circulation_threshold = 2, reporting_fraction = 1, seed_floor = 10) {
 
   transmission_history <- match.arg(transmission_history)
@@ -97,6 +101,14 @@ build_transmission_history <- function(case_reports, population, years, R0, dise
     seeds <- infections_reported
     # one infection a day in the youngest age group until transmission is switched off, as in 0.1.0
     initial_daily_seed <- 1
+
+  } else if (transmission_history == "transmission_only") {
+
+    on <- rep(TRUE, n_years)
+    R0_out <- R0
+    tt_R0 <- 0
+    seeds <- rep(seed_floor, n_years)
+    initial_daily_seed <- 0
 
   } else {
 

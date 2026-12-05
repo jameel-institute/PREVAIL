@@ -24,7 +24,8 @@
 #' @param new_age_breaks Numeric vector; breakpoints for age group aggregation. Default is c(0, 5, ..., Inf).
 #' @param transmission_history The assumption about how reported cases relate to true infections over the
 #'   historical period: `"circulating_years"` (default), `"reported_cases_only"` (the assumption 0.1.0 made: case
-#'   reporting is complete). See the section below.
+#'   reporting is complete) or `"transmission_only"` (infections from the model alone, with importations). See the
+#'   section below.
 #' @param circulation_threshold Under `"circulating_years"`, the reported cases per million people per year at or
 #'   above which the disease is taken to be circulating. Default 2; 0 keeps transmission on throughout.
 #' @param reporting_fraction Share of infections that are reported, used to scale the seeded infections (reported
@@ -139,7 +140,7 @@ custom_data_process_wrapper <- function(
     WHO_seed_switch = TRUE,
     aggregate_age = TRUE,
     new_age_breaks = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, Inf),
-    transmission_history = c("circulating_years", "reported_cases_only"),
+    transmission_history = c("circulating_years", "reported_cases_only", "transmission_only"),
     circulation_threshold = 2,
     reporting_fraction = 1,
     coverage_accuracy = 1,

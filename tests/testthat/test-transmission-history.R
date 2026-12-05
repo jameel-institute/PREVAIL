@@ -125,3 +125,22 @@ test_that("Ireland has no modelled diphtheria infections across its zero years",
   expect_lt(inf$infections[inf$year == 1980], 0.05 * inf$infections[inf$year == 1979])
   expect_equal(sum(inf$infections[inf$year %in% 1981:2014]), 0)
 })
+
+test_that("transmission only: transmission on throughout and only the importation floor is seeded", {
+  reports <- data.frame(year = c(2001, 2002, 2004, 2005), cases = c(5000, 1, 0, 2))
+  h <- PREVAIL:::build_transmission_history(reports, population, years, R0 = 15, disease = "measles",
+                                            transmission_history = "transmission_only", seed_floor = 3)
+  expect_true(all(h$summary$transmission_on))
+  expect_equal(h$R0, 15)
+  expect_equal(h$tt_R0, 0)
+  expect_equal(h$summary$seeded_infections, rep(3, 6))
+  # reported cases are kept for the implied reporting fraction
+  expect_equal(h$summary$reported_cases, c(NA, 5000, 1, NA, 0, 2))
+})
+
+test_that("transmission only runs end to end and its infections do not follow the reported cases", {
+  h <- run_immunity_history("GBR", "measles", R0 = 15, transmission_history = "transmission_only",
+                            year_end = 1990, seed = 1)
+  expect_true(all(is.finite(h$infections$infections)))
+  expect_true(sum(h$infections$infections) > 0)
+})

@@ -41,7 +41,7 @@ data_load_process_wrapper <- function(
     WHO_seed_switch = TRUE,
     aggregate_age = TRUE,
     new_age_breaks = c(0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, Inf),
-    transmission_history = c("circulating_years", "reported_cases_only"),
+    transmission_history = c("circulating_years", "reported_cases_only", "transmission_only"),
     circulation_threshold = 2,
     reporting_fraction = 1,
     coverage_accuracy = 1,

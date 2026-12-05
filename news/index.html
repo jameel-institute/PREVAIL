@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.4.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,10 @@
       <small>Source: <a href="https://github.com/jameel-institute/PREVAIL/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.5.0" id="prevail-050">PREVAIL 0.5.0<a class="anchor" aria-label="anchor" href="#prevail-050"></a></h2>
+<ul><li>New <code>transmission_history = "transmission_only"</code>: infections come from the model alone. Transmission is on at <code>R0</code> in every year and only <code>seed_floor</code> importations are seeded on 1 January each year; reported cases are not seeded and <code>reporting_fraction</code> is not used. The reporting fraction a run implies is in <code>$infections$implied_reporting</code> (reported cases over modelled infections), so it becomes an output rather than an input.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.1" id="prevail-041">PREVAIL 0.4.1<a class="anchor" aria-label="anchor" href="#prevail-041"></a></h2>
 <ul><li>Catch-up first doses when MMR started, as measles campaign rows from the literature: the school-age dose reached older cohorts who never had a toddler MMR dose. Finland at 6 years in 1982-86 (cohorts 1976-80, 85%), Sweden at 12 in 1986-92 (cohorts 1974-80, 88%, continuing the 1982-85 rows) and Norway at 12 in 1983-93 (cohorts 1971-81, 90%), all low confidence. Each ends with the cohort before the first one the pre-report MCV2 rows reach, so no cohort gets the school dose twice. Denmark needs none: its 1987 single-dose offer to the 1974-86 cohorts is already in.</li>

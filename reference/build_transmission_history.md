@@ -13,7 +13,8 @@ build_transmission_history(
   years,
   R0,
   disease,
-  transmission_history = c("circulating_years", "reported_cases_only"),
+  transmission_history = c("circulating_years", "reported_cases_only",
+    "transmission_only"),
   circulation_threshold = 2,
   reporting_fraction = 1,
   seed_floor = 10
@@ -103,6 +104,15 @@ assumption, chosen with \`transmission_history\`:
   \`reporting_fraction\`), introduced on the first day of each year.
   This is the assumption PREVAIL 0.1.0 made, with \`reporting_fraction =
   1\`.
+
+- \`"transmission_only"\`:
+
+  Infections come from the model alone. Transmission is on at \`R0\` in
+  every year and only \`seed_floor\` infections (importations) are
+  introduced on the first day of each year; reported cases are not
+  seeded and \`reporting_fraction\` is not used. Reported cases are kept
+  in the summary, so the reporting fraction the run implies is reported
+  cases over modelled infections.
 
 A year with no report is not a year with no cases. Missing years between
 two reported years take cases interpolated linearly between them, and

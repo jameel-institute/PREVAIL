@@ -89,7 +89,13 @@ test_that("maternal protection months and measles dose-1 efficacy can be set", {
   expect_equal(gbr$history$vaccine_strata$long_term_protection[2], 0.97)
   one <- custom_data_process_wrapper("SDN", "measles", R0 = 15, year_end = 2000, measles_mcv1_efficacy = 0.75)
   expect_equal(one$history$vaccine_strata$short_term_protection[1], 0.75)
-  expect_equal(one$input_data$measles_mcv1_efficacy, c(0.75, 0.75))
+  expect_equal(one$input_data$mcv1_efficacy_9_11m, 0.75)
+  expect_equal(one$input_data$mcv1_efficacy_12m, 0.75)
+  expect_equal(nrow(as.data.frame(one$input_data)), 1)
+  expect_equal(gbr$input_data$mcv1_efficacy_12m, 0.8)
+  h <- run_immunity_history("GBR", "measles", R0 = 15, year_end = 1985, measles_mcv1_efficacy = c(0.7, 0.8),
+                            maternal_protection_months = 6, keep_params = TRUE)
+  expect_equal(h$params$input_data$year_end, 1985)
   expect_error(custom_data_process_wrapper("GBR", "measles", R0 = 15, year_end = 2000, measles_mcv1_efficacy = 1.2),
                "between 0 and 1")
   expect_error(custom_data_process_wrapper("GBR", "diphtheria", R0 = 2.6, year_end = 2000, measles_mcv1_efficacy = 0.8),

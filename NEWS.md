@@ -1,3 +1,9 @@
+# PREVAIL 0.6.1
+
+* `measles_mcv1_efficacy` is recorded in `input_data` as two numbers, `mcv1_efficacy_9_11m` and `mcv1_efficacy_12m`.
+  In 0.6.0 it was one field of length two, which made `input_data` two rows long and stopped `run_immunity_history()`
+  with "the condition has length > 1".
+
 # PREVAIL 0.6.0
 
 * New arguments `maternal_protection_months` (any disease, in place of the table's "age maternal protection ends") and

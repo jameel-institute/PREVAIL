@@ -1,5 +1,16 @@
 # Changelog
 
+## PREVAIL 0.6.0
+
+- New arguments `maternal_protection_months` (any disease, in place of
+  the table’s “age maternal protection ends”) and
+  `measles_mcv1_efficacy` (protection from a first measles dose at 9-11
+  months and at 12+ months, in place of 0.85 and 0.93), so that fits can
+  vary the two terms that Fu et al. (2026) fitted to measles serosurveys
+  with DynaMICE. Both are passed on by
+  [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
+  and recorded in `input_data`.
+
 ## PREVAIL 0.5.0
 
 - New `transmission_history = "transmission_only"`: infections come from

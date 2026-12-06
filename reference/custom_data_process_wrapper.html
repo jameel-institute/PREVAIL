@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,8 @@
 <span>  ap_history <span class="op">=</span> <span class="fu">PREVAIL</span><span class="fu">::</span><span class="va"><a href="pertussis_ap_history.html">pertussis_ap_history</a></span>,</span>
 <span>  ap_protection_odds <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  measles_waning_years <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  maternal_protection_months <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  measles_mcv1_efficacy <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  vaccine_duration_scale <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  long_term_protection_odds <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  infection_immunity_years <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -212,6 +214,16 @@ series and boosters). Default 1.</p></dd>
 <dd><p>Mean years of long-term measles vaccine protection, after one or two doses (the
 table's 500 by default, with waning off unless `vaccine_waning = "table"`). Giving a value turns measles waning
 on. Default `NULL`.</p></dd>
+
+
+<dt id="arg-maternal-protection-months">maternal_protection_months<a class="anchor" aria-label="anchor" href="#arg-maternal-protection-months"></a></dt>
+<dd><p>Months of maternal protection after birth, in place of the disease table's
+"age maternal protection ends" (measles 4, pertussis 2). Default `NULL` (the table).</p></dd>
+
+
+<dt id="arg-measles-mcv-efficacy">measles_mcv1_efficacy<a class="anchor" aria-label="anchor" href="#arg-measles-mcv-efficacy"></a></dt>
+<dd><p>Measles only: protection from a first dose given at 9-11 months and at 12 months or
+older (short- and long-term), in place of the table's 0.85 and 0.93; one number sets both. Default `NULL`.</p></dd>
 
 
 <dt id="arg-vaccine-duration-scale">vaccine_duration_scale<a class="anchor" aria-label="anchor" href="#arg-vaccine-duration-scale"></a></dt>

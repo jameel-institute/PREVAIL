@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,10 @@
       <small>Source: <a href="https://github.com/jameel-institute/PREVAIL/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="prevail-060">PREVAIL 0.6.0<a class="anchor" aria-label="anchor" href="#prevail-060"></a></h2>
+<ul><li>New arguments <code>maternal_protection_months</code> (any disease, in place of the table’s “age maternal protection ends”) and <code>measles_mcv1_efficacy</code> (protection from a first measles dose at 9-11 months and at 12+ months, in place of 0.85 and 0.93), so that fits can vary the two terms that Fu et al. (2026) fitted to measles serosurveys with DynaMICE. Both are passed on by <code><a href="../reference/run_immunity_history.html">run_immunity_history()</a></code> and recorded in <code>input_data</code>.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="prevail-050">PREVAIL 0.5.0<a class="anchor" aria-label="anchor" href="#prevail-050"></a></h2>
 <ul><li>New <code>transmission_history = "transmission_only"</code>: infections come from the model alone. Transmission is on at <code>R0</code> in every year and only <code>seed_floor</code> importations are seeded on 1 January each year; reported cases are not seeded and <code>reporting_fraction</code> is not used. The reporting fraction a run implies is in <code>$infections$implied_reporting</code> (reported cases over modelled infections), so it becomes an output rather than an input.</li>

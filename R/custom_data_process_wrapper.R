@@ -62,6 +62,10 @@
 #' @param measles_waning_years Mean years of long-term measles vaccine protection, after one or two doses (the
 #'   table's 500 by default, with waning off unless `vaccine_waning = "table"`). Giving a value turns measles waning
 #'   on. Default `NULL`.
+#' @param maternal_protection_months Months of maternal protection after birth, in place of the disease table's
+#'   "age maternal protection ends" (measles 4, pertussis 2). Default `NULL` (the table).
+#' @param measles_mcv1_efficacy Measles only: protection from a first dose given at 9-11 months and at 12 months or
+#'   older (short- and long-term), in place of the table's 0.85 and 0.93; one number sets both. Default `NULL`.
 #' @param sia_reach Who campaigns reach: `"dynamice"` (default), the rule of the DynaMICE measles model of VIMC
 #'   (doses at random among the target population except a never-reached share, `sia_never_reached`), or
 #'   `"capped"`, the rule of the previous version (coverage capped at `sia_max_coverage`, zero-dose children reached
@@ -153,6 +157,8 @@ custom_data_process_wrapper <- function(
     ap_history = PREVAIL::pertussis_ap_history,
     ap_protection_odds = 1,
     measles_waning_years = NULL,
+    maternal_protection_months = NULL,
+    measles_mcv1_efficacy = NULL,
     vaccine_duration_scale = 1,
     long_term_protection_odds = 1,
     infection_immunity_years = NULL,
@@ -264,6 +270,29 @@ custom_data_process_wrapper <- function(
     vp$value[vp$parameter == "long_term_waning"] <- measles_waning_years
     datasets$vaccine_parameters <- vp
     vaccine_waning <- "table"
+  }
+  if (!is.null(maternal_protection_months)) {
+    if (length(maternal_protection_months) != 1 || !is.finite(maternal_protection_months) || maternal_protection_months <= 0) {
+      stop("maternal_protection_months must be a single positive number")
+    }
+    dp <- as.data.frame(datasets$disease_parameters)
+    row <- dp$parameter == "age maternal protection ends"
+    dp$mean[row] <- maternal_protection_months
+    dp$unit[row] <- "months"
+    datasets$disease_parameters <- dp
+  }
+  if (!is.null(measles_mcv1_efficacy)) {
+    if (tolower(disease) != "measles") stop("measles_mcv1_efficacy is for measles only")
+    if (!length(measles_mcv1_efficacy) %in% 1:2 || any(!is.finite(measles_mcv1_efficacy)) ||
+        any(measles_mcv1_efficacy < 0 | measles_mcv1_efficacy > 1)) {
+      stop("measles_mcv1_efficacy must be one or two numbers between 0 and 1")
+    }
+    eff <- rep_len(measles_mcv1_efficacy, 2)
+    vp <- as.data.frame(datasets$vaccine_parameters)
+    prot <- vp$parameter %in% c("short_term_protection", "long_term_protection")
+    vp$value[prot & vp$vaccine == "MCV1 9-11 months"] <- eff[1]
+    vp$value[prot & vp$vaccine == "MCV1 12+ months"] <- eff[2]
+    datasets$vaccine_parameters <- vp
   }
 
   # ---- Prepare Inputs ----
@@ -462,6 +491,8 @@ custom_data_process_wrapper <- function(
     pertussis_by_cohort = !is.null(pertussis_tables),
     ap_protection_odds = ap_protection_odds,
     measles_waning_years = if (is.null(measles_waning_years)) NA_real_ else measles_waning_years,
+    maternal_protection_months = if (is.null(maternal_protection_months)) NA_real_ else maternal_protection_months,
+    measles_mcv1_efficacy = if (is.null(measles_mcv1_efficacy)) NA_real_ else rep_len(measles_mcv1_efficacy, 2),
     vaccine_duration_scale = vaccine_duration_scale,
     long_term_protection_odds = long_term_protection_odds,
     sia_reach = sia_reach,

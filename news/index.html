@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,11 @@
       <small>Source: <a href="https://github.com/jameel-institute/PREVAIL/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.1" id="prevail-061">PREVAIL 0.6.1<a class="anchor" aria-label="anchor" href="#prevail-061"></a></h2>
+<ul><li>
+<code>measles_mcv1_efficacy</code> is recorded in <code>input_data</code> as two numbers, <code>mcv1_efficacy_9_11m</code> and <code>mcv1_efficacy_12m</code>. In 0.6.0 it was one field of length two, which made <code>input_data</code> two rows long and stopped <code><a href="../reference/run_immunity_history.html">run_immunity_history()</a></code> with “the condition has length &gt; 1”.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="prevail-060">PREVAIL 0.6.0<a class="anchor" aria-label="anchor" href="#prevail-060"></a></h2>
 <ul><li>New arguments <code>maternal_protection_months</code> (any disease, in place of the table’s “age maternal protection ends”) and <code>measles_mcv1_efficacy</code> (protection from a first measles dose at 9-11 months and at 12+ months, in place of 0.85 and 0.93), so that fits can vary the two terms that Fu et al. (2026) fitted to measles serosurveys with DynaMICE. Both are passed on by <code><a href="../reference/run_immunity_history.html">run_immunity_history()</a></code> and recorded in <code>input_data</code>.</li>

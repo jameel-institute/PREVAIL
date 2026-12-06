@@ -29,6 +29,8 @@ custom_data_process_wrapper(
   ap_history = PREVAIL::pertussis_ap_history,
   ap_protection_odds = 1,
   measles_waning_years = NULL,
+  maternal_protection_months = NULL,
+  measles_mcv1_efficacy = NULL,
   vaccine_duration_scale = 1,
   long_term_protection_odds = 1,
   infection_immunity_years = NULL,
@@ -122,6 +124,12 @@ series and boosters). Default 1.}
 \item{measles_waning_years}{Mean years of long-term measles vaccine protection, after one or two doses (the
 table's 500 by default, with waning off unless `vaccine_waning = "table"`). Giving a value turns measles waning
 on. Default `NULL`.}
+
+\item{maternal_protection_months}{Months of maternal protection after birth, in place of the disease table's
+"age maternal protection ends" (measles 4, pertussis 2). Default `NULL` (the table).}
+
+\item{measles_mcv1_efficacy}{Measles only: protection from a first dose given at 9-11 months and at 12 months or
+older (short- and long-term), in place of the table's 0.85 and 0.93; one number sets both. Default `NULL`.}
 
 \item{vaccine_duration_scale}{Multiplier on every waning duration of vaccine protection in the vaccine parameter
 table (default 1). See [vaccine_strata_parameters()].}

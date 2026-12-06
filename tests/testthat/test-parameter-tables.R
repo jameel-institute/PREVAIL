@@ -70,3 +70,30 @@ test_that("a country's measles dose-1 protection follows its MCV1 age, and the v
   expect_equal(d$input_data$infection_immunity_years, 100)
   expect_equal(custom_data_process_wrapper("GBR", "diphtheria", R0 = 2.6, year_end = 2000)$input_data$infection_immunity_years, 50)
 })
+
+test_that("maternal protection months and measles dose-1 efficacy can be set", {
+  base <- custom_data_process_wrapper("GBR", "measles", R0 = 15, year_end = 2000, aggregate_age = FALSE)
+  expect_equal(base$age_maternal_protection_ends, 1)
+  expect_equal(base$protection_weight_rec, 4 / 12)
+  m <- custom_data_process_wrapper("GBR", "measles", R0 = 15, year_end = 2000, aggregate_age = FALSE,
+                                   maternal_protection_months = 9)
+  expect_equal(m$age_maternal_protection_ends, 1)
+  expect_equal(m$protection_weight_rec, 9 / 12)
+  expect_equal(m$input_data$maternal_protection_months, 9)
+  # dose 1 by MCV1 age (SDN 9 months, GBR 12 months); dose 2 unchanged
+  sdn <- custom_data_process_wrapper("SDN", "measles", R0 = 15, year_end = 2000, measles_mcv1_efficacy = c(0.7, 0.8))
+  gbr <- custom_data_process_wrapper("GBR", "measles", R0 = 15, year_end = 2000, measles_mcv1_efficacy = c(0.7, 0.8))
+  expect_equal(sdn$history$vaccine_strata$short_term_protection[1], 0.7)
+  expect_equal(gbr$history$vaccine_strata$short_term_protection[1], 0.8)
+  expect_equal(gbr$history$vaccine_strata$long_term_protection[1], 0.8)
+  expect_equal(gbr$history$vaccine_strata$long_term_protection[2], 0.97)
+  one <- custom_data_process_wrapper("SDN", "measles", R0 = 15, year_end = 2000, measles_mcv1_efficacy = 0.75)
+  expect_equal(one$history$vaccine_strata$short_term_protection[1], 0.75)
+  expect_equal(one$input_data$measles_mcv1_efficacy, c(0.75, 0.75))
+  expect_error(custom_data_process_wrapper("GBR", "measles", R0 = 15, year_end = 2000, measles_mcv1_efficacy = 1.2),
+               "between 0 and 1")
+  expect_error(custom_data_process_wrapper("GBR", "diphtheria", R0 = 2.6, year_end = 2000, measles_mcv1_efficacy = 0.8),
+               "measles only")
+  expect_error(custom_data_process_wrapper("GBR", "measles", R0 = 15, year_end = 2000, maternal_protection_months = 0),
+               "positive")
+})

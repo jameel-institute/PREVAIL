@@ -70,8 +70,8 @@ intro <- rbind(intro, data.frame(iso3 = dtp$iso3, disease = dtp$disease, introdu
 intro$dose <- 1L
 
 # ---- documented introduction of the second measles dose (MCV2) ----
-# Introduction rows (coverage 0) of MCV2 in measles_history.csv rated high or medium, and four years found since
-# (Finland, Ireland, France, New Zealand) in mcv2_introduction_years.csv. Without them MCV2 starts at WUENIC's first
+# Introduction rows (coverage 0) of MCV2 in measles_history.csv rated high or medium, and five years found since
+# (Finland, Ireland, France, New Zealand, Greece) in mcv2_introduction_years.csv. Without them MCV2 starts at WUENIC's first
 # MCV2 year (2000 or later), 10-30 years after the dose was introduced in many high-income countries.
 mh <- read.csv("data-raw/measles_history.csv", stringsAsFactors = FALSE)
 mcv2 <- mh[mh$antigen == "MCV2" & mh$coverage_pct %in% c("0", 0) & mh$confidence %in% c("high", "medium"), ]

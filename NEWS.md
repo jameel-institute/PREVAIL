@@ -1,3 +1,8 @@
+# PREVAIL 0.6.2
+
+* Greece has a documented second-dose measles (MCV2) introduction year, 1991 (Georgakopoulou et al. 2018), so its MCV2 rises
+  linearly over five years to the first WUENIC value instead of starting at 0 until 2007 (`data-raw/mcv2_introduction_years.csv`).
+
 # PREVAIL 0.6.1
 
 * `measles_mcv1_efficacy` is recorded in `input_data` as two numbers, `mcv1_efficacy_9_11m` and `mcv1_efficacy_12m`.

@@ -703,6 +703,91 @@ run_immunity_ensemble <- function(iso, disease, R0, coverage_accuracy = 1, seeds
   out
 }
 
+#' Run an Ensemble of Histories from Posterior Draws
+#'
+#' The same as [run_immunity_ensemble()], but each world is one row of a data frame of parameter draws rather than
+#' one cell of a grid. This is how an ensemble is built from the posterior of a fit: every draw is run as its own
+#' world and carries the posterior weight of that draw, so the spread across worlds is the posterior uncertainty
+#' rather than a set of assumed values.
+#'
+#' Any column of `draws` whose name is an argument of [run_immunity_history()], or one of the model parameters it
+#' passes on (for example `mcv2_reach`, `maternal_protection_months` or `measles_mcv1_efficacy`), is passed for that
+#' world. Arguments that are the same in every world (`year_end`, `transmission_history` and so on) go in `...`.
+#'
+#' Weights are taken from the `weight` column and normalised to sum to one. A draw may appear more than once, so an
+#' unweighted posterior sample can be passed with `weight = 1` throughout.
+#'
+#' @param iso,disease Country and disease.
+#' @param draws A data frame with one row per world. Needs an `R0` column and a `weight` column; every other column
+#'   is passed to [run_immunity_history()] as that world's value for the argument of the same name.
+#' @param cores Number of worlds to run in parallel (uses `parallel::mclapply()`; not available on Windows).
+#' @param ... Further arguments passed to [run_immunity_history()], the same in every world.
+#'
+#' @return A list of class `prevail_immunity_ensemble`, exactly as [run_immunity_ensemble()] returns, so it can be
+#'   written out with [write_immunity_json()]. `grid` holds the columns of `draws` together with each world's
+#'   summary.
+#'
+#' @examples
+#' \dontrun{
+#' draws <- data.frame(R0 = c(12.4, 15.1, 17.8), coverage_accuracy = c(0.8, 1.1, 0.9),
+#'                     weight = c(0.2, 0.5, 0.3))
+#' ens <- run_immunity_draws("GBR", "measles", draws, year_end = 2025)
+#' write_immunity_json(ens, "GBR_measles.json")
+#' }
+#' @export
+run_immunity_draws <- function(iso, disease, draws, cores = 1, ...) {
+
+  # the draws have to say both what to run and how much each world counts for
+  draws <- as.data.frame(draws)
+  if (!nrow(draws)) stop("draws has no rows")
+  if (!all(c("R0", "weight") %in% names(draws))) stop("draws needs an R0 column and a weight column")
+  if (anyNA(draws$weight) || any(draws$weight < 0) || sum(draws$weight) <= 0) {
+    stop("weight must be non-negative, not missing, and not all zero")
+  }
+
+  # normalise once here so the worlds carry posterior weights that sum to one
+  draws$weight <- draws$weight / sum(draws$weight)
+
+  # every column other than the weight is an argument for that world's run
+  par_names <- setdiff(names(draws), "weight")
+  fixed <- list(...)
+  clash <- intersect(par_names, names(fixed))
+  if (length(clash)) stop("these are set both in draws and in ...: ", paste(clash, collapse = ", "))
+
+  run_one <- function(i) {
+    # the row's parameters, as a plain list, plus everything that is the same in every world
+    args <- c(list(iso = iso, disease = disease), as.list(draws[i, par_names, drop = FALSE]), fixed)
+    world <- do.call(run_immunity_history, args)
+    world$weight <- draws$weight[i]
+    world
+  }
+  worlds <- if (cores > 1 && .Platform$OS.type != "windows") {
+    parallel::mclapply(seq_len(nrow(draws)), run_one, mc.cores = cores)
+  } else {
+    lapply(seq_len(nrow(draws)), run_one)
+  }
+  failed <- vapply(worlds, inherits, logical(1), what = "try-error")
+  if (any(failed)) stop("A historical run failed: ", as.character(worlds[[which(failed)[1]]]))
+
+  # carry each world's headline summary alongside the draw that produced it
+  grid <- draws
+  grid$reff <- vapply(worlds, function(w) w$summary$reff, numeric(1))
+  grid$susceptible <- vapply(worlds, function(w) w$summary$susceptible, numeric(1))
+  grid$vaccinated <- vapply(worlds, function(w) w$summary$vaccinated, numeric(1))
+  grid$population <- vapply(worlds, function(w) w$summary$population, numeric(1))
+  grid$infected <- vapply(worlds, function(w) w$summary$infected, numeric(1))
+
+  out <- list(
+    iso = iso,
+    disease = disease,
+    worlds = worlds,
+    grid = grid,
+    diagnostics = ensemble_diagnostics(worlds)
+  )
+  class(out) <- "prevail_immunity_ensemble"
+  out
+}
+
 #' Weighted Quantile
 #'
 #' @param x Values.

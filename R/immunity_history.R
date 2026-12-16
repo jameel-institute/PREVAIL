@@ -724,7 +724,8 @@ run_immunity_ensemble <- function(iso, disease, R0, coverage_accuracy = 1, seeds
 #'
 #' @param iso,disease Country and disease.
 #' @param draws A data frame with one row per world. Needs an `R0` column and a `weight` column; every other column
-#'   is passed to [run_immunity_history()] as that world's value for the argument of the same name.
+#'   is passed to [run_immunity_history()] as that world's value for the argument of the same name. An argument that
+#'   takes more than one number, such as `measles_mcv1_efficacy`, goes in a list column holding one vector per world.
 #' @param cores Number of worlds to run in parallel (uses `parallel::mclapply()`; not available on Windows).
 #' @param ... Further arguments passed to [run_immunity_history()], the same in every world.
 #'
@@ -760,8 +761,17 @@ run_immunity_draws <- function(iso, disease, draws, cores = 1, ...) {
   if (length(clash)) stop("these are set both in draws and in ...: ", paste(clash, collapse = ", "))
 
   run_one <- function(i) {
-    # the row's parameters, as a plain list, plus everything that is the same in every world
-    args <- c(list(iso = iso, disease = disease), as.list(draws[i, par_names, drop = FALSE]), fixed)
+
+    # the row's parameters, as a plain list, plus everything that is the same in every world. A list column
+    # holds one vector per world, for parameters that are not a single number (measles first-dose take, say,
+    # which is one value for a dose at 9 to 11 months and another from 12 months), so unwrap it to that vector
+    # rather than passing the length-one list around it
+    row <- lapply(par_names, function(nm) {
+      v <- draws[[nm]][[i]]
+      if (is.list(v)) unlist(v, use.names = FALSE) else v
+    })
+    names(row) <- par_names
+    args <- c(list(iso = iso, disease = disease), row, fixed)
     world <- do.call(run_immunity_history, args)
     world$weight <- draws$weight[i]
     world

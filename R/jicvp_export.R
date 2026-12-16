@@ -1,0 +1,324 @@
+#' Last Slice of a Parameter Along its Final (Time) Dimension
+#'
+#' Several model parameters (births, deaths, migration, the population) are stored by year as the last dimension of
+#' an array. This returns the final year, flattened, with the first dimension varying fastest.
+#'
+#' @param a An array or matrix whose last dimension is time.
+#' @return A numeric vector.
+#' @keywords internal
+last_time_slice <- function(a) {
+
+  # an array that has no time dimension is already the final value
+  d <- dim(a)
+  if (is.null(d)) return(as.numeric(a))
+
+  # fold every dimension but the last into rows, then keep the last column
+  k <- length(d)
+  as.numeric(matrix(a, nrow = prod(d[-k]), ncol = d[k])[, d[k]])
+}
+
+#' Model Parameters a Projection Needs besides the State
+#'
+#' Collects, from a parameter list made by [custom_data_process_wrapper()], the scenario-independent parameters the
+#' model needs to carry a state forward: natural history, contact matrix, vaccine protection and waning, ageing and
+#' demography. Anything that changes by year is taken at its final value, because a projection from the end of the
+#' history carries the final year forward. Arrays over age group and vaccination stratum are flattened with the age
+#' group varying fastest.
+#'
+#' @param params Parameter list from [custom_data_process_wrapper()].
+#' @return A named list in the order of the JICVP web tool's form assets, see [write_jicvp_form_asset()].
+#' @keywords internal
+jicvp_form_params <- function(params) {
+
+  # a flat numeric vector, kept as an array in JSON even when it has length one
+  flat <- function(a) as.numeric(as.vector(a))
+
+  # waning is stored by age group and stratum, but only ever varies by stratum: take the first age group
+  by_stratum <- function(a) {
+    if (is.null(dim(a))) flat(a) else flat(matrix(a, nrow = params$n_age)[1, ])
+  }
+
+  list(
+    n_age = params$n_age,
+    n_vacc = params$n_vacc,
+    n_risk = params$n_risk,
+
+    # natural history
+    incubation_rate = params$incubation_rate,
+    recovery_rate = params$recovery_rate,
+    natural_immunity_waning = params$natural_immunity_waning,
+    prop_severe = flat(params$prop_severe),
+    severe_recovery_rate = params$severe_recovery_rate,
+    cfr_normal = flat(params$cfr_normal),
+    cfr_severe = flat(params$cfr_severe),
+    prop_complications = flat(params$prop_complications),
+
+    # who mixes with whom, and how well vaccine protects
+    contact_matrix = flat(params$contact_matrix),
+    age_vaccination_beta_modifier = flat(params$age_vaccination_beta_modifier),
+
+    # demography in the final year, constant from here on (hence a single time point at day 0)
+    crude_death = last_time_slice(params$crude_death),
+    no_death_changes = 1,
+    tt_death_changes = 0,
+    crude_birth = last_time_slice(params$crude_birth),
+    no_birth_changes = 1,
+    tt_birth_changes = 0,
+    repro_low = params$repro_low,
+    repro_high = params$repro_high,
+    repro_weight = last_time_slice(params$repro_weight),
+    simp_birth_death = params$simp_birth_death,
+    aging_rate = flat(params$aging_rate),
+    age_maternal_protection_ends = params$age_maternal_protection_ends,
+    protection_weight_vacc = params$protection_weight_vacc,
+    protection_weight_rec = params$protection_weight_rec,
+    no_migration_changes = 1,
+    tt_migration = 0,
+    migration_in_number = last_time_slice(params$migration_in_number),
+    migration_distribution_values = last_time_slice(params$migration_distribution_values),
+
+    # waning out of each vaccination stratum
+    short_term_waning = by_stratum(params$short_term_waning),
+    long_term_waning = by_stratum(params$long_term_waning)
+  )
+}
+
+#' Put a History or an Ensemble in the Form the Exporters Expect
+#'
+#' @param x A `prevail_immunity_history` or `prevail_immunity_ensemble`.
+#' @return A `prevail_immunity_ensemble` (a single history becomes an ensemble of one world with weight 1).
+#' @keywords internal
+as_immunity_ensemble <- function(x) {
+
+  # a single history is an ensemble of one world
+  if (inherits(x, "prevail_immunity_history")) {
+    if (is.null(x$weight)) x$weight <- 1
+    x <- structure(list(iso = x$iso, disease = x$disease, worlds = list(x)), class = "prevail_immunity_ensemble")
+  }
+  if (!inherits(x, "prevail_immunity_ensemble")) {
+    stop("x must come from run_immunity_history(), run_immunity_ensemble() or run_immunity_draws()")
+  }
+  x
+}
+
+#' Write Present-Day Immunity as a JICVP Inputs File
+#'
+#' Writes the result of [run_immunity_history()], [run_immunity_ensemble()] or [run_immunity_draws()] as the
+#' `version: 2` inputs file read by the JICVP web tool (`site/inputs/<ISO>_<disease>.json`): the starting immunity of
+#' each plausible world and the routine vaccination to carry forward. It is the same information as
+#' [write_immunity_json()], in the layout the tool reads. Pair it with [write_jicvp_form_asset()], which writes the
+#' model parameters.
+#'
+#' @section Layout:
+#' State vectors are flat, with `k = age + n_age * stratum` (age group fastest, 0-based), of length
+#' `n_age * n_vacc * n_risk` with `n_risk = 1`. Stratum 0 is unvaccinated; dose `d` has a long-term stratum `2d - 1`
+#' and a short-term stratum `2d` (in the `vaccine` block they are numbered from 1). `S0` is the susceptible
+#' compartment (including the vaccinated who are protected), `Rpop0` the recovered and `I0` the exposed and infectious
+#' together, each in whole people (integers). Their sum differs from `population` by a few people because each is
+#' rounded on its own.
+#'
+#' \describe{
+#'   \item{`iso`, `disease`, `version`, `year_start`}{Country and disease, the format version (2) and the year the
+#'   state refers to (its first day): where a projection starts.}
+#'   \item{`dims`, `age_breaks`}{`n_age`, `n_vacc`, `n_risk` (always 1); lower bounds of the age groups separated by
+#'   semicolons.}
+#'   \item{`routine`}{`vaccine`: the first dose, for display; `year`: the year of the latest reported coverage;
+#'   `coverage`: that coverage by dose; `age_groups`: the age group (from 0) each dose is given in; `dose1_age`:
+#'   that of the first dose; `later`: daily probabilities of vaccination for doses 2 and later, flat over age group
+#'   and stratum. They do not depend on the coverage accuracy in PREVAIL, which acts on the first dose only; the tool
+#'   multiplies them by each world's `accuracy` all the same. It is non-zero only at the age group of dose `d` in the two strata of
+#'   dose `d - 1`, the people who can move on to dose `d`. The first dose is zero here, because the tool works dose 1
+#'   out from `coverage` itself.}
+#'   \item{`circulating`}{`now`, `last_year`, `threshold_per_million`: whether the disease is taken to be circulating
+#'   in the final year, the last year it was, and the reported-case threshold used to decide.}
+#'   \item{`vaccine`}{For each dose: `dose`, and for `short` and `long`: `stratum` (from 1), `protection` and `years`
+#'   (mean time before waning, `null` if protection does not wane). Shown on the methods page and checked against the
+#'   form asset.}
+#'   \item{`seed_age_weights`}{Share of the population in each age group, used to place introduced infections by
+#'   age.}
+#'   \item{`worlds`}{One entry per world, in the order of the ensemble: `R0`, `accuracy` (coverage accuracy, which the
+#'   tool applies to the routine rates), `seed`, `w` (weight; sums to one), `reff`, `susc`, `vacc`, `population`,
+#'   `infected`, `S0`, `Rpop0` and `I0`. `reff` is the dominant eigenvalue of the next-generation matrix
+#'   `R0 * e_i * C[i, j]` with `e_i = sum_v S[i, v] (1 - m_v)^2 / N_i` (the tool's own definition, without maternal
+#'   protection), `susc` the share of the population that is effectively susceptible, `vacc` the share in a
+#'   vaccinated stratum, and `infected` the number currently exposed or infectious.}
+#' }
+#'
+#' The tool picks a world by its weight and, when a scenario fixes `R0` or the coverage accuracy, only among worlds
+#' with exactly that value. An ensemble of posterior draws, whose values are continuous, cannot be filtered that way.
+#'
+#' @param x A `prevail_immunity_history` or `prevail_immunity_ensemble` object. All worlds must have the same
+#'   dimensions and `n_risk = 1`.
+#' @param file Path of the JSON file to write. If `NULL` the JSON is returned as a string instead.
+#' @param digits Significant digits for non-integer numbers. Default 6.
+#'
+#' @return The JSON string if `file` is `NULL`, otherwise the list that was written (invisibly).
+#' @seealso [write_jicvp_form_asset()], [write_immunity_json()]
+#' @examples
+#' \dontrun{
+#' ens <- run_immunity_ensemble("GBR", "measles", R0 = c(12, 15, 18), coverage_accuracy = c(0.7, 1, 1.4),
+#'                              year_end = 2025)
+#' write_jicvp_inputs(ens, "GBR_measles.json")
+#' write_jicvp_form_asset(ens, "gbr__measles.json")
+#' }
+#' @export
+write_jicvp_inputs <- function(x, file = NULL, digits = 6) {
+
+  x <- as_immunity_ensemble(x)
+  first <- x$worlds[[1]]
+  n_age <- first$dims$n_age
+  n_vacc <- first$dims$n_vacc
+  if (first$dims$n_risk != 1) stop("the JICVP tool has no risk groups: n_risk must be 1")
+
+  # every world has to share the layout, or the flat vectors would mean different things
+  same_dims <- vapply(x$worlds, function(w) identical(unlist(w$dims), unlist(first$dims)), logical(1))
+  if (!all(same_dims)) stop("all worlds must have the same dimensions")
+
+  # whole people, kept as an array in JSON even if there is only one element
+  count <- function(a) I(as.integer(round(as.vector(a))))
+
+  # weights sum to one, in the order of the ensemble (which fixes the order the tool samples worlds in)
+  weights <- vapply(x$worlds, function(w) w$weight, numeric(1))
+  weights <- weights / sum(weights)
+
+  # ---- routine vaccination ----
+  # the final year's daily vaccination probabilities (age group by stratum), from the world whose coverage accuracy is
+  # nearest 1. The coverage accuracy only moves the odds of the first dose in PREVAIL: the rates for later doses follow
+  # the coverage of the dose before them and are the same in every world, so they need no rescaling here
+  accuracy <- vapply(x$worlds, function(w) w$assumptions$coverage_accuracy, numeric(1))
+  reference <- x$worlds[[which.min(abs(log(accuracy)))]]
+  rates <- matrix(reference$inputs$vaccination_rates, nrow = n_age, ncol = n_vacc)
+
+  # age group (counted from 0) in which each dose is given
+  dose_age <- first$inputs$dose_age_group - 1
+  n_dose <- length(dose_age)
+
+  # `later` holds the rates for doses 2 and on only: dose d is given in age group dose_age[d] to those in the two
+  # strata of dose d - 1, which are strata 2d - 3 and 2d - 2 counted from 0 (columns 2d - 2 and 2d - 1 of `rates`).
+  # Everything else, including the first dose, is left at zero: the tool works the first dose out from the coverage,
+  # and campaigns are not carried forward
+  later <- matrix(0, nrow = n_age, ncol = n_vacc)
+  for (d in seq_len(n_dose)[-1]) {
+    cols <- c(2 * d - 2, 2 * d - 1)
+    cols <- cols[cols <= n_vacc]
+    later[dose_age[d] + 1, cols] <- rates[dose_age[d] + 1, cols]
+  }
+
+  # ---- vaccines ----
+  # protection and mean time to waning by dose, with strata counted from 1 as in the form asset
+  strata <- first$inputs$vaccine_strata
+  null_if_na <- function(v) if (is.na(v) || is.infinite(v)) NULL else v
+  vaccine <- lapply(seq_len(nrow(strata)), function(i) {
+    list(
+      dose = strata$dose[i],
+      short = list(stratum = strata$short_stratum[i], protection = strata$short_term_protection[i],
+                   years = null_if_na(strata$short_term_waning_years[i])),
+      long = list(stratum = strata$long_stratum[i], protection = strata$long_term_protection[i],
+                  years = null_if_na(strata$long_term_waning_years[i]))
+    )
+  })
+
+  # the label of the first dose, which is all the tool shows of it
+  first_dose <- if (tolower(x$disease) == "measles") "MCV1" else "DTPCV1"
+
+  # ---- worlds ----
+  worlds <- lapply(seq_along(x$worlds), function(i) {
+    w <- x$worlds[[i]]
+    comp <- w$state$compartments
+
+    # susceptible people by age group and stratum, and everyone by age group, from the unrounded compartments
+    S <- collapse_risk(comp$S)
+    N <- rowSums(S + collapse_risk(comp$E) + collapse_risk(comp$I) + collapse_risk(comp$Is) +
+                   collapse_risk(comp$R) + collapse_risk(comp$Rc))
+
+    # effective reproduction number as the tool defines it (no maternal protection)
+    reff <- effective_reproduction_number(S, N, w$inputs$protection, w$inputs$contact_matrix, w$R0)
+
+    list(
+      R0 = w$R0,
+      accuracy = w$assumptions$coverage_accuracy,
+      seed = w$seed,
+      w = weights[i],
+      reff = reff,
+      susc = w$summary$susceptible,
+      vacc = w$summary$vaccinated,
+      population = round(w$summary$population),
+      infected = round(w$summary$infected),
+      S0 = count(w$state$S0),
+      Rpop0 = count(w$state$Rpop0),
+      I0 = count(w$state$I0)
+    )
+  })
+
+  out <- list(
+    iso = x$iso,
+    disease = x$disease,
+    version = 2,
+    year_start = first$year_end,
+    dims = first$dims,
+    age_breaks = first$age_breaks,
+    routine = list(
+      vaccine = first_dose,
+      year = first$inputs$routine_coverage_year,
+      coverage = I(first$inputs$routine_coverage),
+      age_groups = I(dose_age),
+      dose1_age = dose_age[1],
+      later = I(as.numeric(as.vector(later)))
+    ),
+    circulating = list(
+      now = first$inputs$circulating_now,
+      last_year = null_if_na(first$inputs$last_circulating_year),
+      threshold_per_million = first$assumptions$circulation_threshold
+    ),
+    vaccine = vaccine,
+    seed_age_weights = I(first$inputs$age_distribution),
+    worlds = worlds
+  )
+
+  json <- jsonlite::toJSON(out, auto_unbox = TRUE, digits = I(digits), null = "null", na = "null", pretty = FALSE)
+  if (is.null(file)) return(json)
+  writeLines(json, file)
+  invisible(out)
+}
+
+#' Write the Model Parameters as a JICVP Form Asset
+#'
+#' Writes the scenario-independent model parameters of a history or ensemble as the JSON file the JICVP web tool
+#' keeps beside each inputs file (`stores/prevail/formAssets/<iso lowercase>__<disease>.json`): natural history, the
+#' contact matrix, vaccine protection and waning, ageing, births, deaths and migration. They are the parameters
+#' [run_immunity_history()] ended the run with, so the projection continues the model that built the state, with each
+#' year-by-year input held at its final value. The vaccine protection and waning here must agree with the `vaccine`
+#' block of [write_jicvp_inputs()].
+#'
+#' Arrays over age group and stratum are flat with the age group varying fastest. The case fatality arrays are those
+#' the history was run with, which are zero (deaths from disease are not part of the history).
+#'
+#' @param x A `prevail_immunity_history` or `prevail_immunity_ensemble` object. The parameters are the same in every
+#'   world, so those of the first are written.
+#' @param file Path of the JSON file to write. If `NULL` the JSON is returned as a string instead.
+#'
+#' @return The JSON string if `file` is `NULL`, otherwise the list that was written (invisibly).
+#' @seealso [write_jicvp_inputs()]
+#' @export
+write_jicvp_form_asset <- function(x, file = NULL) {
+
+  x <- as_immunity_ensemble(x)
+  first <- x$worlds[[1]]
+
+  # the parameters are kept with every history; a run that kept its full parameter list can be unpacked directly
+  form <- first$form
+  if (is.null(form) && !is.null(first$params)) form <- jicvp_form_params(first$params)
+  if (is.null(form)) stop("this history carries no model parameters: re-run it with the current run_immunity_history()")
+
+  # the scalar parameters stay single numbers; every other element is an array in JSON, even with one element
+  scalars <- c("n_age", "n_vacc", "n_risk", "incubation_rate", "recovery_rate", "natural_immunity_waning",
+               "severe_recovery_rate", "no_death_changes", "no_birth_changes", "repro_low", "repro_high",
+               "simp_birth_death", "age_maternal_protection_ends", "protection_weight_vacc", "protection_weight_rec",
+               "no_migration_changes")
+  for (n in setdiff(names(form), scalars)) form[[n]] <- I(form[[n]])
+
+  json <- jsonlite::toJSON(form, auto_unbox = TRUE, digits = NA, null = "null", na = "null", pretty = FALSE)
+  if (is.null(file)) return(json)
+  writeLines(json, file)
+  invisible(form)
+}

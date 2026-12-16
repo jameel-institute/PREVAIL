@@ -273,6 +273,8 @@ summarise_immunity <- function(state, params, R0) {
 #'   \item{`inputs`}{Routine coverage and age group by dose in the final year, the final year's vaccination rates,
 #'   protection and waning by stratum, whether the disease is taken to be circulating now, and the age distribution
 #'   of the population.}
+#'   \item{`form`}{The model parameters a projection needs besides the state (natural history, demography, contact
+#'   matrix, protection and waning), as they stand in the final year; see [write_jicvp_form_asset()].}
 #' }
 #'
 #' @examples
@@ -486,7 +488,10 @@ run_immunity_history <- function(iso, disease, R0,
       age_distribution = pop_by_age / sum(pop_by_age),
       contact_matrix = params$contact_matrix,
       protection = collapse_risk(params$age_vaccination_beta_modifier, mean)
-    )
+    ),
+    # the model parameters a projection needs besides the state, as they stand in the final year (see
+    # write_jicvp_form_asset())
+    form = jicvp_form_params(params)
   )
   if (keep_params) out$params <- params
   class(out) <- "prevail_immunity_history"

@@ -83,6 +83,208 @@ jicvp_form_params <- function(params) {
   )
 }
 
+#' Which Wider Age Band Each Age Group Falls In
+#'
+#' Works out, from a history's own age breaks, which of a set of wider age bands each of its age groups belongs to.
+#' The bands have to be built out of whole age groups, so that no age group is split between two of them.
+#'
+#' @param age_breaks The history's `age_breaks`: lower bounds separated by semicolons and ending in `Inf` for a run
+#'   in age bands, or one entry per age group for a run at single years of age, where the groups are ages 0 to 100.
+#' @param n_src How many age groups the history has, which says which of the two `age_breaks` is.
+#' @param lower Lower bounds of the target bands, for example `seq(0, 80, by = 5)` for the JICVP tool's 17 bands.
+#'
+#' @return A list with `group` (the band each age group falls in), `n_band`, `n_src`, `breaks` (the new age break
+#'   string), `width` and `src_width` (the width in years of each band and of each age group, the open-ended last
+#'   one running to 101 as the model's do; see [model_aging_rate()]) and `indicator`, a band-by-age-group matrix of
+#'   ones and zeros that does the summing.
+#' @keywords internal
+jicvp_age_bands <- function(age_breaks, n_src, lower) {
+
+  # where each of the history's age groups starts. A run in age bands lists their lower bounds and a closing Inf; a
+  # run at single years of age lists one entry per group, which are ages 0 to 100
+  src <- as.numeric(strsplit(age_breaks, ";", fixed = TRUE)[[1]])
+  src_lower <- if (length(src) == n_src + 1) src[-length(src)] else seq_len(n_src) - 1
+  if (length(src_lower) != n_src) stop("age_breaks does not describe ", n_src, " age groups")
+
+  # a band that began part way through an age group would have to split it, which the counts cannot do
+  lower <- sort(unique(as.numeric(lower)))
+  if (lower[1] != src_lower[1]) {
+    stop("the first age band must start at the first age group (age ", src_lower[1], ")")
+  }
+  if (!all(lower %in% src_lower)) stop("every age band must begin where one of the history's age groups begins")
+
+  # each age group joins the last band that starts at or below it
+  group <- findInterval(src_lower, lower)
+  n_band <- length(lower)
+
+  # a band-by-age-group matrix of ones and zeros: multiplying by it adds the age groups of each band together
+  indicator <- matrix(0, n_band, n_src)
+  indicator[cbind(group, seq_len(n_src))] <- 1
+
+  list(group = group, n_band = n_band, n_src = n_src,
+       breaks = paste(c(lower, "Inf"), collapse = ";"),
+       width = diff(c(lower, 101)), src_width = diff(c(src_lower, 101)),
+       indicator = indicator)
+}
+
+#' Collapse a History or Ensemble onto Wider Age Bands
+#'
+#' Rewrites every world of an ensemble at a coarser age resolution, so that a state fitted at single years of age can
+#' be written out on the age bands the JICVP web tool expects without running the model again at the coarser
+#' resolution (which would change the dynamics, and so the immunity the tool shows). Only what
+#' [write_jicvp_inputs()] and [write_jicvp_form_asset()] read is collapsed: the dimensions and age breaks, the state
+#' and its compartments, the routine vaccination inputs and the model parameters in `form`. The diagnostics a world
+#' carries for its own sake (`summary`, `by_age`, `coverage`, the infection series) are left at the resolution they
+#' were produced at.
+#'
+#' Each quantity is collapsed by what it means in the model:
+#' \describe{
+#'   \item{Counts}{The compartments, the state, migration numbers and the age distribution are numbers of people
+#'   (or shares of them), so they add up within a band.}
+#'   \item{Contacts}{`contact_matrix[i, j]` is the contacts a day one person of age `i` makes with people of age `j`
+#'   (the model's `lambda_contact`). Contacts with a band are all of its ages' contacts together, so the columns
+#'   add up; the contacts of a band are those of an average person in it, so the rows take a population-weighted
+#'   mean. The result is scaled back to a dominant eigenvalue of one, the convention that makes the model's
+#'   \eqn{\beta = R_0 / D} reproduce `R0` (see [normalise_contact_matrix()]).}
+#'   \item{Rates and shares}{Vaccine protection, case fatality, severity, complications, deaths and births are per
+#'   person, so they take a mean weighted by the people they apply to: by age group and stratum where they differ by
+#'   stratum, by the reproductive population for births, and by the age group's population otherwise.}
+#'   \item{Vaccination rates}{A daily probability of vaccination competes with ageing out of the age group, so what
+#'   it is worth is the share vaccinated while passing through it. Those shares combine over the age groups of a
+#'   band and the total goes back to a daily rate at the band's own, slower ageing (see
+#'   [coverage_to_daily_rate()]), which keeps the coverage each dose achieves.}
+#'   \item{Ageing}{People leave a band after its width in years, not after one year, so the ageing rate is the
+#'   reciprocal of the band width (see [model_aging_rate()]).}
+#'   \item{Age indices}{The reproductive age bounds, the age at which maternal protection ends and the age group
+#'   each dose is given in point at an age group, so they move to the band that contains it. A band is wider than
+#'   an age group, so maternal protection then covers the whole of its band, exactly as it does in a run at these
+#'   bands (see [calc_aging_and_repro()]).}
+#' }
+#'
+#' @param x A `prevail_immunity_ensemble` (see [as_immunity_ensemble()]).
+#' @param lower Lower bounds of the target age bands.
+#' @return The ensemble, with every world collapsed onto the bands.
+#' @keywords internal
+collapse_jicvp_ages <- function(x, lower) {
+  x$worlds <- lapply(x$worlds, collapse_jicvp_world, lower = lower)
+  x
+}
+
+#' Collapse One World onto Wider Age Bands
+#'
+#' @param w A `prevail_immunity_history`.
+#' @param lower Lower bounds of the target age bands.
+#' @return The world, collapsed; see [collapse_jicvp_ages()].
+#' @keywords internal
+collapse_jicvp_world <- function(w, lower) {
+
+  if (w$dims$n_risk != 1) stop("collapsing age groups is only set up for a single risk group")
+  bands <- jicvp_age_bands(w$age_breaks, w$dims$n_age, lower)
+  A <- bands$indicator
+  n_src <- bands$n_src
+  n_band <- bands$n_band
+
+  # counts add up within a band: fold everything past the age group into columns, add the age groups of each band
+  # together, then put the original shape back with the bands in place of the age groups
+  band_sum <- function(a) {
+    d <- if (is.null(dim(a))) length(a) else dim(a)
+    out <- A %*% matrix(as.numeric(a), nrow = n_src)
+    if (length(d) == 1) as.numeric(out) else array(out, dim = c(n_band, d[-1]))
+  }
+
+  # rates and shares are per person, so a band's value is the mean over the people it applies to. `weights` holds
+  # those people, either one number per age group or one per age group and column; a band with nobody in it falls
+  # back on a plain mean of its age groups
+  band_mean <- function(a, weights) {
+    d <- if (is.null(dim(a))) length(a) else dim(a)
+    m <- matrix(as.numeric(a), nrow = n_src)
+    wt <- matrix(as.numeric(weights), nrow = n_src, ncol = ncol(m))
+    total <- A %*% wt
+    out <- ifelse(total > 0, (A %*% (m * wt)) / total, (A %*% m) / as.numeric(A %*% rep(1, n_src)))
+    if (length(d) == 1) as.numeric(out) else array(out, dim = c(n_band, d[-1]))
+  }
+
+  # the people each rate or share applies to, from the unrounded compartments: by age group and stratum, and by age
+  # group
+  comp <- w$state$compartments
+  pop_age_vacc <- Reduce(`+`, lapply(comp, collapse_risk))
+  pop_age <- rowSums(pop_age_vacc)
+
+  # contacts: add up the columns of each band, then take a population-weighted mean down the rows, and scale the
+  # result back to a dominant eigenvalue of one so that R0 still means R0 in the collapsed model
+  band_contacts <- function(C) {
+    normalise_contact_matrix(band_mean(matrix(as.numeric(C), n_src, n_src) %*% t(A), pop_age))
+  }
+
+  # people leave a band after its width in years, so the daily chance of ageing out is the reciprocal of that width
+  # (the same as model_aging_rate() gives for a run at these bands). The vaccination rates below are set against it
+  aging <- 1 / (365 * bands$width)
+
+  # a daily vaccination probability is worth the share it vaccinates before they age out of the age group. Combine
+  # those shares over a band (vaccinated anywhere in it) and turn the total back into a daily rate at the band's own
+  # ageing rate, so the dose reaches the same share of the cohort
+  band_rates <- function(rates) {
+    m <- matrix(as.numeric(rates), nrow = n_src)
+    missed <- (1 - m)^(365 * bands$src_width)
+    reached <- 1 - exp(A %*% log(pmax(missed, .Machine$double.xmin)))
+    out <- coverage_to_daily_rate(reached, aging)
+    array(out, dim = c(n_band, ncol(m)))
+  }
+
+  # ---- dimensions ----
+  w$dims$n_age <- n_band
+  w$age_breaks <- bands$breaks
+
+  # ---- the state and the compartments it was rounded from ----
+  for (nm in c("S0", "I0", "Rpop0")) w$state[[nm]] <- band_sum(w$state[[nm]])
+  w$state$compartments <- lapply(comp, band_sum)
+
+  # ---- the routine vaccination and contact inputs ----
+  w$inputs$contact_matrix <- band_contacts(w$inputs$contact_matrix)
+  w$inputs$protection <- band_mean(w$inputs$protection, pop_age_vacc)
+  w$inputs$age_distribution <- band_sum(w$inputs$age_distribution)
+  w$inputs$dose_age_group <- bands$group[w$inputs$dose_age_group]
+  w$inputs$vaccination_rates <- band_rates(w$inputs$vaccination_rates)
+
+  # ---- the model parameters a projection needs ----
+  # a history written before these were kept has none, and only the inputs file needs them anyway
+  if (is.null(w$form)) return(w)
+  f <- w$form
+  f$n_age <- n_band
+
+  # per-person shares that differ by stratum as well as by age, so the weight is the people of that age in that
+  # stratum rather than the whole band
+  for (nm in c("prop_severe", "cfr_normal", "cfr_severe", "prop_complications", "age_vaccination_beta_modifier")) {
+    f[[nm]] <- as.numeric(band_mean(matrix(f[[nm]], nrow = n_src), pop_age_vacc))
+  }
+  f$contact_matrix <- as.numeric(band_contacts(f$contact_matrix))
+
+  # migration is a number of people by age group and stratum
+  f$migration_in_number <- as.numeric(band_sum(matrix(f$migration_in_number, nrow = n_src)))
+
+  # the model draws births from the reproductive population, `repro_weight` times the people of reproductive age, so
+  # the birth rate is averaged over that and `repro_weight` over the whole age group: together they keep both the
+  # reproductive population and the births it produces
+  in_range <- seq_len(n_src) >= f$repro_low & seq_len(n_src) <= f$repro_high
+  repro_pop <- pop_age * f$repro_weight * in_range
+  f$crude_birth <- as.numeric(band_mean(f$crude_birth, repro_pop))
+  f$repro_weight <- as.numeric(band_mean(f$repro_weight, pop_age))
+
+  # deaths are a per-person rate over the whole age group
+  f$crude_death <- as.numeric(band_mean(f$crude_death, pop_age))
+
+  # age indices move to the band that holds them
+  f$repro_low <- bands$group[f$repro_low]
+  f$repro_high <- bands$group[f$repro_high]
+  f$age_maternal_protection_ends <- bands$group[f$age_maternal_protection_ends]
+
+  # people now spend the width of the band in it rather than a single year
+  f$aging_rate <- aging
+
+  w$form <- f
+  w
+}
+
 #' Put a History or an Ensemble in the Form the Exporters Expect
 #'
 #' @param x A `prevail_immunity_history` or `prevail_immunity_ensemble`.
@@ -151,6 +353,11 @@ as_immunity_ensemble <- function(x) {
 #'   dimensions and `n_risk = 1`.
 #' @param file Path of the JSON file to write. If `NULL` the JSON is returned as a string instead.
 #' @param digits Significant digits for non-integer numbers. Default 6.
+#' @param age_bands Lower bounds of wider age bands to write the state on, for a history run at single years of age:
+#'   `seq(0, 80, by = 5)` gives the tool's 17 bands. The state is collapsed onto them (see
+#'   [collapse_jicvp_ages()]), rather than the model being run again at the coarser resolution, which would change
+#'   the dynamics. Default `NULL`, write the age groups the history has. Pass the same bands to
+#'   [write_jicvp_form_asset()], so that the two files agree.
 #'
 #' @return The JSON string if `file` is `NULL`, otherwise the list that was written (invisibly).
 #' @seealso [write_jicvp_form_asset()], [write_immunity_json()]
@@ -160,11 +367,20 @@ as_immunity_ensemble <- function(x) {
 #'                              year_end = 2025)
 #' write_jicvp_inputs(ens, "GBR_measles.json")
 #' write_jicvp_form_asset(ens, "gbr__measles.json")
+#'
+#' # a history fitted at single years of age, written on the tool's five-year bands
+#' h <- run_immunity_history("GBR", "measles", R0 = 15, year_end = 2025, aggregate_age = FALSE)
+#' write_jicvp_inputs(h, "GBR_measles.json", age_bands = seq(0, 80, by = 5))
+#' write_jicvp_form_asset(h, "gbr__measles.json", age_bands = seq(0, 80, by = 5))
 #' }
 #' @export
-write_jicvp_inputs <- function(x, file = NULL, digits = 6) {
+write_jicvp_inputs <- function(x, file = NULL, digits = 6, age_bands = NULL) {
 
   x <- as_immunity_ensemble(x)
+
+  # a state fitted at single years of age is collapsed onto the wider bands before anything is written
+  if (!is.null(age_bands)) x <- collapse_jicvp_ages(x, age_bands)
+
   first <- x$worlds[[1]]
   n_age <- first$dims$n_age
   n_vacc <- first$dims$n_vacc
@@ -296,19 +512,30 @@ write_jicvp_inputs <- function(x, file = NULL, digits = 6) {
 #' @param x A `prevail_immunity_history` or `prevail_immunity_ensemble` object. The parameters are the same in every
 #'   world, so those of the first are written.
 #' @param file Path of the JSON file to write. If `NULL` the JSON is returned as a string instead.
+#' @param age_bands Lower bounds of wider age bands to write the parameters on, for a history run at single years of
+#'   age; see [write_jicvp_inputs()], and [collapse_jicvp_ages()] for how each parameter is collapsed. Default
+#'   `NULL`, write the age groups the history has.
 #'
 #' @return The JSON string if `file` is `NULL`, otherwise the list that was written (invisibly).
 #' @seealso [write_jicvp_inputs()]
 #' @export
-write_jicvp_form_asset <- function(x, file = NULL) {
+write_jicvp_form_asset <- function(x, file = NULL, age_bands = NULL) {
 
   x <- as_immunity_ensemble(x)
-  first <- x$worlds[[1]]
 
   # the parameters are kept with every history; a run that kept its full parameter list can be unpacked directly
+  if (is.null(x$worlds[[1]]$form) && !is.null(x$worlds[[1]]$params)) {
+    x$worlds[[1]]$form <- jicvp_form_params(x$worlds[[1]]$params)
+  }
+  if (is.null(x$worlds[[1]]$form)) {
+    stop("this history carries no model parameters: re-run it with the current run_immunity_history()")
+  }
+
+  # the parameters go onto the wider bands with the same rules the state does, so the two files agree
+  if (!is.null(age_bands)) x <- collapse_jicvp_ages(x, age_bands)
+
+  first <- x$worlds[[1]]
   form <- first$form
-  if (is.null(form) && !is.null(first$params)) form <- jicvp_form_params(first$params)
-  if (is.null(form)) stop("this history carries no model parameters: re-run it with the current run_immunity_history()")
 
   # the scalar parameters stay single numbers; every other element is an array in JSON, even with one element
   scalars <- c("n_age", "n_vacc", "n_risk", "incubation_rate", "recovery_rate", "natural_immunity_waning",

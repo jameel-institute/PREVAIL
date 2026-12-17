@@ -1,3 +1,14 @@
+# PREVAIL 0.6.4
+
+* `write_jicvp_inputs()` and `write_jicvp_form_asset()` take `age_bands`, the lower bounds of wider age bands to
+  write on: `seq(0, 80, by = 5)` gives the 17 bands the JICVP web tool's labels, charts and under-five and
+  under-fifteen definitions assume. A state fitted at single years of age is collapsed onto them at export rather
+  than the model being run again in bands, which would change the dynamics and so the immunity the tool shows. Each
+  quantity is collapsed by what it means in the model: counts add up, contacts sum over the columns and take a
+  population-weighted mean down the rows, per-person rates and shares are averaged over the people they apply to,
+  vaccination rates keep the coverage each dose achieves, the ageing rate becomes the reciprocal of the band width,
+  and age indices move to the band that holds them.
+
 # PREVAIL 0.6.2
 
 * Greece has a documented second-dose measles (MCV2) introduction year, 1991 (Georgakopoulou et al. 2018), so its MCV2 rises

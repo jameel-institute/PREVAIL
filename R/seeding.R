@@ -70,7 +70,7 @@ seed_by_hazard <- function(S, protection, maternal, contact_matrix, N, requested
 #' Reads the state of a running model, places `requested` infections with [seed_by_hazard()] and moves them from the
 #' susceptible to the exposed compartment.
 #'
-#' @param sys A dust2 system of [transmission_model()] with one particle.
+#' @param sys A dust2 system of `transmission_model()` with one particle.
 #' @param index Its state index (`dust2::dust_unpack_index()`).
 #' @param params The parameter list it runs with.
 #' @param requested Number of infections to place.

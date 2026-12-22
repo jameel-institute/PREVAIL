@@ -31,7 +31,7 @@ shift_cohort_array <- function(x) {
 #'
 #' Applies [shift_cohort_array()] to the six compartments of a running model.
 #'
-#' @param sys A dust2 system of [transmission_model()] with one particle.
+#' @param sys A dust2 system of `transmission_model()` with one particle.
 #' @param index Its state index (`dust2::dust_unpack_index()`).
 #' @return `NULL`, invisibly; the system's state is changed.
 #' @keywords internal
@@ -58,7 +58,7 @@ age_cohorts <- function(sys, index) {
 #' -5\%; with five-year groups India +5\%, Ireland +11\%, Germany -8\%, Niue nine times WPP). [run_immunity_history()]
 #' rescales each 1 January to WPP, interpolated from the 1 July estimates and projections of the years either side.
 #'
-#' @param sys A dust2 system of [transmission_model()] with one particle.
+#' @param sys A dust2 system of `transmission_model()` with one particle.
 #' @param index Its state index (`dust2::dust_unpack_index()`).
 #' @param target Population by age group.
 #' @return The total population before rescaling over the target total, invisibly.

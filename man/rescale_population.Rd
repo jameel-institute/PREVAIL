@@ -7,7 +7,7 @@
 rescale_population(sys, index, target)
 }
 \arguments{
-\item{sys}{A dust2 system of \code{\link[=transmission_model]{transmission_model()}} with one particle.}
+\item{sys}{A dust2 system of \code{transmission_model()} with one particle.}
 
 \item{index}{Its state index (\code{dust2::dust_unpack_index()}).}
 

@@ -11,3 +11,7 @@ inst/extdata/data-raw
 inst/extdata/data-processed
 ^LICENSE\.md$
 ^data-raw$
+^\.git$
+^codemeta\.json$
+^img$
+^\.claude$

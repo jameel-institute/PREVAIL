@@ -7,19 +7,19 @@
 \format{
 A character vector with 13 elements:
 \describe{
-  \item{contact_matricies}{Contact matrices describing mixing patterns between age groups.}
-  \item{disease_parameters}{Disease-specific parameters used in transmission modeling.}
-  \item{fertility}{Fertility rates data.}
-  \item{full_disease_df}{Complete dataframe containing disease metadata and parameters.}
-  \item{migration}{Migration data including numbers and distributions.}
-  \item{mortality}{Mortality rate data.}
-  \item{population_all}{Total population data by age and location.}
-  \item{population_female}{Female-specific population data by age and location.}
-  \item{routine_vaccination_data}{Data on routine vaccination coverage.}
-  \item{sia_vaccination}{Data on supplementary immunization activities (SIAs).}
-  \item{vaccination_pre1980}{Historical vaccination data prior to 1980.}
-  \item{vaccination_schedule}{Recommended vaccination schedules.}
-  \item{vaccine_parameters}{Parameters describing vaccine characteristics and efficacy.}
+\item{contact_matricies}{Contact matrices describing mixing patterns between age groups.}
+\item{disease_parameters}{Disease-specific parameters used in transmission modeling.}
+\item{fertility}{Fertility rates data.}
+\item{full_disease_df}{Complete dataframe containing disease metadata and parameters.}
+\item{migration}{Migration data including numbers and distributions.}
+\item{mortality}{Mortality rate data.}
+\item{population_all}{Total population data by age and location.}
+\item{population_female}{Female-specific population data by age and location.}
+\item{routine_vaccination_data}{Data on routine vaccination coverage.}
+\item{sia_vaccination}{Data on supplementary immunization activities (SIAs).}
+\item{vaccination_pre1980}{Historical vaccination data prior to 1980.}
+\item{vaccination_schedule}{Recommended vaccination schedules.}
+\item{vaccine_parameters}{Parameters describing vaccine characteristics and efficacy.}
 }
 }
 \source{

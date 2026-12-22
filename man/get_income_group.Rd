@@ -15,10 +15,10 @@ Ordered factor of income group, with levels \code{c("HIC", "UMIC", "LMIC", "LIC"
 \description{
 Maps ISO3 country codes to World Bank income group:
 \itemize{
-  \item \strong{HIC}: High-Income Countries
-  \item \strong{UMIC}: Upper-Middle-Income Countries
-  \item \strong{LMIC}: Lower-Middle-Income Countries
-  \item \strong{LIC}: Low-Income Countries
+\item \strong{HIC}: High-Income Countries
+\item \strong{UMIC}: Upper-Middle-Income Countries
+\item \strong{LMIC}: Lower-Middle-Income Countries
+\item \strong{LIC}: Low-Income Countries
 }
 }
 \details{

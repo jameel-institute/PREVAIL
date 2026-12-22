@@ -46,7 +46,7 @@ case_vaccine_to_param(
 )
 }
 \arguments{
-\item{demog_data}{Output list from `process_demography()`.}
+\item{demog_data}{Output list from \code{process_demography()}.}
 
 \item{processed_vaccination}{Data frame of routine vaccine coverage.}
 
@@ -56,7 +56,7 @@ case_vaccine_to_param(
 
 \item{vaccination_schedule}{Full WHO vaccine schedule data frame.}
 
-\item{vaccination_pre1980}{No longer used (the back-fill uses [vaccination_pre1980_doc]); kept so that calls do not change.}
+\item{vaccination_pre1980}{No longer used (the back-fill uses \link{vaccination_pre1980_doc}); kept so that calls do not change.}
 
 \item{vaccine_parameters}{Data frame of vaccination parameters.}
 
@@ -66,55 +66,55 @@ case_vaccine_to_param(
 
 \item{custom_sia_vaccination}{Data frame or NA indicating custom sia vaccination.}
 
-\item{disease}{Disease name. If `NULL` it is taken from the case data.}
+\item{disease}{Disease name. If \code{NULL} it is taken from the case data.}
 
 \item{R0}{Basic reproduction number while transmission is on.}
 
-\item{processed_case_reports}{WHO case reports including years with zero cases. Defaults to `processed_case`.}
+\item{processed_case_reports}{WHO case reports including years with zero cases. Defaults to \code{processed_case}.}
 
 \item{transmission_history, circulation_threshold, reporting_fraction, seed_floor}{Passed to
-[build_transmission_history()].}
+\code{\link[=build_transmission_history]{build_transmission_history()}}.}
 
 \item{coverage_accuracy, backfill_odds, dtp3_odds}{Odds multipliers on routine coverage; see
-[adjust_routine_coverage()].}
+\code{\link[=adjust_routine_coverage]{adjust_routine_coverage()}}.}
 
-\item{vaccine_waning}{Passed to [resolve_vaccine_waning()].}
+\item{vaccine_waning}{Passed to \code{\link[=resolve_vaccine_waning]{resolve_vaccine_waning()}}.}
 
-\item{boosters}{DTP booster doses from [dtp_booster_schedule()], or `NULL`. They are doses 4 onwards, given at
-their scheduled age, with coverage filled in before 2018 by [backfill_booster_coverage()].}
+\item{boosters}{DTP booster doses from \code{\link[=dtp_booster_schedule]{dtp_booster_schedule()}}, or \code{NULL}. They are doses 4 onwards, given at
+their scheduled age, with coverage filled in before 2018 by \code{\link[=backfill_booster_coverage]{backfill_booster_coverage()}}.}
 
-\item{booster_since}{Passed to [backfill_booster_coverage()].}
+\item{booster_since}{Passed to \code{\link[=backfill_booster_coverage]{backfill_booster_coverage()}}.}
 
-\item{vaccine_duration_scale, long_term_protection_odds}{Passed to [vaccine_strata_parameters()].}
+\item{vaccine_duration_scale, long_term_protection_odds}{Passed to \code{\link[=vaccine_strata_parameters]{vaccine_strata_parameters()}}.}
 
-\item{infection_immunity_years}{Mean duration of infection-derived immunity in years (`Inf` for lifelong), or
-`NULL` (default) for the disease parameter table's `natural immunity waning period`.}
+\item{infection_immunity_years}{Mean duration of infection-derived immunity in years (\code{Inf} for lifelong), or
+\code{NULL} (default) for the disease parameter table's \verb{natural immunity waning period}.}
 
-\item{sia_reach, sia_never_reached, sia_zero_dose_reach, sia_max_coverage}{Passed to [sia_stratum_coverage()] as
-`rule`, `never_reached`, `zero_dose_reach` and `max_coverage`.}
+\item{sia_reach, sia_never_reached, sia_zero_dose_reach, sia_max_coverage}{Passed to \code{\link[=sia_stratum_coverage]{sia_stratum_coverage()}} as
+\code{rule}, \code{never_reached}, \code{zero_dose_reach} and \code{max_coverage}.}
 
-\item{sia_never_reached_mix}{Mix `u` between `sia_never_reached` and 1 - DTP1; see [never_reached_by_cohort()].}
+\item{sia_never_reached_mix}{Mix \code{u} between \code{sia_never_reached} and 1 - DTP1; see \code{\link[=never_reached_by_cohort]{never_reached_by_cohort()}}.}
 
 \item{mcv2_reach}{Measles only: how far dose 2 reaches children without dose 1 (0 to 1); see
-[mcv2_reach_split()]. Here it only tells the campaign rule ([sia_stratum_coverage()]) who has no routine dose.}
+\code{\link[=mcv2_reach_split]{mcv2_reach_split()}}. Here it only tells the campaign rule (\code{\link[=sia_stratum_coverage]{sia_stratum_coverage()}}) who has no routine dose.}
 
-\item{introduction_years}{Table of documented introduction years, like [vaccination_introduction_years], used by
-the pre-1980 back-fill ([backfill_pre1980_coverage()]).}
+\item{introduction_years}{Table of documented introduction years, like \link{vaccination_introduction_years}, used by
+the pre-1980 back-fill (\code{\link[=backfill_pre1980_coverage]{backfill_pre1980_coverage()}}).}
 
-\item{routine_vaccination}{WHO routine coverage (for DTP1 in [never_reached_by_cohort()]).}
+\item{routine_vaccination}{WHO routine coverage (for DTP1 in \code{\link[=never_reached_by_cohort]{never_reached_by_cohort()}}).}
 
-\item{pertussis_tables}{For pertussis typed by birth cohort, the vaccine tables of both vaccines (`acellular`,
-`whole_cell`, from [select_pertussis_vaccine()]), else `NULL`.}
+\item{pertussis_tables}{For pertussis typed by birth cohort, the vaccine tables of both vaccines (\code{acellular},
+\code{whole_cell}, from \code{\link[=select_pertussis_vaccine]{select_pertussis_vaccine()}}), else \code{NULL}.}
 
-\item{pertussis_current}{The type in the current schedule, `"ap"` or `"wp"`.}
+\item{pertussis_current}{The type in the current schedule, \code{"ap"} or \code{"wp"}.}
 
-\item{ap_switch_year}{First year of acellular infant vaccine, or `NA`.}
+\item{ap_switch_year}{First year of acellular infant vaccine, or \code{NA}.}
 
 \item{ap_protection_odds}{Odds multiplier on acellular pertussis protection (short- and long-term).}
 }
 \value{
 A named list of parameters including the routine coverage and dose ages, SIA coverage, protection and
-  waning by stratum, the time-varying R0 and the seeding inputs.
+waning by stratum, the time-varying R0 and the seeding inputs.
 }
 \description{
 Wrapper function that prepares all time-varying parameters for use in an age-, vaccine-,

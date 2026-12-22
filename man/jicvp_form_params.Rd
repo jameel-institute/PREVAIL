@@ -7,13 +7,13 @@
 jicvp_form_params(params)
 }
 \arguments{
-\item{params}{Parameter list from [custom_data_process_wrapper()].}
+\item{params}{Parameter list from \code{\link[=custom_data_process_wrapper]{custom_data_process_wrapper()}}.}
 }
 \value{
-A named list in the order of the JICVP web tool's form assets, see [write_jicvp_form_asset()].
+A named list in the order of the JICVP web tool's form assets, see \code{\link[=write_jicvp_form_asset]{write_jicvp_form_asset()}}.
 }
 \description{
-Collects, from a parameter list made by [custom_data_process_wrapper()], the scenario-independent parameters the
+Collects, from a parameter list made by \code{\link[=custom_data_process_wrapper]{custom_data_process_wrapper()}}, the scenario-independent parameters the
 model needs to carry a state forward: natural history, contact matrix, vaccine protection and waning, ageing and
 demography. Anything that changes by year is taken at its final value, because a projection from the end of the
 history carries the final year forward. Arrays over age group and vaccination stratum are flattened with the age

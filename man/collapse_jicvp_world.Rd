@@ -7,12 +7,12 @@
 collapse_jicvp_world(w, lower)
 }
 \arguments{
-\item{w}{A `prevail_immunity_history`.}
+\item{w}{A \code{prevail_immunity_history}.}
 
 \item{lower}{Lower bounds of the target age bands.}
 }
 \value{
-The world, collapsed; see [collapse_jicvp_ages()].
+The world, collapsed; see \code{\link[=collapse_jicvp_ages]{collapse_jicvp_ages()}}.
 }
 \description{
 Collapse One World onto Wider Age Bands

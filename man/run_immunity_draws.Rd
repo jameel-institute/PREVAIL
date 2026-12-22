@@ -9,32 +9,32 @@ run_immunity_draws(iso, disease, draws, cores = 1, ...)
 \arguments{
 \item{iso, disease}{Country and disease.}
 
-\item{draws}{A data frame with one row per world. Needs an `R0` column and a `weight` column; every other column
-is passed to [run_immunity_history()] as that world's value for the argument of the same name. An argument that
-takes more than one number, such as `measles_mcv1_efficacy`, goes in a list column holding one vector per world.}
+\item{draws}{A data frame with one row per world. Needs an \code{R0} column and a \code{weight} column; every other column
+is passed to \code{\link[=run_immunity_history]{run_immunity_history()}} as that world's value for the argument of the same name. An argument that
+takes more than one number, such as \code{measles_mcv1_efficacy}, goes in a list column holding one vector per world.}
 
-\item{cores}{Number of worlds to run in parallel (uses `parallel::mclapply()`; not available on Windows).}
+\item{cores}{Number of worlds to run in parallel (uses \code{parallel::mclapply()}; not available on Windows).}
 
-\item{...}{Further arguments passed to [run_immunity_history()], the same in every world.}
+\item{...}{Further arguments passed to \code{\link[=run_immunity_history]{run_immunity_history()}}, the same in every world.}
 }
 \value{
-A list of class `prevail_immunity_ensemble`, exactly as [run_immunity_ensemble()] returns, so it can be
-  written out with [write_immunity_json()]. `grid` holds the columns of `draws` together with each world's
-  summary.
+A list of class \code{prevail_immunity_ensemble}, exactly as \code{\link[=run_immunity_ensemble]{run_immunity_ensemble()}} returns, so it can be
+written out with \code{\link[=write_immunity_json]{write_immunity_json()}}. \code{grid} holds the columns of \code{draws} together with each world's
+summary.
 }
 \description{
-The same as [run_immunity_ensemble()], but each world is one row of a data frame of parameter draws rather than
+The same as \code{\link[=run_immunity_ensemble]{run_immunity_ensemble()}}, but each world is one row of a data frame of parameter draws rather than
 one cell of a grid. This is how an ensemble is built from the posterior of a fit: every draw is run as its own
 world and carries the posterior weight of that draw, so the spread across worlds is the posterior uncertainty
 rather than a set of assumed values.
 }
 \details{
-Any column of `draws` whose name is an argument of [run_immunity_history()], or one of the model parameters it
-passes on (for example `mcv2_reach`, `maternal_protection_months` or `measles_mcv1_efficacy`), is passed for that
-world. Arguments that are the same in every world (`year_end`, `transmission_history` and so on) go in `...`.
+Any column of \code{draws} whose name is an argument of \code{\link[=run_immunity_history]{run_immunity_history()}}, or one of the model parameters it
+passes on (for example \code{mcv2_reach}, \code{maternal_protection_months} or \code{measles_mcv1_efficacy}), is passed for that
+world. Arguments that are the same in every world (\code{year_end}, \code{transmission_history} and so on) go in \code{...}.
 
-Weights are taken from the `weight` column and normalised to sum to one. A draw may appear more than once, so an
-unweighted posterior sample can be passed with `weight = 1` throughout.
+Weights are taken from the \code{weight} column and normalised to sum to one. A draw may appear more than once, so an
+unweighted posterior sample can be passed with \code{weight = 1} throughout.
 }
 \examples{
 \dontrun{

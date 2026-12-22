@@ -7,7 +7,7 @@
 model_aging_rate(aggregate_age, new_age_breaks)
 }
 \arguments{
-\item{aggregate_age}{Logical; whether single years of age are aggregated into `new_age_breaks`.}
+\item{aggregate_age}{Logical; whether single years of age are aggregated into \code{new_age_breaks}.}
 
 \item{new_age_breaks}{Age break points of the aggregated groups.}
 }

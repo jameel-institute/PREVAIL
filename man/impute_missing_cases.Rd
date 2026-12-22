@@ -7,10 +7,10 @@
 impute_missing_cases(reported)
 }
 \arguments{
-\item{reported}{Reported cases by consecutive year, `NA` where nothing was reported.}
+\item{reported}{Reported cases by consecutive year, \code{NA} where nothing was reported.}
 }
 \value{
-The cases with gaps filled, the same length as `reported`.
+The cases with gaps filled, the same length as \code{reported}.
 }
 \description{
 WHO case reports have gaps: a country that reports in most years may not report in some. A gap is not zero

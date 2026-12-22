@@ -30,82 +30,82 @@ run_immunity_history(
 \arguments{
 \item{iso}{A 3-letter ISO country code.}
 
-\item{disease}{`"measles"`, `"diphtheria"` or `"pertussis"`.}
+\item{disease}{\code{"measles"}, \code{"diphtheria"} or \code{"pertussis"}.}
 
 \item{R0}{Basic reproduction number while transmission is on.}
 
-\item{transmission_history, circulation_threshold, reporting_fraction, coverage_accuracy, vaccine_waning, coverage_source, seed_floor}{The historical assumptions; see [data_load_process_wrapper()].}
+\item{transmission_history, circulation_threshold, reporting_fraction, coverage_accuracy, vaccine_waning, coverage_source, seed_floor}{The historical assumptions; see \code{\link[=data_load_process_wrapper]{data_load_process_wrapper()}}.}
 
-\item{year_end}{The state returned is that at the start of this year. Default (`""`) is the current year.}
+\item{year_end}{The state returned is that at the start of this year. Default (\code{""}) is the current year.}
 
 \item{seed}{Seed for the model's random number stream. Different seeds give different stochastic histories,
 which mainly sets where in its epidemic cycle a setting is at the end.}
 
-\item{keep_params}{Logical; return the parameter list too? Default `FALSE`.}
+\item{keep_params}{Logical; return the parameter list too? Default \code{FALSE}.}
 
-\item{snapshot_years}{Years at whose start to record immunity by age (as in `by_age`), for example the years of
+\item{snapshot_years}{Years at whose start to record immunity by age (as in \code{by_age}), for example the years of
 several serosurveys, so that one run serves them all. Years outside the run are dropped with a warning.
-Default `NULL`, none.}
+Default \code{NULL}, none.}
 
 \item{burn_in_years}{Years of endemic transmission without vaccination run before the first year, so that people
-alive then start with the immunity endemic transmission gives them (see [endemic_burn_in()]). `"default"`: 100
+alive then start with the immunity endemic transmission gives them (see \code{\link[=endemic_burn_in]{endemic_burn_in()}}). \code{"default"}: 100
 for diphtheria and pertussis, 0 (none) for measles.}
 
-\item{annual_ageing}{Logical; move everyone up one single year of age on 1 January (see [age_cohorts()]) rather
-than the model's daily exponential ageing. `NULL` (default): `TRUE` with single years of age
-(`aggregate_age = FALSE`), `FALSE` with age groups. Snapshots and the returned state are taken at the end of each
-year, before the step, so age group `a + 1` holds those aged `a` in completed years on 1 January.}
+\item{annual_ageing}{Logical; move everyone up one single year of age on 1 January (see \code{\link[=age_cohorts]{age_cohorts()}}) rather
+than the model's daily exponential ageing. \code{NULL} (default): \code{TRUE} with single years of age
+(\code{aggregate_age = FALSE}), \code{FALSE} with age groups. Snapshots and the returned state are taken at the end of each
+year, before the step, so age group \code{a + 1} holds those aged \code{a} in completed years on 1 January.}
 
-\item{seeding}{How case-driven infections are placed under `transmission_history = "reported_cases_only"`, once
-transmission is switched off: `"hazard"` (default), an annual age-specific hazard that follows the contact matrix
-and spares the vaccine- and maternally protected, with saturated years flagged (see [seed_by_hazard()]); or
-`"pulse"`, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).}
+\item{seeding}{How case-driven infections are placed under \code{transmission_history = "reported_cases_only"}, once
+transmission is switched off: \code{"hazard"} (default), an annual age-specific hazard that follows the contact matrix
+and spares the vaccine- and maternally protected, with saturated years flagged (see \code{\link[=seed_by_hazard]{seed_by_hazard()}}); or
+\code{"pulse"}, the model's own seeding in proportion to effective susceptibles at every age (as up to 0.2.0.9000).}
 
 \item{rescale_population}{Logical; on 1 January of each year, rescale the susceptible and recovered compartments of
 each age group so that its total matches the UN WPP population by age (the mean of the 1 July values of the years either side), keeping
-the shares within the age group (see [rescale_population()]). Default `TRUE`.}
+the shares within the age group (see \code{\link[=rescale_population]{rescale_population()}}). Default \code{TRUE}.}
 
-\item{...}{Further arguments passed to [custom_data_process_wrapper()] (for example custom data).}
+\item{...}{Further arguments passed to \code{\link[=custom_data_process_wrapper]{custom_data_process_wrapper()}} (for example custom data).}
 }
 \value{
-A list of class `prevail_immunity_history` with:
+A list of class \code{prevail_immunity_history} with:
 \describe{
-  \item{`iso`, `disease`, `R0`, `seed`, `year_start`, `year_end`}{What was run. The state is at the start of
-  `year_end`.}
-  \item{`assumptions`}{The historical assumptions used.}
-  \item{`summary`}{`reff` (the effective reproduction number at `R0`, see [effective_reproduction_number()]),
-  `population`, `susceptible` (effective susceptibility), `vaccinated` and `infected`.}
-  \item{`by_age`}{Immunity by age group and source; see [summarise_immunity()].}
-  \item{`infections`}{By year: modelled infections (all ages and under five), reported cases (`NA` in years
-  without a report), the cases used for seeding (`cases_used`: missing years filled in, see
-  [build_transmission_history()]), the reporting fraction this implies (reported cases over modelled infections),
-  seeded infections and whether transmission was on. With `seeding = "hazard"`: the infections asked for in each
-  case-driven year (`requested_infections`), those placed (`placed_infections`) and whether the year was
-  `saturated` (every effective susceptible infected and still short); `NA` in other years. With
-  `rescale_population = TRUE`, `population_drift`: the model's population at the end of the year over WPP's, before
-  it is rescaled.}
-  \item{`infections_by_age`}{Modelled infections by year (rows, named by year) and age group (columns).}
-  \item{`snapshots`}{Immunity by age at the start of each of `snapshot_years`: the columns of `by_age` with a
-  `year` column first, or `NULL` if none were asked for.}
-  \item{`recent_doses`}{By single year of age at the start of each of `snapshot_years` (or of `year_end` if none
-  were asked for): the share who had a dose in the past 1, 2 and 5 years, and for pertussis the same for
-  acellular and whole-cell doses; see [recent_doses()].}
-  \item{`coverage`}{By age group and dose: the share of the age group that has had at least that many doses at
-  the end of the run (`achieved`) against the mean reported routine coverage in the years its birth cohorts were
-  due the dose (`reported`). Campaign doses, the coverage accuracy and, where vaccine protection wanes, waning
-  out of a stratum all move `achieved` away from `reported`.}
-  \item{`state`}{`S0`, `I0` (exposed and infectious) and `Rpop0` (recovered) by age group, vaccination stratum
-  and risk group, rounded to whole people, ready to start a projection from; and `compartments`, the six model
-  compartments unrounded.}
-  \item{`inputs`}{Routine coverage and age group by dose in the final year, the final year's vaccination rates,
-  protection and waning by stratum, whether the disease is taken to be circulating now, and the age distribution
-  of the population.}
-  \item{`form`}{The model parameters a projection needs besides the state (natural history, demography, contact
-  matrix, protection and waning), as they stand in the final year; see [write_jicvp_form_asset()].}
+\item{\code{iso}, \code{disease}, \code{R0}, \code{seed}, \code{year_start}, \code{year_end}}{What was run. The state is at the start of
+\code{year_end}.}
+\item{\code{assumptions}}{The historical assumptions used.}
+\item{\code{summary}}{\code{reff} (the effective reproduction number at \code{R0}, see \code{\link[=effective_reproduction_number]{effective_reproduction_number()}}),
+\code{population}, \code{susceptible} (effective susceptibility), \code{vaccinated} and \code{infected}.}
+\item{\code{by_age}}{Immunity by age group and source; see \code{\link[=summarise_immunity]{summarise_immunity()}}.}
+\item{\code{infections}}{By year: modelled infections (all ages and under five), reported cases (\code{NA} in years
+without a report), the cases used for seeding (\code{cases_used}: missing years filled in, see
+\code{\link[=build_transmission_history]{build_transmission_history()}}), the reporting fraction this implies (reported cases over modelled infections),
+seeded infections and whether transmission was on. With \code{seeding = "hazard"}: the infections asked for in each
+case-driven year (\code{requested_infections}), those placed (\code{placed_infections}) and whether the year was
+\code{saturated} (every effective susceptible infected and still short); \code{NA} in other years. With
+\code{rescale_population = TRUE}, \code{population_drift}: the model's population at the end of the year over WPP's, before
+it is rescaled.}
+\item{\code{infections_by_age}}{Modelled infections by year (rows, named by year) and age group (columns).}
+\item{\code{snapshots}}{Immunity by age at the start of each of \code{snapshot_years}: the columns of \code{by_age} with a
+\code{year} column first, or \code{NULL} if none were asked for.}
+\item{\code{recent_doses}}{By single year of age at the start of each of \code{snapshot_years} (or of \code{year_end} if none
+were asked for): the share who had a dose in the past 1, 2 and 5 years, and for pertussis the same for
+acellular and whole-cell doses; see \code{\link[=recent_doses]{recent_doses()}}.}
+\item{\code{coverage}}{By age group and dose: the share of the age group that has had at least that many doses at
+the end of the run (\code{achieved}) against the mean reported routine coverage in the years its birth cohorts were
+due the dose (\code{reported}). Campaign doses, the coverage accuracy and, where vaccine protection wanes, waning
+out of a stratum all move \code{achieved} away from \code{reported}.}
+\item{\code{state}}{\code{S0}, \code{I0} (exposed and infectious) and \code{Rpop0} (recovered) by age group, vaccination stratum
+and risk group, rounded to whole people, ready to start a projection from; and \code{compartments}, the six model
+compartments unrounded.}
+\item{\code{inputs}}{Routine coverage and age group by dose in the final year, the final year's vaccination rates,
+protection and waning by stratum, whether the disease is taken to be circulating now, and the age distribution
+of the population.}
+\item{\code{form}}{The model parameters a projection needs besides the state (natural history, demography, contact
+matrix, protection and waning), as they stand in the final year; see \code{\link[=write_jicvp_form_asset]{write_jicvp_form_asset()}}.}
 }
 }
 \description{
-Runs the model from the first year of data (1950) to the start of `year_end` for one country and disease, under
+Runs the model from the first year of data (1950) to the start of \code{year_end} for one country and disease, under
 a stated assumption about reporting, and returns the state at the end together with diagnostics that show what
 the assumption implies.
 }

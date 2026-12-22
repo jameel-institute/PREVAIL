@@ -7,13 +7,13 @@
 array_from_df(...)
 }
 \arguments{
-\item{...}{Arguments passed to `generate_array_df()` (including `updates`, `dim1`, `dim2`, etc.).}
+\item{...}{Arguments passed to \code{generate_array_df()} (including \code{updates}, \code{dim1}, \code{dim2}, etc.).}
 }
 \value{
 A multi-dimensional array constructed from the provided dimensions and update values.
 }
 \description{
-This internal wrapper function generates a tidy grid using `generate_array_df()` and reshapes it into an array
-using `df_to_array()`. It simplifies the pipeline for transforming partial long-format input into a structured array.
+This internal wrapper function generates a tidy grid using \code{generate_array_df()} and reshapes it into an array
+using \code{df_to_array()}. It simplifies the pipeline for transforming partial long-format input into a structured array.
 }
 \keyword{internal}

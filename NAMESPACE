@@ -39,111 +39,143 @@ export(unpack_dust2)
 export(write_immunity_json)
 export(write_jicvp_form_asset)
 export(write_jicvp_inputs)
-import(magrittr)
 importFrom(abind,abind)
-importFrom(collapse,fgroup_by)
-importFrom(collapse,fquantile)
-importFrom(collapse,fsum)
-importFrom(collapse,fsummarise)
-importFrom(data.table,":=")
-importFrom(data.table,as.IDate)
-importFrom(data.table,as.data.table)
-importFrom(data.table,copy)
-importFrom(data.table,data.table)
-importFrom(data.table,fcase)
-importFrom(data.table,fifelse)
-importFrom(data.table,first)
-importFrom(data.table,last)
-importFrom(data.table,rbindlist)
-importFrom(data.table,setDT)
-importFrom(data.table,setcolorder)
-importFrom(data.table,setnames)
-importFrom(dplyr,"%>%")
-importFrom(dplyr,across)
-importFrom(dplyr,all_of)
-importFrom(dplyr,arrange)
-importFrom(dplyr,bind_rows)
-importFrom(dplyr,case_when)
-importFrom(dplyr,filter)
-importFrom(dplyr,group_by)
-importFrom(dplyr,if_else)
-importFrom(dplyr,left_join)
-importFrom(dplyr,mutate)
-importFrom(dplyr,pull)
-importFrom(dplyr,rename)
-importFrom(dplyr,rowwise)
-importFrom(dplyr,select)
-importFrom(dplyr,slice)
-importFrom(dplyr,summarise)
-importFrom(dplyr,ungroup)
-importFrom(dust2,dust_likelihood_monty)
-importFrom(dust2,dust_system_create)
-importFrom(dust2,dust_system_set_state_initial)
-importFrom(dust2,dust_system_simulate)
-importFrom(dust2,dust_unfilter_create)
-importFrom(dust2,dust_unpack_state)
-importFrom(flextable,colformat_num)
-importFrom(flextable,flextable)
-importFrom(flextable,fontsize)
-importFrom(flextable,set_header_labels)
-importFrom(ggplot2,aes)
-importFrom(ggplot2,aes_string)
-importFrom(ggplot2,coord_cartesian)
-importFrom(ggplot2,element_blank)
-importFrom(ggplot2,element_text)
-importFrom(ggplot2,expand_limits)
-importFrom(ggplot2,facet_wrap)
-importFrom(ggplot2,geom_bar)
-importFrom(ggplot2,geom_col)
-importFrom(ggplot2,geom_line)
-importFrom(ggplot2,geom_point)
-importFrom(ggplot2,geom_ribbon)
-importFrom(ggplot2,ggplot)
-importFrom(ggplot2,ggplot_build)
-importFrom(ggplot2,labs)
-importFrom(ggplot2,position_dodge)
-importFrom(ggplot2,scale_x_continuous)
-importFrom(ggplot2,scale_y_continuous)
-importFrom(ggplot2,theme)
-importFrom(ggplot2,theme_bw)
-importFrom(ggplot2,theme_minimal)
-importFrom(lubridate,floor_date)
-importFrom(lubridate,year)
+importFrom(collapse,
+  fgroup_by,
+  fquantile,
+  fsum,
+  fsummarise
+)
+importFrom(data.table,
+  ":=",
+  as.IDate,
+  as.data.table,
+  data.table,
+  fcase,
+  fifelse,
+  first,
+  last,
+  rbindlist,
+  setDT,
+  setcolorder,
+  setnames
+)
+importFrom(dplyr,
+  "%>%",
+  across,
+  all_of,
+  arrange,
+  bind_rows,
+  case_when,
+  filter,
+  group_by,
+  if_else,
+  left_join,
+  mutate,
+  pull,
+  rename,
+  rowwise,
+  select,
+  slice,
+  summarise,
+  ungroup
+)
+importFrom(dust2,
+  dust_likelihood_monty,
+  dust_system_create,
+  dust_system_set_state_initial,
+  dust_system_simulate,
+  dust_unfilter_create,
+  dust_unpack_state
+)
+importFrom(flextable,
+  colformat_num,
+  flextable,
+  fontsize,
+  set_header_labels
+)
+importFrom(ggplot2,
+  aes,
+  aes_string,
+  coord_cartesian,
+  element_blank,
+  element_text,
+  expand_limits,
+  facet_wrap,
+  geom_bar,
+  geom_col,
+  geom_line,
+  geom_point,
+  geom_ribbon,
+  ggplot,
+  ggplot_build,
+  labs,
+  position_dodge,
+  scale_x_continuous,
+  scale_y_continuous,
+  theme,
+  theme_bw,
+  theme_minimal
+)
+importFrom(lubridate,
+  floor_date,
+  year
+)
 importFrom(magrittr,"%>%")
-importFrom(monty,monty_dsl)
-importFrom(monty,monty_packer)
-importFrom(monty,monty_sample)
-importFrom(monty,monty_sampler_random_walk)
-importFrom(patchwork,plot_layout)
-importFrom(patchwork,wrap_table)
-importFrom(posterior,as_draws_df)
-importFrom(posterior,summarise_draws)
-importFrom(purrr,compact)
-importFrom(purrr,map)
-importFrom(purrr,map_dfr)
+importFrom(monty,
+  monty_dsl,
+  monty_packer,
+  monty_sample,
+  monty_sampler_random_walk
+)
+importFrom(patchwork,
+  plot_layout,
+  wrap_table
+)
+importFrom(posterior,
+  as_draws_df,
+  summarise_draws
+)
+importFrom(purrr,
+  compact,
+  map,
+  map_dfr
+)
 importFrom(reshape2,melt)
-importFrom(rlang,.data)
-importFrom(rlang,get_expr)
-importFrom(rlang,sym)
-importFrom(scales,breaks_pretty)
-importFrom(scales,comma)
-importFrom(scales,percent_format)
-importFrom(scales,pretty_breaks)
-importFrom(stats,dist)
-importFrom(stats,median)
-importFrom(stats,na.omit)
-importFrom(stats,rbinom)
-importFrom(stats,setNames)
-importFrom(tibble,rownames_to_column)
-importFrom(tibble,tibble)
-importFrom(tidyr,complete)
-importFrom(tidyr,crossing)
-importFrom(tidyr,drop_na)
-importFrom(tidyr,expand_grid)
-importFrom(tidyr,pivot_longer)
-importFrom(tidyr,pivot_wider)
-importFrom(tidyr,replace_na)
-importFrom(tidyr,unnest)
-importFrom(utils,globalVariables)
-importFrom(utils,tail)
+importFrom(rlang,
+  .data,
+  get_expr,
+  sym
+)
+importFrom(scales,
+  breaks_pretty,
+  comma,
+  percent_format,
+  pretty_breaks
+)
+importFrom(stats,
+  dist,
+  median,
+  na.omit,
+  rbinom,
+  setNames
+)
+importFrom(tibble,
+  rownames_to_column,
+  tibble
+)
+importFrom(tidyr,
+  complete,
+  crossing,
+  drop_na,
+  expand_grid,
+  pivot_longer,
+  pivot_wider,
+  replace_na,
+  unnest
+)
+importFrom(utils,
+  globalVariables,
+  tail
+)
 useDynLib(PREVAIL, .registration = TRUE)

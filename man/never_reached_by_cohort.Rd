@@ -17,7 +17,7 @@ never_reached_by_cohort(
 
 \item{years}{Birth years.}
 
-\item{mix}{The mix `u`, between 0 and 1.}
+\item{mix}{The mix \code{u}, between 0 and 1.}
 
 \item{base}{Fixed share. Default 0.077.}
 
@@ -27,8 +27,8 @@ never_reached_by_cohort(
 Shares named by birth year.
 }
 \description{
-The share of each birth cohort that campaigns reach only after everyone else ([sia_stratum_coverage()]), as a mix
-between a fixed share (`base`, DynaMICE's 7.7\%) and the share of the cohort without DTP1 (1 - WUENIC DTP1 in its
+The share of each birth cohort that campaigns reach only after everyone else (\code{\link[=sia_stratum_coverage]{sia_stratum_coverage()}}), as a mix
+between a fixed share (\code{base}, DynaMICE's 7.7\\%) and the share of the cohort without DTP1 (1 - WUENIC DTP1 in its
 birth year, the country-specific zero-dose share): \eqn{h = (1 - u) \, base + u (1 - DTP1)}. DTP1 before its
 first report takes the first reported value, and after the last the last.
 }

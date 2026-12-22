@@ -7,7 +7,7 @@
 resolve_burn_in_years(burn_in_years, disease)
 }
 \arguments{
-\item{burn_in_years}{`"default"` or a number of years (0 for none).}
+\item{burn_in_years}{\code{"default"} or a number of years (0 for none).}
 
 \item{disease}{Disease name.}
 }
@@ -15,7 +15,7 @@ resolve_burn_in_years(burn_in_years, disease)
 Number of years.
 }
 \description{
-Resolves the `burn_in_years` argument of the wrappers: `"default"` is no burn-in for measles and 100 years for
-diphtheria and pertussis (see [endemic_burn_in()]).
+Resolves the \code{burn_in_years} argument of the wrappers: \code{"default"} is no burn-in for measles and 100 years for
+diphtheria and pertussis (see \code{\link[=endemic_burn_in]{endemic_burn_in()}}).
 }
 \keyword{internal}

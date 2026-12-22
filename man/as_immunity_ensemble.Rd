@@ -7,10 +7,10 @@
 as_immunity_ensemble(x)
 }
 \arguments{
-\item{x}{A `prevail_immunity_history` or `prevail_immunity_ensemble`.}
+\item{x}{A \code{prevail_immunity_history} or \code{prevail_immunity_ensemble}.}
 }
 \value{
-A `prevail_immunity_ensemble` (a single history becomes an ensemble of one world with weight 1).
+A \code{prevail_immunity_ensemble} (a single history becomes an ensemble of one world with weight 1).
 }
 \description{
 Put a History or an Ensemble in the Form the Exporters Expect

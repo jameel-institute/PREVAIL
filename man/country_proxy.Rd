@@ -9,10 +9,10 @@ country_proxy(iso, proxies = PREVAIL::vaccination_country_proxies)
 \arguments{
 \item{iso}{3-letter ISO country code.}
 
-\item{proxies}{Table like [vaccination_country_proxies].}
+\item{proxies}{Table like \link{vaccination_country_proxies}.}
 }
 \value{
-The proxy's ISO code, or `NA` if the country has none.
+The proxy's ISO code, or \code{NA} if the country has none.
 }
 \description{
 Parent, Predecessor or Neighbour Country Used as a Proxy

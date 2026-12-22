@@ -9,15 +9,15 @@ country_region_income(iso, proxies = PREVAIL::vaccination_country_proxies)
 \arguments{
 \item{iso}{3-letter ISO country code.}
 
-\item{proxies}{Table like [vaccination_country_proxies].}
+\item{proxies}{Table like \link{vaccination_country_proxies}.}
 }
 \value{
-A list with `region` (for example `"EUR"`) and `income` (`"HIC"`, `"UMIC"`, `"LMIC"` or `"LIC"`), either
-  `NA` if neither the country nor its proxy has one.
+A list with \code{region} (for example \code{"EUR"}) and \code{income} (\code{"HIC"}, \code{"UMIC"}, \code{"LMIC"} or \code{"LIC"}), either
+\code{NA} if neither the country nor its proxy has one.
 }
 \description{
-The WHO region from [get_WHO_region()] and the World Bank income group from [get_income_group()]. A country with
+The WHO region from \code{\link[=get_WHO_region]{get_WHO_region()}} and the World Bank income group from \code{\link[=get_income_group]{get_income_group()}}. A country with
 neither (territories, and the Cook Islands and Niue, which the World Bank does not classify) takes the missing one
-from its parent, predecessor or neighbour in [vaccination_country_proxies].
+from its parent, predecessor or neighbour in \link{vaccination_country_proxies}.
 }
 \keyword{internal}

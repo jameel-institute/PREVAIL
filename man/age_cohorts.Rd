@@ -7,14 +7,14 @@
 age_cohorts(sys, index)
 }
 \arguments{
-\item{sys}{A dust2 system of [transmission_model()] with one particle.}
+\item{sys}{A dust2 system of \code{\link[=transmission_model]{transmission_model()}} with one particle.}
 
-\item{index}{Its state index (`dust2::dust_unpack_index()`).}
+\item{index}{Its state index (\code{dust2::dust_unpack_index()}).}
 }
 \value{
-`NULL`, invisibly; the system's state is changed.
+\code{NULL}, invisibly; the system's state is changed.
 }
 \description{
-Applies [shift_cohort_array()] to the six compartments of a running model.
+Applies \code{\link[=shift_cohort_array]{shift_cohort_array()}} to the six compartments of a running model.
 }
 \keyword{internal}

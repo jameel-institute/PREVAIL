@@ -7,18 +7,18 @@
 jicvp_age_bands(age_breaks, n_src, lower)
 }
 \arguments{
-\item{age_breaks}{The history's `age_breaks`: lower bounds separated by semicolons and ending in `Inf` for a run
+\item{age_breaks}{The history's \code{age_breaks}: lower bounds separated by semicolons and ending in \code{Inf} for a run
 in age bands, or one entry per age group for a run at single years of age, where the groups are ages 0 to 100.}
 
-\item{n_src}{How many age groups the history has, which says which of the two `age_breaks` is.}
+\item{n_src}{How many age groups the history has, which says which of the two \code{age_breaks} is.}
 
-\item{lower}{Lower bounds of the target bands, for example `seq(0, 80, by = 5)` for the JICVP tool's 17 bands.}
+\item{lower}{Lower bounds of the target bands, for example \code{seq(0, 80, by = 5)} for the JICVP tool's 17 bands.}
 }
 \value{
-A list with `group` (the band each age group falls in), `n_band`, `n_src`, `breaks` (the new age break
-  string), `width` and `src_width` (the width in years of each band and of each age group, the open-ended last
-  one running to 101 as the model's do; see [model_aging_rate()]) and `indicator`, a band-by-age-group matrix of
-  ones and zeros that does the summing.
+A list with \code{group} (the band each age group falls in), \code{n_band}, \code{n_src}, \code{breaks} (the new age break
+string), \code{width} and \code{src_width} (the width in years of each band and of each age group, the open-ended last
+one running to 101 as the model's do; see \code{\link[=model_aging_rate]{model_aging_rate()}}) and \code{indicator}, a band-by-age-group matrix of
+ones and zeros that does the summing.
 }
 \description{
 Works out, from a history's own age breaks, which of a set of wider age bands each of its age groups belongs to.

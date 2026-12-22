@@ -12,9 +12,9 @@ reformat_parameters(
 )
 }
 \arguments{
-\item{custom_parameters}{Data frame of custom parameters. For vaccine parameters, the columns are `parameter`
-(`"protection"` or `"waning"`), `duration` (`"short"` or `"long"`), `value` and optionally `dose` (a dose of the
-default table, for example 3 for the pertussis primary series). A row without a `dose` applies to every dose.}
+\item{custom_parameters}{Data frame of custom parameters. For vaccine parameters, the columns are \code{parameter}
+(\code{"protection"} or \code{"waning"}), \code{duration} (\code{"short"} or \code{"long"}), \code{value} and optionally \code{dose} (a dose of the
+default table, for example 3 for the pertussis primary series). A row without a \code{dose} applies to every dose.}
 
 \item{default_parameters}{Data frame of the default parameters}
 

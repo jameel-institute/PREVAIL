@@ -5,20 +5,20 @@
 \alias{pertussis_ap_history}
 \title{Year of the Switch to Acellular Pertussis Vaccine}
 \format{
-A data frame with columns `iso3`, `ap_from`, `confidence` and `source`.
+A data frame with columns \code{iso3}, \code{ap_from}, \code{confidence} and \code{source}.
 }
 \source{
-Sources are given by row in the `source` column.
+Sources are given by row in the \code{source} column.
 }
 \usage{
 pertussis_ap_history
 }
 \description{
 The first year acellular pertussis vaccine was used for the infant series, by country, used to split recent
-pertussis doses and vaccinated birth cohorts into whole-cell and acellular (see [recent_doses()] and
-[pertussis_cohort_arrays()]). Countries without a row keep the vaccine type of their latest WHO schedule in every
-year. Built by `data-raw/pertussis_ap_history.R` from the pertussis vaccination history notes and the 2026
-literature search (`data-raw/introduction_years_2026.csv`), which adds Croatia from 2008 (when acellular vaccine
+pertussis doses and vaccinated birth cohorts into whole-cell and acellular (see \code{\link[=recent_doses]{recent_doses()}} and
+\code{\link[=pertussis_cohort_arrays]{pertussis_cohort_arrays()}}). Countries without a row keep the vaccine type of their latest WHO schedule in every
+year. Built by \code{data-raw/pertussis_ap_history.R} from the pertussis vaccination history notes and the 2026
+literature search (\code{data-raw/introduction_years_2026.csv}), which adds Croatia from 2008 (when acellular vaccine
 replaced whole-cell for the whole infant series), and Greece from 1997 (Makis et al. 2017; one review gives
 1995).
 }

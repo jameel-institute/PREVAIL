@@ -6,14 +6,16 @@
 \title{UN World Population Prospects 2024: Crude Death Rates}
 \format{
 A data frame with columns:
-- area: Country or territory
-- iso3: 3-digit ISO code
-- year: Year
-- x0 to x100: Crude death rates
+\itemize{
+\item area: Country or territory
+\item iso3: 3-digit ISO code
+\item year: Year
+\item x0 to x100: Crude death rates
+}
 }
 \source{
 UN DESA Population Division, World Population Prospects 2024: estimates to 2023, medium-variant
-  projections for 2024-2030 (added by `data-raw/WPP_projections.R`)
+projections for 2024-2030 (added by \code{data-raw/WPP_projections.R})
 }
 \usage{
 UN_WPP_mortality

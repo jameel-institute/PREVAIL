@@ -7,17 +7,17 @@
 summarise_immunity(state, params, R0)
 }
 \arguments{
-\item{state}{A list of arrays `S`, `E`, `I`, `R`, `Is` and `Rc` (age by stratum by risk group), as returned by
-`dust2::dust_unpack_state()`.}
+\item{state}{A list of arrays \code{S}, \code{E}, \code{I}, \code{R}, \code{Is} and \code{Rc} (age by stratum by risk group), as returned by
+\code{dust2::dust_unpack_state()}.}
 
 \item{params}{The parameter list the state was produced with (for the contact matrix and vaccine protection).}
 
 \item{R0}{Basic reproduction number to use for the effective reproduction number.}
 }
 \value{
-A list with `reff` (see [effective_reproduction_number()]), `population`, `susceptible` (effective
-  susceptibility as a share of the population), `vaccinated` (share in any vaccinated stratum), `infected`
-  (number currently infected) and `by_age`, a data frame with the shares above for each age group.
+A list with \code{reff} (see \code{\link[=effective_reproduction_number]{effective_reproduction_number()}}), \code{population}, \code{susceptible} (effective
+susceptibility as a share of the population), \code{vaccinated} (share in any vaccinated stratum), \code{infected}
+(number currently infected) and \code{by_age}, a data frame with the shares above for each age group.
 }
 \description{
 Summarises who is susceptible and who is immune, and why, in a model state.
@@ -25,26 +25,26 @@ Summarises who is susceptible and who is immune, and why, in a model state.
 \details{
 Everyone falls into one of four groups, which sum to one within each age group:
 \describe{
-  \item{`susceptible_unvaccinated`}{Never infected and unvaccinated (or protection fully waned).}
-  \item{`susceptible_vaccinated`}{Never infected, vaccinated but not protected: the share `1 - m` of those in a
-  vaccinated stratum with protection `m`.}
-  \item{`immune_vaccine`}{Never infected and protected by vaccination: the share `m` of those in a vaccinated
-  stratum.}
-  \item{`immune_infection`}{Infected now or in the past (whether or not vaccinated).}
+\item{\code{susceptible_unvaccinated}}{Never infected and unvaccinated (or protection fully waned).}
+\item{\code{susceptible_vaccinated}}{Never infected, vaccinated but not protected: the share \code{1 - m} of those in a
+vaccinated stratum with protection \code{m}.}
+\item{\code{immune_vaccine}}{Never infected and protected by vaccination: the share \code{m} of those in a vaccinated
+stratum.}
+\item{\code{immune_infection}}{Infected now or in the past (whether or not vaccinated).}
 }
-`susceptible` is the sum of the first two (effective susceptibility).
+\code{susceptible} is the sum of the first two (effective susceptibility).
 
-Vaccine protection is also split by stratum: `immune_vaccine_short` and `immune_vaccine_long` are the parts of
-`immune_vaccine` in the short-term and long-term strata (for diphtheria, antitoxin at or above 0.1 IU/mL and basic
-protection; see [vaccine_strata_parameters()]), and `vaccinated_short` and `vaccinated_long` the shares of the age
+Vaccine protection is also split by stratum: \code{immune_vaccine_short} and \code{immune_vaccine_long} are the parts of
+\code{immune_vaccine} in the short-term and long-term strata (for diphtheria, antitoxin at or above 0.1 IU/mL and basic
+protection; see \code{\link[=vaccine_strata_parameters]{vaccine_strata_parameters()}}), and \code{vaccinated_short} and \code{vaccinated_long} the shares of the age
 group in those strata whatever their infection history. Each of these is split again by whether the last dose was
 part of the primary series (doses 1 to 3) or a booster (doses 4 to 6 for diphtheria and pertussis, see
-[dtp_booster_schedule()]): `vaccinated_short_primary` and `vaccinated_short_boosted` sum to `vaccinated_short`, and
-`vaccinated_long_primary` and `vaccinated_long_boosted` to `vaccinated_long`. Measles has no boosters, so its
+\code{\link[=dtp_booster_schedule]{dtp_booster_schedule()}}): \code{vaccinated_short_primary} and \code{vaccinated_short_boosted} sum to \code{vaccinated_short}, and
+\code{vaccinated_long_primary} and \code{vaccinated_long_boosted} to \code{vaccinated_long}. Measles has no boosters, so its
 boosted shares are 0.
 
-By dose `d` (the last dose received): `immune_vaccine_dose<d>` is the part of `immune_vaccine` in the strata of
-dose `d` (they sum to `immune_vaccine`), and `vaccinated_short_dose<d>` and `vaccinated_long_dose<d>` the shares in
-its short- and long-term strata whatever the infection history (they sum to `vaccinated`). `maternal_protected` is
-the part of `susceptible` whose susceptibility is removed by maternal antibody (see [maternal_protection()]).
+By dose \code{d} (the last dose received): \verb{immune_vaccine_dose<d>} is the part of \code{immune_vaccine} in the strata of
+dose \code{d} (they sum to \code{immune_vaccine}), and \verb{vaccinated_short_dose<d>} and \verb{vaccinated_long_dose<d>} the shares in
+its short- and long-term strata whatever the infection history (they sum to \code{vaccinated}). \code{maternal_protected} is
+the part of \code{susceptible} whose susceptibility is removed by maternal antibody (see \code{\link[=maternal_protection]{maternal_protection()}}).
 }

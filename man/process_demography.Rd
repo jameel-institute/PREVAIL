@@ -54,6 +54,6 @@ in an age-, vaccination-, and risk-structured infectious disease transmission mo
 }
 \details{
 The function uses tidyverse conventions and assumes consistent
-naming of age columns (e.g., `x0` to `x100` for all population counts).
+naming of age columns (e.g., \code{x0} to \code{x100} for all population counts).
 }
 \keyword{internal}

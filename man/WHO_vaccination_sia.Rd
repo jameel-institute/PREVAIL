@@ -7,17 +7,17 @@
 \format{
 A data frame with the following columns:
 \describe{
-  \item{\code{d_v_a_id}}{Numeric. Vaccine identifier code.}
-  \item{\code{country}}{Character. ISO 3-letter country code.}
-  \item{\code{year}}{Numeric. Year when the vaccination activity occurred.}
-  \item{\code{age}}{Numeric. Targeted age group for vaccination.}
-  \item{\code{fvps}}{Numeric. Number of fully vaccinated persons.}
-  \item{\code{cohort}}{Numeric. Total population cohort targeted for vaccination.}
-  \item{\code{coverage}}{Numeric. Vaccination coverage as a proportion of the targeted cohort.}
-  \item{\code{source}}{Character. Source of vaccination data (e.g., SIA).}
-  \item{\code{disease}}{Character. Name of the targeted disease.}
-  \item{\code{vaccine}}{Character. Vaccine used in the campaign.}
-  \item{\code{activity}}{Character. Type of vaccination activity (e.g., campaign, catch-up).}
+\item{\code{d_v_a_id}}{Numeric. Vaccine identifier code.}
+\item{\code{country}}{Character. ISO 3-letter country code.}
+\item{\code{year}}{Numeric. Year when the vaccination activity occurred.}
+\item{\code{age}}{Numeric. Targeted age group for vaccination.}
+\item{\code{fvps}}{Numeric. Number of fully vaccinated persons.}
+\item{\code{cohort}}{Numeric. Total population cohort targeted for vaccination.}
+\item{\code{coverage}}{Numeric. Vaccination coverage as a proportion of the targeted cohort.}
+\item{\code{source}}{Character. Source of vaccination data (e.g., SIA).}
+\item{\code{disease}}{Character. Name of the targeted disease.}
+\item{\code{vaccine}}{Character. Vaccine used in the campaign.}
+\item{\code{activity}}{Character. Type of vaccination activity (e.g., campaign, catch-up).}
 }
 }
 \source{

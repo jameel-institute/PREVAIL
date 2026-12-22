@@ -18,25 +18,25 @@ pre1980_assumptions(
 
 \item{iso}{3-letter ISO country code.}
 
-\item{doc}{Table like [vaccination_pre1980_doc].}
+\item{doc}{Table like \link{vaccination_pre1980_doc}.}
 
-\item{introduction_years}{Table like [vaccination_introduction_years].}
+\item{introduction_years}{Table like \link{vaccination_introduction_years}.}
 
-\item{proxies}{Table like [vaccination_country_proxies].}
+\item{proxies}{Table like \link{vaccination_country_proxies}.}
 
 \item{epi_start}{Latest doc introduction year for diphtheria and pertussis.}
 }
 \value{
-A list with `introduction_year`, `coverage_1970` and `starting_coverage` (percent),
-  `fell_before_first_report`, and `later_doses`, the documented introduction years of later doses named by dose
-  (MCV2), or `NULL` if the country has no WHO region or income group or the doc has no row for it.
+A list with \code{introduction_year}, \code{coverage_1970} and \code{starting_coverage} (percent),
+\code{fell_before_first_report}, and \code{later_doses}, the documented introduction years of later doses named by dose
+(MCV2), or \code{NULL} if the country has no WHO region or income group or the doc has no row for it.
 }
 \description{
-Looks up the method doc row for the country's WHO region and income group (see [country_region_income()]), and
+Looks up the method doc row for the country's WHO region and income group (see \code{\link[=country_region_income]{country_region_income()}}), and
 replaces its introduction year with a documented country year where there is one. For diphtheria and pertussis
-a doc introduction year after `epi_start` (1974, when the Expanded Programme on Immunization began with DTP among
-its first vaccines) is moved to `epi_start`, so that coverage rises over at least six years before a 1980 first
-report, as in EPI50 (Shattock et al. Lancet 2024;403:2307-16), rather than from 0 to 70-90\% in two years
+a doc introduction year after \code{epi_start} (1974, when the Expanded Programme on Immunization began with DTP among
+its first vaccines) is moved to \code{epi_start}, so that coverage rises over at least six years before a 1980 first
+report, as in EPI50 (Shattock et al. Lancet 2024;403:2307-16), rather than from 0 to 70-90\\% in two years
 (Malaysia, Fiji, Sri Lanka, Tonga, Tuvalu, whose doc year is 1977-78).
 }
 \keyword{internal}

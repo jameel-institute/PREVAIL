@@ -12,10 +12,10 @@ apportion_whole(n, weights)
 \item{weights}{Non-negative weights.}
 }
 \value{
-Integer-valued numeric vector the same length as `weights`.
+Integer-valued numeric vector the same length as \code{weights}.
 }
 \description{
-Returns whole numbers that sum to `round(n)` and are as close as possible to `n * weights / sum(weights)`
+Returns whole numbers that sum to \code{round(n)} and are as close as possible to \code{n * weights / sum(weights)}
 (largest remainders). Used to place seeded infections by age without random sampling, so that the same inputs
 always give the same parameters.
 }

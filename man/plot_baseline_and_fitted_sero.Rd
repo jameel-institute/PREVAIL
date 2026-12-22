@@ -19,13 +19,13 @@ plot_baseline_and_fitted_sero(
 \code{time} (numeric) and \code{serosurvey} (list-column of numeric vectors by age).
 Default is \code{serodata}.}
 
-\item{n_particles}{Number of particles to use in the dust system (default uses `n_particles` from calling environment).}
+\item{n_particles}{Number of particles to use in the dust system (default uses \code{n_particles} from calling environment).}
 
 \item{n_groups}{Number of particle groups for simulation (default 2: baseline and fitted).}
 }
 \value{
 A \code{ggplot2} object showing seropositivity over time by age group,
-  with model baseline, fitted, and observed data overlaid.
+with model baseline, fitted, and observed data overlaid.
 }
 \description{
 Simulates the model using provided parameters and compares baseline and fitted outputs

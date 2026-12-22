@@ -6,11 +6,13 @@
 \title{Disease Natural History Parameters}
 \format{
 A data frame with columns:
-- disease: Disease name
-- parameter: Parameter name
-- value: Value of parameter
-- unit: Unit
-- comment: Notes or source details
+\itemize{
+\item disease: Disease name
+\item parameter: Parameter name
+\item value: Value of parameter
+\item unit: Unit
+\item comment: Notes or source details
+}
 }
 \source{
 Literature estimates from peer-reviewed sources
@@ -22,7 +24,7 @@ disease_parameters
 Epidemiological parameters such as R0, incubation period, infectious period, and duration of immunity for key diseases.
 }
 \details{
-A `natural immunity waning period` of 0 means lifelong infection immunity: measles, and diphtheria (set by
-`data-raw/immunity_parameters.R`; Galazka 2000, Swart et al. 2016). Pertussis infection immunity lasts 10 years.
+A \verb{natural immunity waning period} of 0 means lifelong infection immunity: measles, and diphtheria (set by
+\code{data-raw/immunity_parameters.R}; Galazka 2000, Swart et al. 2016). Pertussis infection immunity lasts 10 years.
 }
 \keyword{datasets}

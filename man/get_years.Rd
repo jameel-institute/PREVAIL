@@ -9,16 +9,16 @@ get_years(yrs, start, end)
 \arguments{
 \item{yrs}{A numeric vector of years from which to derive default start or end values.}
 
-\item{start}{A numeric or character value specifying the start year. If `""`, the minimum year in `yrs` is used.}
+\item{start}{A numeric or character value specifying the start year. If \code{""}, the minimum year in \code{yrs} is used.}
 
-\item{end}{A numeric or character value specifying the end year. If `""`, the maximum year in `yrs` is used.}
+\item{end}{A numeric or character value specifying the end year. If \code{""}, the maximum year in \code{yrs} is used.}
 }
 \value{
-A numeric vector of consecutive years from `start` to `end` (inclusive).
+A numeric vector of consecutive years from \code{start} to \code{end} (inclusive).
 }
 \description{
-This helper function returns a sequence of years based on a full vector of years (`yrs`)
-and optional start and end bounds. If either `start` or `end` is an empty string,
-the minimum or maximum value in `yrs` is used, respectively.
+This helper function returns a sequence of years based on a full vector of years (\code{yrs})
+and optional start and end bounds. If either \code{start} or \code{end} is an empty string,
+the minimum or maximum value in \code{yrs} is used, respectively.
 }
 \keyword{internal}

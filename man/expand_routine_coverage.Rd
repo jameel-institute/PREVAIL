@@ -23,8 +23,8 @@ expand_routine_coverage(
 
 \item{year_start}{First model year.}
 
-\item{doc, introduction_years, overrides}{Tables like [vaccination_pre1980_doc], [vaccination_introduction_years] and
-[vaccination_overrides].}
+\item{doc, introduction_years, overrides}{Tables like \link{vaccination_pre1980_doc}, \link{vaccination_introduction_years} and
+\link{vaccination_overrides}.}
 }
 \value{
 Routine coverage with pre-1980 rows added.

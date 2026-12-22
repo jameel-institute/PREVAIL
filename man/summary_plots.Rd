@@ -7,28 +7,32 @@
 summary_plots(model_run, params)
 }
 \arguments{
-\item{model_run}{A `data.frame` or `data.table` in long format, including columns
-`time`, `state`, `value`, `age`, `risk`, `vaccination`, and `run`.}
+\item{model_run}{A \code{data.frame} or \code{data.table} in long format, including columns
+\code{time}, \code{state}, \code{value}, \code{age}, \code{risk}, \code{vaccination}, and \code{run}.}
 
 \item{params}{A named list of model input parameters, including:
-- `input_data$year_start`: Start year of the simulation ("" uses 1950).
-- `input_data$age_breaks`: Age breakpoints as a semicolon-separated string.}
+\itemize{
+\item \code{input_data$year_start}: Start year of the simulation ("" uses 1950).
+\item \code{input_data$age_breaks}: Age breakpoints as a semicolon-separated string.
+}}
 }
 \value{
 A named list containing:
 \describe{
-  \item{select_state_plot}{A `ggplot2` object: time-series plot of selected model states by week.}
-  \item{susceptibility_plot}{A `ggplot2` object: latest year’s age-specific susceptibility profile.}
-  \item{vaccination_coverage_plot}{A `ggplot2` object: line chart showing population-level vaccine coverage over time.}
-  \item{cumulative_case_plot}{A `ggplot2` object: cumulative case counts with uncertainty ribbons.}
-  \item{susceptibility_data}{A `data.table`: weekly susceptibility proportions by status and time.}
+\item{select_state_plot}{A \code{ggplot2} object: time-series plot of selected model states by week.}
+\item{susceptibility_plot}{A \code{ggplot2} object: latest year’s age-specific susceptibility profile.}
+\item{vaccination_coverage_plot}{A \code{ggplot2} object: line chart showing population-level vaccine coverage over time.}
+\item{cumulative_case_plot}{A \code{ggplot2} object: cumulative case counts with uncertainty ribbons.}
+\item{susceptibility_data}{A \code{data.table}: weekly susceptibility proportions by status and time.}
 }
 }
 \description{
 This function processes model output and generates:
-1. A time-series plot of selected states (weekly only).
-2. A stacked bar chart of age-specific susceptibility profiles (annual only).
-3. A line chart of vaccination coverage over time.
-4. A long-format `data.table` with stratified susceptibility proportions.
-5. A cumulative case time-series plot.
+\enumerate{
+\item A time-series plot of selected states (weekly only).
+\item A stacked bar chart of age-specific susceptibility profiles (annual only).
+\item A line chart of vaccination coverage over time.
+\item A long-format \code{data.table} with stratified susceptibility proportions.
+\item A cumulative case time-series plot.
+}
 }

@@ -45,12 +45,12 @@ containing numeric vectors of observed seropositivity by age.}
 \value{
 A named list containing:
 \describe{
-  \item{samples}{The output from \code{\link[monty]{monty_sample}}, including sampled parameters and log-likelihoods.}
-  \item{posterior}{The final posterior object used for inference.}
-  \item{summarised_draws}{Summary statistics (e.g., mean, median, quantiles) for each parameter from the posterior samples.}
-  \item{all_states}{The full simulated state trajectories from the model for both base and fitted parameter sets.}
-  \item{plots}{A list of \pkg{ggplot2} objects including trace plots, log-likelihood plot, combined trace-loglik plot, and seropositivity plot:
-    \code{trace}, \code{loglik}, \code{combined}, \code{sero}.}
+\item{samples}{The output from \code{\link[monty]{monty_sample}}, including sampled parameters and log-likelihoods.}
+\item{posterior}{The final posterior object used for inference.}
+\item{summarised_draws}{Summary statistics (e.g., mean, median, quantiles) for each parameter from the posterior samples.}
+\item{all_states}{The full simulated state trajectories from the model for both base and fitted parameter sets.}
+\item{plots}{A list of \pkg{ggplot2} objects including trace plots, log-likelihood plot, combined trace-loglik plot, and seropositivity plot:
+\code{trace}, \code{loglik}, \code{combined}, \code{sero}.}
 }
 }
 \description{

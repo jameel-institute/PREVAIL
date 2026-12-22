@@ -7,10 +7,10 @@
 fill_first_dose(routine)
 }
 \arguments{
-\item{routine}{Processed routine coverage with columns `year`, `dose_order` and `coverage`.}
+\item{routine}{Processed routine coverage with columns \code{year}, \code{dose_order} and \code{coverage}.}
 }
 \value{
-`routine` with dose 1 rows added before its first report.
+\code{routine} with dose 1 rows added before its first report.
 }
 \description{
 Some countries report DTP3 for years in which they report no DTP1 (Sierra Leone and Liberia before 1999, Hong Kong,

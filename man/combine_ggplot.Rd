@@ -19,6 +19,6 @@ A combined \code{ggplot} object with geoms, groups, and axis settings from both 
 \description{
 This function overlays two ggplot2 plots of the same type (e.g., line, point, bar) into a single plot,
 preserving the original geoms used in each layer (e.g., lines and points together). It automatically extracts
-aesthetic mappings, axis expansions (including custom `expand` or limits), and theming from the first plot.
-It also combines legends using a `SourceGroup` that distinguishes both the type and origin of the data.
+aesthetic mappings, axis expansions (including custom \code{expand} or limits), and theming from the first plot.
+It also combines legends using a \code{SourceGroup} that distinguishes both the type and origin of the data.
 }

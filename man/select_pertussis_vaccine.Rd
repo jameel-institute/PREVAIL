@@ -12,14 +12,14 @@ select_pertussis_vaccine(
 \arguments{
 \item{vaccine_parameters}{Vaccine parameter table for pertussis.}
 
-\item{type}{`"acellular"` or `"whole_cell"`.}
+\item{type}{\code{"acellular"} or \code{"whole_cell"}.}
 }
 \value{
 The table with one set of primary-series rows.
 }
 \description{
-The vaccine parameter table's pertussis rows tagged `DTP` come from studies of acellular vaccine (Witt et al. 2012,
-Klein et al. 2012). Rows tagged `DTwP` replace them for whole-cell vaccine (the primary series and, since the 2026
+The vaccine parameter table's pertussis rows tagged \code{DTP} come from studies of acellular vaccine (Witt et al. 2012,
+Klein et al. 2012). Rows tagged \code{DTwP} replace them for whole-cell vaccine (the primary series and, since the 2026
 tables, the booster). Rows for other vaccines (including custom rows) are left as they are.
 }
 \keyword{internal}

@@ -7,14 +7,14 @@
 generate_crude_death_outputs(preprocessed, weight_reformatted, age_breaks)
 }
 \arguments{
-\item{preprocessed}{A list-like object containing demographic model inputs, with a component `processed_demographic_data$crude_death`.}
+\item{preprocessed}{A list-like object containing demographic model inputs, with a component \code{processed_demographic_data$crude_death}.}
 
-\item{weight_reformatted}{A data.frame or tibble with columns `time`, `age`, and `value` providing population weights, usually long-format population data.}
+\item{weight_reformatted}{A data.frame or tibble with columns \code{time}, \code{age}, and \code{value} providing population weights, usually long-format population data.}
 
-\item{age_breaks}{Numeric vector of age group cut points (e.g., `c(0, 5, 10, 15, 20, ..., 80, 100)`).}
+\item{age_breaks}{Numeric vector of age group cut points (e.g., \code{c(0, 5, 10, 15, 20, ..., 80, 100)}).}
 }
 \value{
-Invisibly returns `TRUE` if total deaths are preserved after aggregation. Also produces a diagnostic line plot (deaths by time, original vs. aggregated).
+Invisibly returns \code{TRUE} if total deaths are preserved after aggregation. Also produces a diagnostic line plot (deaths by time, original vs. aggregated).
 }
 \description{
 Computes aggregated crude death counts and rates across new age bands from preprocessed demographic data.

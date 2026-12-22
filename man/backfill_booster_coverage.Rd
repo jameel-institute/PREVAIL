@@ -13,31 +13,31 @@ backfill_booster_coverage(
 )
 }
 \arguments{
-\item{routine_coverage}{Matrix from [routine_dose_coverage()] (proportions; doses 1 to 3 then the boosters).}
+\item{routine_coverage}{Matrix from \code{\link[=routine_dose_coverage]{routine_dose_coverage()}} (proportions; doses 1 to 3 then the boosters).}
 
 \item{years}{Model years.}
 
 \item{booster_since}{First year in which boosters can be given before their coverage data start: one year for
 every booster, or one per booster (doses 4 onwards, in order).}
 
-\item{reported}{Logical, one per booster: does WHO report its coverage? Default `TRUE` for all.}
+\item{reported}{Logical, one per booster: does WHO report its coverage? Default \code{TRUE} for all.}
 
 \item{unreported_share}{Coverage of a booster without reported coverage, as a share of the dose before it.}
 }
 \value{
-`routine_coverage` with booster coverage filled in before its data, and no dose above the one before it.
+\code{routine_coverage} with booster coverage filled in before its data, and no dose above the one before it.
 }
 \description{
 WHO booster coverage (the 4th to 6th diphtheria-containing doses) only starts in 2018. Before the first year with
 data, each booster's coverage is taken as the same share of DTP3 coverage as in its first years with data (the
-mean over up to three years), from `booster_since` on, and zero before that. This keeps a booster that was already
+mean over up to three years), from \code{booster_since} on, and zero before that. This keeps a booster that was already
 routine in 2018 for the earlier cohorts that serosurveys sample. Where a booster was introduced recently, set
-`booster_since` to its introduction year, or give coverage directly with `custom_routine_vaccination`.
+\code{booster_since} to its introduction year, or give coverage directly with \code{custom_routine_vaccination}.
 }
 \details{
-A booster in the schedule for which WHO reports no coverage (`reported = FALSE`, see [dtp_booster_schedule()])
-takes `unreported_share` (0.95) of the coverage of the dose before it from `booster_since` on: where WHO does
-report booster coverage (2018 onwards), it is a median 94-96\% of DTP3 coverage (interquartile range about
-81-100\%).
+A booster in the schedule for which WHO reports no coverage (\code{reported = FALSE}, see \code{\link[=dtp_booster_schedule]{dtp_booster_schedule()}})
+takes \code{unreported_share} (0.95) of the coverage of the dose before it from \code{booster_since} on: where WHO does
+report booster coverage (2018 onwards), it is a median 94-96\\% of DTP3 coverage (interquartile range about
+81-100\\%).
 }
 \keyword{internal}

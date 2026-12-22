@@ -7,22 +7,22 @@
 apply_coverage_overrides(processed_vaccination, overrides, disease, iso)
 }
 \arguments{
-\item{processed_vaccination}{Routine coverage (percent) with columns `year`, `dose_order` and `coverage`.}
+\item{processed_vaccination}{Routine coverage (percent) with columns \code{year}, \code{dose_order} and \code{coverage}.}
 
-\item{overrides}{Table like [vaccination_overrides].}
+\item{overrides}{Table like \link{vaccination_overrides}.}
 
 \item{disease}{Disease name (lowercase).}
 
 \item{iso}{3-letter ISO country code.}
 }
 \value{
-`processed_vaccination` with the overridden rows replaced.
+\code{processed_vaccination} with the overridden rows replaced.
 }
 \description{
 Replaces WUENIC coverage of a dose with a documented antigen-specific series where WUENIC does not measure the
-antigen being modelled. The rows come from [vaccination_overrides]: values are interpolated linearly between the
-anchor years and used from the first anchor year to `override_to`. Where the override raises coverage, WUENIC takes
+antigen being modelled. The rows come from \link{vaccination_overrides}: values are interpolated linearly between the
+anchor years and used from the first anchor year to \code{override_to}. Where the override raises coverage, WUENIC takes
 over from the first year it reaches the override (they have met); where it lowers coverage (no vaccine given),
-WUENIC takes over only at `override_to`.
+WUENIC takes over only at \code{override_to}.
 }
 \keyword{internal}

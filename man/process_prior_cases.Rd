@@ -14,21 +14,21 @@ process_prior_cases(
 )
 }
 \arguments{
-\item{disease_data}{A `data.frame` or `data.table` of disease records. Must include columns: `iso3`, `year`, `cases`, and optionally `disease_short`.}
+\item{disease_data}{A \code{data.frame} or \code{data.table} of disease records. Must include columns: \code{iso3}, \code{year}, \code{cases}, and optionally \code{disease_short}.}
 
 \item{iso}{A 3-letter ISO country code to filter the data by.}
 
-\item{disease}{A specific disease to filter by. Default is `"All"`, which returns all diseases.}
+\item{disease}{A specific disease to filter by. Default is \code{"All"}, which returns all diseases.}
 
 \item{year_start}{First year to include (default: first year in data).}
 
 \item{year_end}{Final year to include (default: last year in data).}
 
-\item{keep_zero}{Logical; keep years with zero reported cases? The default (`FALSE`) returns years with at least
+\item{keep_zero}{Logical; keep years with zero reported cases? The default (\code{FALSE}) returns years with at least
 one case, as in 0.1.0. Zero reports are needed to tell "no cases reported" apart from "no report".}
 }
 \value{
-A filtered `data.table` containing only records for the specified country, time range, and disease.
+A filtered \code{data.table} containing only records for the specified country, time range, and disease.
 }
 \description{
 Filters and subsets disease surveillance data for a specified country, time window, and disease.

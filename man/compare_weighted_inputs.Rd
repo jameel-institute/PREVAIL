@@ -15,11 +15,11 @@ compare_weighted_inputs(
 \arguments{
 \item{default_input}{A data frame or matrix containing the baseline input values.}
 
-\item{default_weight}{A data frame or matrix of weights (e.g., N0) corresponding to `default_input`.}
+\item{default_weight}{A data frame or matrix of weights (e.g., N0) corresponding to \code{default_input}.}
 
 \item{adapted_input}{A data frame or matrix containing the transformed input values (e.g., aggregated).}
 
-\item{adapted_weight}{A data frame or matrix of weights corresponding to `adapted_input`.}
+\item{adapted_weight}{A data frame or matrix of weights corresponding to \code{adapted_input}.}
 
 \item{method}{Either "weighted" (default) or "sum".}
 }

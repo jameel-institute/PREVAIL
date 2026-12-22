@@ -10,7 +10,7 @@ always_circulating_diseases()
 Character vector of disease names.
 }
 \description{
-Under `transmission_history = "circulating_years"` these diseases have transmission on in every year whatever is
+Under \code{transmission_history = "circulating_years"} these diseases have transmission on in every year whatever is
 reported.
 }
 \keyword{internal}

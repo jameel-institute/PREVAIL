@@ -7,15 +7,15 @@
 resolve_relative_schedule_ages(schedule)
 }
 \arguments{
-\item{schedule}{A schedule with `age_years` from [parse_schedule_age()] and columns `year`, `vaccine_code`,
-`target_pop` and `schedulerounds`.}
+\item{schedule}{A schedule with \code{age_years} from \code{\link[=parse_schedule_age]{parse_schedule_age()}} and columns \code{year}, \code{vaccine_code},
+\code{target_pop} and \code{schedulerounds}.}
 }
 \value{
 The schedule with relative ages replaced by absolute ages.
 }
 \description{
-Some schedule ages are intervals since the previous dose (for example `"+M1"`). Within a schedule year, product
+Some schedule ages are intervals since the previous dose (for example \code{"+M1"}). Within a schedule year, product
 and target population these are added to the age of the preceding round. If the preceding round has no age the
-result is `NA`.
+result is \code{NA}.
 }
 \keyword{internal}

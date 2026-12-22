@@ -9,27 +9,27 @@ mcv2_reach_split(c1, c2, reach)
 \arguments{
 \item{c1, c2}{Coverage of dose 1 and dose 2, each a share of the cohort (vectors recycled together).}
 
-\item{reach}{`u`, between 0 and 1.}
+\item{reach}{\code{u}, between 0 and 1.}
 }
 \value{
-A list with `catchup`, the cohort share given dose 2 without dose 1 (one dose), `two`, the share with
-  both doses, and `any`, the share with at least one dose (`c1 + catchup`).
+A list with \code{catchup}, the cohort share given dose 2 without dose 1 (one dose), \code{two}, the share with
+both doses, and \code{any}, the share with at least one dose (\code{c1 + catchup}).
 }
 \description{
 Splits a cohort's MCV2 coverage between children with and without MCV1. Reported coverage of each dose is its
-share of the cohort, and up to 0.3.2 MCV2 went only to MCV1 recipients, so the share `1 - c1` never had a routine
-dose. Second-dose and school-entry checks also reach children who missed dose 1, and `mcv2_reach` (`u`) sets how
+share of the cohort, and up to 0.3.2 MCV2 went only to MCV1 recipients, so the share \code{1 - c1} never had a routine
+dose. Second-dose and school-entry checks also reach children who missed dose 1, and \code{mcv2_reach} (\code{u}) sets how
 far: \deqn{P(\mathrm{dose\ 2} \mid \mathrm{no\ dose\ 1}) = u c_2, \quad P(\mathrm{dose\ 2} \mid \mathrm{dose\ 1}) =
-\frac{c_2 - (1 - c_1) u c_2}{c_1},} so that the cohort's MCV2 coverage stays `c2`. `u = 0` is the nested model
-(dose 2 only after dose 1) and `u = 1` makes dose 2 independent of dose 1.
+\frac{c_2 - (1 - c_1) u c_2}{c_1},} so that the cohort's MCV2 coverage stays \code{c2}. \code{u = 0} is the nested model
+(dose 2 only after dose 1) and \code{u = 1} makes dose 2 independent of dose 1.
 }
 \details{
-`P(dose 2 | dose 1)` is capped at 1. With `c2 <= c1`, as [routine_dose_coverage()] and
-[adjust_routine_coverage()] always give, the cap never binds. If `c2 > c1` it would, and the doses dose-1 holders
-cannot take go to children without dose 1: `P(dose 2 | no dose 1) = max(u c2, (c2 - c1) / (1 - c1))`, which keeps
-MCV2 coverage at `c2`.
+\verb{P(dose 2 | dose 1)} is capped at 1. With \code{c2 <= c1}, as \code{\link[=routine_dose_coverage]{routine_dose_coverage()}} and
+\code{\link[=adjust_routine_coverage]{adjust_routine_coverage()}} always give, the cap never binds. If \code{c2 > c1} it would, and the doses dose-1 holders
+cannot take go to children without dose 1: \verb{P(dose 2 | no dose 1) = max(u c2, (c2 - c1) / (1 - c1))}, which keeps
+MCV2 coverage at \code{c2}.
 
 A child with dose 2 but not dose 1 has had one dose: the model moves them into the dose-1 strata (see
-[cohort_routine_rates()]).
+\code{\link[=cohort_routine_rates]{cohort_routine_rates()}}).
 }
 \keyword{internal}

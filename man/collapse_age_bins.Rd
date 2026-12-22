@@ -13,8 +13,8 @@ and columns represent age groups.}
 \item{n_bins}{An integer specifying the number of broader age bins to collapse into.}
 }
 \value{
-A numeric matrix with the same number of rows as `mat` and `n_bins` columns,
-  where each column represents the sum of values from grouped original age bins.
+A numeric matrix with the same number of rows as \code{mat} and \code{n_bins} columns,
+where each column represents the sum of values from grouped original age bins.
 }
 \description{
 This function reduces the number of age bins in a matrix by aggregating adjacent columns (age groups)

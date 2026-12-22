@@ -7,15 +7,15 @@
 carry_forward_years(df, years)
 }
 \arguments{
-\item{df}{A data frame with a `year` column.}
+\item{df}{A data frame with a \code{year} column.}
 
 \item{years}{The years required.}
 }
 \value{
-`df` restricted to `years`, extended to the last of `years` if needed, ordered by year.
+\code{df} restricted to \code{years}, extended to the last of \code{years} if needed, ordered by year.
 }
 \description{
-Restricts a data frame with a `year` column to `years` and, where `years` runs past the last year with data,
+Restricts a data frame with a \code{year} column to \code{years} and, where \code{years} runs past the last year with data,
 repeats the last year's rows for each later year. PREVAIL's demographic inputs (UN WPP) end in 2023; without
 this the model had no births, deaths or migration from 2024 onwards.
 }

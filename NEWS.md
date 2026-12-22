@@ -1,3 +1,15 @@
+# PREVAIL 0.6.6
+
+* Package housekeeping, with no change to the model or to any output. `roxygen2::roxygenise()` no longer drops
+  `useDynLib(PREVAIL)` from `NAMESPACE`: the tag now lives in `R/PREVAIL-package.R`. Help pages are built with
+  markdown on, so backticks and `[links()]` in them render as code and links, and the broken links to
+  `transmission_model()` are fixed.
+* New tests for `run_immunity_draws()`, `summarise_immunity()` and `effective_reproduction_number()` (rebuilt by hand
+  from the next-generation matrix with protection squared and maternal protection applied once), and for the
+  small helpers that need no model run.
+* New vignette on the immunity-history workflow, a function index for the pkgdown site, an updated README and an
+  `R-CMD-check` workflow.
+
 # PREVAIL 0.6.5
 
 * `write_jicvp_inputs()` writes, for each world, the model parameters that draw was run with where they differ
@@ -26,6 +38,11 @@
   population-weighted mean down the rows, per-person rates and shares are averaged over the people they apply to,
   vaccination rates keep the coverage each dose achieves, the ageing rate becomes the reciprocal of the band width,
   and age indices move to the band that holds them.
+
+# PREVAIL 0.6.3
+
+* `run_immunity_draws()` takes list columns in `draws`, one vector per world, so a world can set a parameter that is
+  more than one number, such as `measles_mcv1_efficacy`.
 
 # PREVAIL 0.6.2
 

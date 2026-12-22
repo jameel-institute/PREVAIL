@@ -19,4 +19,9 @@ demography. Anything that changes by year is taken at its final value, because a
 history carries the final year forward. Arrays over age group and vaccination stratum are flattened with the age
 group varying fastest.
 }
+\details{
+Waning is written as one rate per stratum, taken from the youngest age group. Where a pertussis history has
+cohorts primed with whole-cell vaccine and a current schedule of acellular vaccine, a projection therefore wanes
+the older cohorts at the acellular rate. Their protection by age is kept.
+}
 \keyword{internal}

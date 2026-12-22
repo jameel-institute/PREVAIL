@@ -47,6 +47,10 @@ fill_shared_contacts <- function(x) {
 #' history carries the final year forward. Arrays over age group and vaccination stratum are flattened with the age
 #' group varying fastest.
 #'
+#' Waning is written as one rate per stratum, taken from the youngest age group. Where a pertussis history has
+#' cohorts primed with whole-cell vaccine and a current schedule of acellular vaccine, a projection therefore wanes
+#' the older cohorts at the acellular rate. Their protection by age is kept.
+#'
 #' @param params Parameter list from [custom_data_process_wrapper()].
 #' @return A named list in the order of the JICVP web tool's form assets, see [write_jicvp_form_asset()].
 #' @keywords internal
@@ -55,7 +59,10 @@ jicvp_form_params <- function(params) {
   # a flat numeric vector, kept as an array in JSON even when it has length one
   flat <- function(a) as.numeric(as.vector(a))
 
-  # waning is stored by age group and stratum, but only ever varies by stratum: take the first age group
+  # waning is stored by age group and stratum, and the tool takes one rate per stratum: that of the youngest age
+  # group, which is the vaccine in the current schedule. The rates differ by age only in a pertussis history with a
+  # documented switch from whole-cell to acellular vaccine, where the cohorts primed with whole-cell vaccine wane
+  # more slowly than the rate written here
   by_stratum <- function(a) {
     if (is.null(dim(a))) flat(a) else flat(matrix(a, nrow = params$n_age)[1, ])
   }

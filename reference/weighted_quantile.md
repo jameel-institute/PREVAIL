@@ -24,5 +24,5 @@ weighted_quantile(x, w, q)
 
 ## Value
 
-The smallest value at which the cumulative weight reaches \`q\` of the
+The smallest value at which the cumulative weight reaches `q` of the
 total.

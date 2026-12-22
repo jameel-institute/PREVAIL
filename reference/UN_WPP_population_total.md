@@ -11,11 +11,18 @@ UN_WPP_population_total
 
 ## Format
 
-A data frame with columns: - area: Country or territory - iso3: 3-digit
-ISO code - year: Year - x0 to x100: Total population counts
+A data frame with columns:
+
+- area: Country or territory
+
+- iso3: 3-digit ISO code
+
+- year: Year
+
+- x0 to x100: Total population counts
 
 ## Source
 
 UN DESA Population Division, World Population Prospects 2024: estimates
 to 2023, medium-variant projections for 2024-2030 (added by
-\`data-raw/WPP_projections.R\`)
+`data-raw/WPP_projections.R`)

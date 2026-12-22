@@ -20,7 +20,7 @@ calc_aging_and_repro(
 
 - aggregate_age:
 
-  Logical; if \`TRUE\`, ages are aggregated into \`new_age_breaks\`.
+  Logical; if `TRUE`, ages are aggregated into `new_age_breaks`.
 
 - new_age_breaks:
 
@@ -28,14 +28,17 @@ calc_aging_and_repro(
 
 - inputs:
 
-  List containing demographic inputs: - \`N0\`: Initial population
-  structure (must contain \`dim1\`). - \`crude_death\`: Crude death
-  rates (must contain \`dim3\`).
+  List containing demographic inputs:
+
+  - `N0`: Initial population structure (must contain `dim1`).
+
+  - `crude_death`: Crude death rates (must contain `dim3`).
 
 - default_inputs:
 
-  List containing default population data: - \`population\`: Data.frame
-  with columns \`dim1\`, \`dim2\`, and \`value\`.
+  List containing default population data:
+
+  - `population`: Data.frame with columns `dim1`, `dim2`, and `value`.
 
 - disease_param:
 
@@ -44,14 +47,22 @@ calc_aging_and_repro(
 
 ## Value
 
-A list containing: - \`aging_rate\`: Numeric vector of aging rates (per
-day). - \`repro_low\`: Integer index of the lowest reproductive age
-group. - \`repro_high\`: Integer index of the highest reproductive age
-group. - \`repro_weight\`: Data.frame (\`dim1\`, \`dim2\`, \`value\`) of
-reproductive weights per age group. - \`maternal_prot_end\`: Integer
-index indicating age group at which maternal protection ends. -
-\`maternal_prot_weight\`: Numeric proportion reflecting partial maternal
-protection coverage within the final age group.
+A list containing:
+
+- `aging_rate`: Numeric vector of aging rates (per day).
+
+- `repro_low`: Integer index of the lowest reproductive age group.
+
+- `repro_high`: Integer index of the highest reproductive age group.
+
+- `repro_weight`: Data.frame (`dim1`, `dim2`, `value`) of reproductive
+  weights per age group.
+
+- `maternal_prot_end`: Integer index indicating age group at which
+  maternal protection ends.
+
+- `maternal_prot_weight`: Numeric proportion reflecting partial maternal
+  protection coverage within the final age group.
 
 ## Details
 

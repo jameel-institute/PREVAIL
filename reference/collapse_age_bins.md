@@ -23,6 +23,6 @@ collapse_age_bins(mat, n_bins)
 
 ## Value
 
-A numeric matrix with the same number of rows as \`mat\` and \`n_bins\`
+A numeric matrix with the same number of rows as `mat` and `n_bins`
 columns, where each column represents the sum of values from grouped
 original age bins.

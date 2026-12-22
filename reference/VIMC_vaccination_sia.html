@@ -4,34 +4,34 @@ campaign file: cancelled and postponed activities and routine activities are dro
 also infant-only doses and under-five vaccination weeks), doses are those reported, else coverage times target,
 else coverage times the population in the target ages, and are spread over the target ages by population. The
 target ages are parsed from the age group text, with documented defaults where it cannot be read (listed in
-`data-raw/sia_campaign_age_defaults.csv`). For diphtheria and pertussis, doses are shared over the rounds recorded
+data-raw/sia_campaign_age_defaults.csv). For diphtheria and pertussis, doses are shared over the rounds recorded
 for one campaign, which gives persons reached. A WIISE measles campaign is dropped where VIMC has measles
 campaigns in that country-year, in which case VIMC's are used. Rubella, MenA and polio campaigns come from the
 campaign data used in Shattock et al. (2024), VIMC's measles, rubella and MenA campaigns from the same
-repository, and campaigns missing from WIISE from the literature (`data-raw/sia_campaigns_literature.csv`;
+repository, and campaigns missing from WIISE from the literature (data-raw/sia_campaigns_literature.csv;
 coverage is the share of each age in the band, and a literature row replaces other sources at the same country,
-year and age, as for Great Britain's 1994 school campaign, ages 5-16 at 92%).
+year and age, as for Great Britain's 1994 school campaign, ages 5-16 at 92\
 Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
 everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
 EPI50 pipeline, with the campaigns of 2020-25 from the WHO immunization data portal (to 2025; 2024-25 coverage over
 the WPP 2024 medium-variant population). Built by
-`data-raw/sia_campaigns.R`."><meta property="og:description" content="Campaign coverage by single year of age. Measles, diphtheria and pertussis campaigns are built from the WHO WIISE
+data-raw/sia_campaigns.R."><meta property="og:description" content="Campaign coverage by single year of age. Measles, diphtheria and pertussis campaigns are built from the WHO WIISE
 campaign file: cancelled and postponed activities and routine activities are dropped (for diphtheria and pertussis
 also infant-only doses and under-five vaccination weeks), doses are those reported, else coverage times target,
 else coverage times the population in the target ages, and are spread over the target ages by population. The
 target ages are parsed from the age group text, with documented defaults where it cannot be read (listed in
-`data-raw/sia_campaign_age_defaults.csv`). For diphtheria and pertussis, doses are shared over the rounds recorded
+data-raw/sia_campaign_age_defaults.csv). For diphtheria and pertussis, doses are shared over the rounds recorded
 for one campaign, which gives persons reached. A WIISE measles campaign is dropped where VIMC has measles
 campaigns in that country-year, in which case VIMC's are used. Rubella, MenA and polio campaigns come from the
 campaign data used in Shattock et al. (2024), VIMC's measles, rubella and MenA campaigns from the same
-repository, and campaigns missing from WIISE from the literature (`data-raw/sia_campaigns_literature.csv`;
+repository, and campaigns missing from WIISE from the literature (data-raw/sia_campaigns_literature.csv;
 coverage is the share of each age in the band, and a literature row replaces other sources at the same country,
-year and age, as for Great Britain's 1994 school campaign, ages 5-16 at 92%).
+year and age, as for Great Britain's 1994 school campaign, ages 5-16 at 92\
 Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
 everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
 EPI50 pipeline, with the campaigns of 2020-25 from the WHO immunization data portal (to 2025; 2024-25 coverage over
 the WPP 2024 medium-variant population). Built by
-`data-raw/sia_campaigns.R`."></head><body>
+data-raw/sia_campaigns.R."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -39,7 +39,7 @@ the WPP 2024 medium-variant population). Built by
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,11 +50,12 @@ the WPP 2024 medium-variant population). Built by
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -79,18 +80,18 @@ campaign file: cancelled and postponed activities and routine activities are dro
 also infant-only doses and under-five vaccination weeks), doses are those reported, else coverage times target,
 else coverage times the population in the target ages, and are spread over the target ages by population. The
 target ages are parsed from the age group text, with documented defaults where it cannot be read (listed in
-`data-raw/sia_campaign_age_defaults.csv`). For diphtheria and pertussis, doses are shared over the rounds recorded
+<code>data-raw/sia_campaign_age_defaults.csv</code>). For diphtheria and pertussis, doses are shared over the rounds recorded
 for one campaign, which gives persons reached. A WIISE measles campaign is dropped where VIMC has measles
 campaigns in that country-year, in which case VIMC's are used. Rubella, MenA and polio campaigns come from the
 campaign data used in Shattock et al. (2024), VIMC's measles, rubella and MenA campaigns from the same
-repository, and campaigns missing from WIISE from the literature (`data-raw/sia_campaigns_literature.csv`;
+repository, and campaigns missing from WIISE from the literature (<code>data-raw/sia_campaigns_literature.csv</code>;
 coverage is the share of each age in the band, and a literature row replaces other sources at the same country,
-year and age, as for Great Britain's 1994 school campaign, ages 5-16 at 92%).
+year and age, as for Great Britain's 1994 school campaign, ages 5-16 at 92\<!-- %). -->
 Coverage is doses given over the population at that age, since the model gives each campaign as one dose to
 everyone reached. It is not fully vaccinated persons (doses divided by the routine schedule), the unit of the
 EPI50 pipeline, with the campaigns of 2020-25 from the WHO immunization data portal (to 2025; 2024-25 coverage over
 the WPP 2024 medium-variant population). Built by
-`data-raw/sia_campaigns.R`.</p>
+<code>data-raw/sia_campaigns.R</code>.</p>
     </div>
 
     <div class="section level2">
@@ -100,19 +101,18 @@ the WPP 2024 medium-variant population). Built by
 
     <div class="section level2">
     <h2 id="format">Format<a class="anchor" aria-label="anchor" href="#format"></a></h2>
-    <p>A data frame with columns:
-- area: Country
-- year: Year
-- age: Age
-- coverage: Doses over the population at that age, capped at 0.996
-- disease: Disease
-- vaccine: Vaccine
-- source: "wiise" (WHO campaign data), "vimc" (VIMC campaign coverage) or "literature"</p>
-    </div>
+    <p>A data frame with columns:</p><ul><li><p>area: Country</p></li>
+<li><p>year: Year</p></li>
+<li><p>age: Age</p></li>
+<li><p>coverage: Doses over the population at that age, capped at 0.996</p></li>
+<li><p>disease: Disease</p></li>
+<li><p>vaccine: Vaccine</p></li>
+<li><p>source: "wiise" (WHO campaign data), "vimc" (VIMC campaign coverage) or "literature"</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="source">Source<a class="anchor" aria-label="anchor" href="#source"></a></h2>
     <p>WHO WIISE campaign data; Shattock et al., 2024, The Lancet. https://doi.org/10.1016/S0140-6736(24)00850-X;
-  VIMC coverage from https://github.com/arranhamlet/epi50-vaccine-impact</p>
+VIMC coverage from https://github.com/arranhamlet/epi50-vaccine-impact</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

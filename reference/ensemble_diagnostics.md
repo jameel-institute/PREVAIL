@@ -12,7 +12,7 @@ ensemble_diagnostics(worlds, recent_years = 10, history_years = 25)
 
 - worlds:
 
-  List of \`prevail_immunity_history\` objects, each with a \`weight\`.
+  List of `prevail_immunity_history` objects, each with a `weight`.
 
 - recent_years:
 
@@ -25,5 +25,5 @@ ensemble_diagnostics(worlds, recent_years = 10, history_years = 25)
 
 ## Value
 
-A list; see the \`diagnostics\` element described in
-\[write_immunity_json()\].
+A list; see the `diagnostics` element described in
+[`write_immunity_json()`](https://jameel-institute.github.io/PREVAIL/reference/write_immunity_json.md).

@@ -1,6 +1,6 @@
 # Apply a Coverage Accuracy Multiplier to a Coverage
 
-Multiplies the odds of a coverage by \`coverage_accuracy\` and converts
+Multiplies the odds of a coverage by `coverage_accuracy` and converts
 back to a proportion.
 
 ## Usage

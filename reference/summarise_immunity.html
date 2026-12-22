@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,11 +18,12 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -55,8 +56,8 @@
 
 
 <dl><dt id="arg-state">state<a class="anchor" aria-label="anchor" href="#arg-state"></a></dt>
-<dd><p>A list of arrays `S`, `E`, `I`, `R`, `Is` and `Rc` (age by stratum by risk group), as returned by
-`dust2::dust_unpack_state()`.</p></dd>
+<dd><p>A list of arrays <code>S</code>, <code>E</code>, <code>I</code>, <code>R</code>, <code>Is</code> and <code>Rc</code> (age by stratum by risk group), as returned by
+<code><a href="https://mrc-ide.github.io/dust2/reference/dust_unpack.html" class="external-link">dust2::dust_unpack_state()</a></code>.</p></dd>
 
 
 <dt id="arg-params">params<a class="anchor" aria-label="anchor" href="#arg-params"></a></dt>
@@ -69,40 +70,40 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with `reff` (see [effective_reproduction_number()]), `population`, `susceptible` (effective
-  susceptibility as a share of the population), `vaccinated` (share in any vaccinated stratum), `infected`
-  (number currently infected) and `by_age`, a data frame with the shares above for each age group.</p>
+    <p>A list with <code>reff</code> (see <code><a href="effective_reproduction_number.html">effective_reproduction_number()</a></code>), <code>population</code>, <code>susceptible</code> (effective
+susceptibility as a share of the population), <code>vaccinated</code> (share in any vaccinated stratum), <code>infected</code>
+(number currently infected) and <code>by_age</code>, a data frame with the shares above for each age group.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Everyone falls into one of four groups, which sum to one within each age group:</p><dl><dt>`susceptible_unvaccinated`</dt>
+    <p>Everyone falls into one of four groups, which sum to one within each age group:</p><dl><dt><code>susceptible_unvaccinated</code></dt>
 <dd><p>Never infected and unvaccinated (or protection fully waned).</p></dd>
 
-  <dt>`susceptible_vaccinated`</dt>
-<dd><p>Never infected, vaccinated but not protected: the share `1 - m` of those in a
-  vaccinated stratum with protection `m`.</p></dd>
+<dt><code>susceptible_vaccinated</code></dt>
+<dd><p>Never infected, vaccinated but not protected: the share <code>1 - m</code> of those in a
+vaccinated stratum with protection <code>m</code>.</p></dd>
 
-  <dt>`immune_vaccine`</dt>
-<dd><p>Never infected and protected by vaccination: the share `m` of those in a vaccinated
-  stratum.</p></dd>
+<dt><code>immune_vaccine</code></dt>
+<dd><p>Never infected and protected by vaccination: the share <code>m</code> of those in a vaccinated
+stratum.</p></dd>
 
-  <dt>`immune_infection`</dt>
+<dt><code>immune_infection</code></dt>
 <dd><p>Infected now or in the past (whether or not vaccinated).</p></dd>
 
 
-</dl><p>`susceptible` is the sum of the first two (effective susceptibility).</p>
-<p>Vaccine protection is also split by stratum: `immune_vaccine_short` and `immune_vaccine_long` are the parts of
-`immune_vaccine` in the short-term and long-term strata (for diphtheria, antitoxin at or above 0.1 IU/mL and basic
-protection; see [vaccine_strata_parameters()]), and `vaccinated_short` and `vaccinated_long` the shares of the age
+</dl><p><code>susceptible</code> is the sum of the first two (effective susceptibility).</p>
+<p>Vaccine protection is also split by stratum: <code>immune_vaccine_short</code> and <code>immune_vaccine_long</code> are the parts of
+<code>immune_vaccine</code> in the short-term and long-term strata (for diphtheria, antitoxin at or above 0.1 IU/mL and basic
+protection; see <code><a href="vaccine_strata_parameters.html">vaccine_strata_parameters()</a></code>), and <code>vaccinated_short</code> and <code>vaccinated_long</code> the shares of the age
 group in those strata whatever their infection history. Each of these is split again by whether the last dose was
 part of the primary series (doses 1 to 3) or a booster (doses 4 to 6 for diphtheria and pertussis, see
-[dtp_booster_schedule()]): `vaccinated_short_primary` and `vaccinated_short_boosted` sum to `vaccinated_short`, and
-`vaccinated_long_primary` and `vaccinated_long_boosted` to `vaccinated_long`. Measles has no boosters, so its
+<code><a href="dtp_booster_schedule.html">dtp_booster_schedule()</a></code>): <code>vaccinated_short_primary</code> and <code>vaccinated_short_boosted</code> sum to <code>vaccinated_short</code>, and
+<code>vaccinated_long_primary</code> and <code>vaccinated_long_boosted</code> to <code>vaccinated_long</code>. Measles has no boosters, so its
 boosted shares are 0.</p>
-<p>By dose `d` (the last dose received): `immune_vaccine_dose&lt;d&gt;` is the part of `immune_vaccine` in the strata of
-dose `d` (they sum to `immune_vaccine`), and `vaccinated_short_dose&lt;d&gt;` and `vaccinated_long_dose&lt;d&gt;` the shares in
-its short- and long-term strata whatever the infection history (they sum to `vaccinated`). `maternal_protected` is
-the part of `susceptible` whose susceptibility is removed by maternal antibody (see [maternal_protection()]).</p>
+<p>By dose <code>d</code> (the last dose received): <code>immune_vaccine_dose&lt;d&gt;</code> is the part of <code>immune_vaccine</code> in the strata of
+dose <code>d</code> (they sum to <code>immune_vaccine</code>), and <code>vaccinated_short_dose&lt;d&gt;</code> and <code>vaccinated_long_dose&lt;d&gt;</code> the shares in
+its short- and long-term strata whatever the infection history (they sum to <code>vaccinated</code>). <code>maternal_protected</code> is
+the part of <code>susceptible</code> whose susceptibility is removed by maternal antibody (see <code><a href="maternal_protection.html">maternal_protection()</a></code>).</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

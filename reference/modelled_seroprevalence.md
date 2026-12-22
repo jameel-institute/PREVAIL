@@ -1,6 +1,7 @@
 # Modelled Seroprevalence for Serosurvey Age Bands
 
-Converts immunity by model age group from \[run_immunity_history()\]
+Converts immunity by model age group from
+[`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
 into the share expected to test seropositive in each age band of a
 serosurvey taken at the end of the run.
 
@@ -22,15 +23,16 @@ modelled_seroprevalence(
 
 - history:
 
-  Output of \[run_immunity_history()\] with \`year_end\` the survey year
-  (for \`maternal = TRUE\` it needs \`keep_params = TRUE\`).
+  Output of
+  [`run_immunity_history()`](https://jameel-institute.github.io/PREVAIL/reference/run_immunity_history.md)
+  with `year_end` the survey year (for `maternal = TRUE` it needs
+  `keep_params = TRUE`).
 
 - age_min, age_max:
 
   Lower and upper age of each band in years, with the upper limit
-  inclusive as surveys report it (\`5\` and \`9\` for "5-9 years"); use
-  \`NA\` for an open top band. Fractional ages are allowed (months /
-  12).
+  inclusive as surveys report it (`5` and `9` for "5-9 years"); use `NA`
+  for an open top band. Fractional ages are allowed (months / 12).
 
 - sensitivity, specificity:
 
@@ -43,7 +45,7 @@ modelled_seroprevalence(
 - maternal:
 
   Logical; count maternal antibody in infants as seropositive? Default
-  \`FALSE\`.
+  `FALSE`.
 
 ## Value
 
@@ -53,9 +55,9 @@ Numeric vector of expected seropositive shares, one per band.
 
 The true seropositive share in a model age group is \$\$p =
 \textrm{immune\\infection} + v \cdot \textrm{immune\\vaccine} + m \cdot
-\textrm{susceptible}\$\$ where \`v\` (\`vaccine_seropositive\`) is the
-share of vaccine-protected people who still have detectable antibody and
-\`m\` is maternal protection (only when \`maternal = TRUE\`), counted as
+\textrm{susceptible}\$\$ where `v` (`vaccine_seropositive`) is the share
+of vaccine-protected people who still have detectable antibody and `m`
+is maternal protection (only when `maternal = TRUE`), counted as
 antibody among those not otherwise immune. Model age groups are weighted
 by population and by how much of each group the band covers, taking ages
 to be spread evenly within a group. The test then gives \$\$p\_{obs} =

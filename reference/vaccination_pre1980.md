@@ -11,9 +11,17 @@ vaccination_pre1980
 
 ## Format
 
-A data frame with columns: - disease: Disease name - income_group: World
-Bank income group - who_region: WHO region - introduction_year: Year of
-introduction - starting_coverage_percent: Starting coverage (
+A data frame with columns:
+
+- disease: Disease name
+
+- income_group: World Bank income group
+
+- who_region: WHO region
+
+- introduction_year: Year of introduction
+
+- starting_coverage_percent: Starting coverage (%)
 
 ## Source
 

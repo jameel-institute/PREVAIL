@@ -13,7 +13,7 @@ model_aging_rate(aggregate_age, new_age_breaks)
 - aggregate_age:
 
   Logical; whether single years of age are aggregated into
-  \`new_age_breaks\`.
+  `new_age_breaks`.
 
 - new_age_breaks:
 

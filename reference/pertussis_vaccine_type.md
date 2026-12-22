@@ -25,4 +25,4 @@ pertussis_vaccine_type(vaccination_schedule, iso)
 
 ## Value
 
-\`"whole_cell"\` or \`"acellular"\`.
+`"whole_cell"` or `"acellular"`.

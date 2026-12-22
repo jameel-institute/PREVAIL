@@ -11,13 +11,31 @@ WHO_vaccination_schedule
 
 ## Format
 
-A data frame with columns: - iso3: 3-digit ISO code - area: Country or
-territory - WHO_region: WHO region - year: Year - vaccine_code: Vaccine
-identifier code - vaccine_description: Vaccine description -
-schedulerounds: Schedule rounds - target_pop: Target population -
-target_pop_description: Description of target group - geoarea:
-Geographic area - age_administered: Age at administration - comment:
-Comments
+A data frame with columns:
+
+- iso3: 3-digit ISO code
+
+- area: Country or territory
+
+- WHO_region: WHO region
+
+- year: Year
+
+- vaccine_code: Vaccine identifier code
+
+- vaccine_description: Vaccine description
+
+- schedulerounds: Schedule rounds
+
+- target_pop: Target population
+
+- target_pop_description: Description of target group
+
+- geoarea: Geographic area
+
+- age_administered: Age at administration
+
+- comment: Comments
 
 ## Source
 

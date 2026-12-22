@@ -27,8 +27,8 @@ process_obj(
 
 - present_dimensions:
 
-  Character vector of dimension labels for this state (e.g., \`c("age",
-  "vaccination", "risk", "time")\`).
+  Character vector of dimension labels for this state (e.g.,
+  `c("age", "vaccination", "risk", "time")`).
 
 - colnames:
 
@@ -56,5 +56,5 @@ process_obj(
 
 ## Value
 
-A list of two \`data.table\`s: the full stratified long-format output
-and a reduced time-by-state (and optionally run) aggregation.
+A list of two `data.table`s: the full stratified long-format output and
+a reduced time-by-state (and optionally run) aggregation.

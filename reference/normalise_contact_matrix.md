@@ -16,4 +16,4 @@ normalise_contact_matrix(C)
 
 ## Value
 
-\`C\` divided by its dominant eigenvalue.
+`C` divided by its dominant eigenvalue.

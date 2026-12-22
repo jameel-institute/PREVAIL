@@ -17,20 +17,20 @@ generate_crude_death_outputs(preprocessed, weight_reformatted, age_breaks)
 - preprocessed:
 
   A list-like object containing demographic model inputs, with a
-  component \`processed_demographic_data\$crude_death\`.
+  component `processed_demographic_data$crude_death`.
 
 - weight_reformatted:
 
-  A data.frame or tibble with columns \`time\`, \`age\`, and \`value\`
+  A data.frame or tibble with columns `time`, `age`, and `value`
   providing population weights, usually long-format population data.
 
 - age_breaks:
 
-  Numeric vector of age group cut points (e.g., \`c(0, 5, 10, 15, 20,
-  ..., 80, 100)\`).
+  Numeric vector of age group cut points (e.g.,
+  `c(0, 5, 10, 15, 20, ..., 80, 100)`).
 
 ## Value
 
-Invisibly returns \`TRUE\` if total deaths are preserved after
+Invisibly returns `TRUE` if total deaths are preserved after
 aggregation. Also produces a diagnostic line plot (deaths by time,
 original vs. aggregated).

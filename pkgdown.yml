@@ -6,8 +6,9 @@ articles:
   disease: disease.html
   fitting: fitting.html
   Getting_started: Getting_started.html
+  immunity_history: immunity_history.html
   vaccination: vaccination.html
-last_built: 2026-12-14T16:43Z
+last_built: 2026-12-22T20:44Z
 urls:
   reference: https://jameel-institute.github.io/PREVAIL/reference
   article: https://jameel-institute.github.io/PREVAIL/articles

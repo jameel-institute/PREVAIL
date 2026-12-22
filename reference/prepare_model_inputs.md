@@ -100,20 +100,25 @@ prepare_model_inputs(
 
 - coverage_source:
 
-  Passed to \[process_vaccination_routine()\].
+  Passed to
+  [`process_vaccination_routine()`](https://jameel-institute.github.io/PREVAIL/reference/process_vaccination_routine.md).
 
 - boosters:
 
-  DTP booster doses to model, from \[dtp_booster_schedule()\] (\`NULL\`
-  or zero rows for none). Each adds a dose after the primary series,
-  with its coverage from the WHO booster dose given in
-  \`coverage_dose\`.
+  DTP booster doses to model, from
+  [`dtp_booster_schedule()`](https://jameel-institute.github.io/PREVAIL/reference/dtp_booster_schedule.md)
+  (`NULL` or zero rows for none). Each adds a dose after the primary
+  series, with its coverage from the WHO booster dose given in
+  `coverage_dose`.
 
 - proxy_iso:
 
   Country whose routine coverage is used before the country's first
-  report of each dose (see \[borrow_proxy_coverage()\]; capped where
-  \[vaccination_proxy_caps\] has a row), or \`NA\` (default) for none.
+  report of each dose (see
+  [`borrow_proxy_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/borrow_proxy_coverage.md);
+  capped where
+  [vaccination_proxy_caps](https://jameel-institute.github.io/PREVAIL/reference/vaccination_proxy_caps.md)
+  has a row), or `NA` (default) for none.
 
 ## Value
 
@@ -121,7 +126,8 @@ A named list containing:
 
 - processed_demographic_data:
 
-  Output from \`process_demography()\`.
+  Output from
+  [`process_demography()`](https://jameel-institute.github.io/PREVAIL/reference/process_demography.md).
 
 - processed_case_data:
 
@@ -129,7 +135,7 @@ A named list containing:
 
 - processed_case_reports:
 
-  As \`processed_case_data\` but keeping years with zero reported cases.
+  As `processed_case_data` but keeping years with zero reported cases.
 
 - processed_vaccination_data:
 
@@ -146,5 +152,7 @@ A named list containing:
 ## Details
 
 This function calls internal processing utilities:
-\`process_demography()\`, \`process_prior_cases()\`,
-\`process_vaccination_routine()\`, \`process_vaccination_sia()\`.
+[`process_demography()`](https://jameel-institute.github.io/PREVAIL/reference/process_demography.md),
+[`process_prior_cases()`](https://jameel-institute.github.io/PREVAIL/reference/process_prior_cases.md),
+[`process_vaccination_routine()`](https://jameel-institute.github.io/PREVAIL/reference/process_vaccination_routine.md),
+[`process_vaccination_sia()`](https://jameel-institute.github.io/PREVAIL/reference/process_vaccination_sia.md).

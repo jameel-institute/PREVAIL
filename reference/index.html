@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,11 +18,12 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -40,7 +41,81 @@
     </div>
 
     <div class="section level2">
-      <h2 id="all-functions">All functions<a class="anchor" aria-label="anchor" href="#all-functions"></a></h2>
+      <h2 id="immunity-histories">Immunity histories<a class="anchor" aria-label="anchor" href="#immunity-histories"></a></h2>
+
+      <div class="section-desc"><p>Run the model through a country’s history to get who is susceptible and who is protected today.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="run_immunity_history.html">run_immunity_history()</a></code>
+
+        </dt>
+        <dd>Run the Historical Period and Summarise Present-Day Immunity</dd>
+
+        <dt>
+
+          <code><a href="run_immunity_ensemble.html">run_immunity_ensemble()</a></code>
+
+        </dt>
+        <dd>Run an Ensemble of Histories</dd>
+
+        <dt>
+
+          <code><a href="run_immunity_draws.html">run_immunity_draws()</a></code>
+
+        </dt>
+        <dd>Run an Ensemble of Histories from Posterior Draws</dd>
+
+        <dt>
+
+          <code><a href="summarise_immunity.html">summarise_immunity()</a></code>
+
+        </dt>
+        <dd>Summarise the Immunity of a Model State</dd>
+
+        <dt>
+
+          <code><a href="effective_reproduction_number.html">effective_reproduction_number()</a></code>
+
+        </dt>
+        <dd>Effective Reproduction Number from a Model State</dd>
+      </dl></div><div class="section level2">
+      <h2 id="exporting-a-history">Exporting a history<a class="anchor" aria-label="anchor" href="#exporting-a-history"></a></h2>
+
+      <div class="section-desc"><p>Write a history or ensemble for the JICVP web tool, or as JSON.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="write_jicvp_inputs.html">write_jicvp_inputs()</a></code>
+
+        </dt>
+        <dd>Write Present-Day Immunity as a JICVP Inputs File</dd>
+
+        <dt>
+
+          <code><a href="write_jicvp_form_asset.html">write_jicvp_form_asset()</a></code>
+
+        </dt>
+        <dd>Write the Model Parameters as a JICVP Form Asset</dd>
+
+        <dt>
+
+          <code><a href="write_immunity_json.html">write_immunity_json()</a></code>
+
+        </dt>
+        <dd>Write Present-Day Immunity as JSON</dd>
+      </dl></div><div class="section level2">
+      <h2 id="set-up-and-run-a-projection">Set up and run a projection<a class="anchor" aria-label="anchor" href="#set-up-and-run-a-projection"></a></h2>
 
 
 
@@ -51,143 +126,10 @@
 
       <dl><dt>
 
-          <code><a href="PREVAIL_locations.html">PREVAIL_locations</a></code>
+          <code><a href="data_load_process_wrapper.html">data_load_process_wrapper()</a></code>
 
         </dt>
-        <dd>Country and Territory ISO3 Codes</dd>
-
-        <dt>
-
-          <code><a href="UN_WPP_fertility.html">UN_WPP_fertility</a></code>
-
-        </dt>
-        <dd>UN World Population Prospects 2024: Fertility Rates</dd>
-
-        <dt>
-
-          <code><a href="UN_WPP_migration.html">UN_WPP_migration</a></code>
-
-        </dt>
-        <dd>UN World Population Prospects 2024: Net Migration Rate</dd>
-
-        <dt>
-
-          <code><a href="UN_WPP_mortality.html">UN_WPP_mortality</a></code>
-
-        </dt>
-        <dd>UN World Population Prospects 2024: Crude Death Rates</dd>
-
-        <dt>
-
-          <code><a href="UN_WPP_population_female.html">UN_WPP_population_female</a></code>
-
-        </dt>
-        <dd>UN World Population Prospects 2024: Female Population</dd>
-
-        <dt>
-
-          <code><a href="UN_WPP_population_total.html">UN_WPP_population_total</a></code>
-
-        </dt>
-        <dd>UN World Population Prospects 2024: Total Population</dd>
-
-        <dt>
-
-          <code><a href="VIMC_vaccination_sia.html">VIMC_vaccination_sia</a></code>
-
-        </dt>
-        <dd>Supplementary Immunization Activities (SIA) Coverage Estimates</dd>
-
-        <dt>
-
-          <code><a href="WHO_disease_reports.html">WHO_disease_reports</a></code>
-
-        </dt>
-        <dd>WHO Global Reported Cases of Vaccine-Preventable Diseases (1980–2025)</dd>
-
-        <dt>
-
-          <code><a href="WHO_vaccination_routine.html">WHO_vaccination_routine</a></code>
-
-        </dt>
-        <dd>WHO Routine Infant Immunization Coverage (WUENIC)</dd>
-
-        <dt>
-
-          <code><a href="WHO_vaccination_schedule.html">WHO_vaccination_schedule</a></code>
-
-        </dt>
-        <dd>WHO Reported Vaccination Schedules</dd>
-
-        <dt>
-
-          <code><a href="WHO_vaccination_sia.html">WHO_vaccination_sia</a></code>
-
-        </dt>
-        <dd>WHO Supplementary Immunization Activities (SIA) Vaccination Data</dd>
-
-        <dt>
-
-          <code><a href="age_breaks_to_labels.html">age_breaks_to_labels()</a></code>
-
-        </dt>
-        <dd>Convert Age Break String to Age Group Labels</dd>
-
-        <dt>
-
-          <code><a href="aggregate_contact_matrix.html">aggregate_contact_matrix()</a></code>
-
-        </dt>
-        <dd>aggregate_contact_matrix</dd>
-
-        <dt>
-
-          <code><a href="aggregate_model_output_by_time.html">aggregate_model_output_by_time()</a></code>
-
-        </dt>
-        <dd>Aggregate Model Output by Time Units (State-Specific Aggregation)</dd>
-
-        <dt>
-
-          <code><a href="calc_aging_and_repro.html">calc_aging_and_repro()</a></code>
-
-        </dt>
-        <dd>Calculate Aging Rates, Reproductive Parameters, and Maternal Protection</dd>
-
-        <dt>
-
-          <code><a href="calculate_current_susceptibility.html">calculate_current_susceptibility()</a></code>
-
-        </dt>
-        <dd>Calculate Final Susceptibility and Recovered States</dd>
-
-        <dt>
-
-          <code><a href="combine_ggplot.html">combine_ggplot()</a></code>
-
-        </dt>
-        <dd>Combine Two ggplot2 Plots with Consistent Style, Geom, and Axis Expansion</dd>
-
-        <dt>
-
-          <code><a href="compare_weighted_inputs.html">compare_weighted_inputs()</a></code>
-
-        </dt>
-        <dd>Compare Two Inputs Using Population Weights or Sum</dd>
-
-        <dt>
-
-          <code><a href="contact_matricies.html">contact_matricies</a></code>
-
-        </dt>
-        <dd>Social Contact Matrices (Prem et al. 2021)</dd>
-
-        <dt>
-
-          <code><a href="contact_matrix_sources.html">contact_matrix_sources</a></code>
-
-        </dt>
-        <dd>Source of Each Country's Contact Matrix</dd>
+        <dd>data_load_process_wrapper</dd>
 
         <dt>
 
@@ -198,40 +140,70 @@
 
         <dt>
 
-          <code><a href="data_load_process_wrapper.html">data_load_process_wrapper()</a></code>
+          <code><a href="prepare_future_data.html">prepare_future_data()</a></code>
 
         </dt>
-        <dd>data_load_process_wrapper</dd>
+        <dd>Prepare Future Scenario Parameters for Transmission Model</dd>
 
         <dt>
 
-          <code><a href="demographic_check.html">demographic_check()</a></code>
+          <code><a href="run_model.html">run_model()</a></code>
 
         </dt>
-        <dd>Compare Model Population to Population Reference Estimates</dd>
+        <dd>Run Dust Model Simulation</dd>
 
         <dt>
 
-          <code><a href="disease_parameters.html">disease_parameters</a></code>
+          <code><a href="run_model_unpack_results.html">run_model_unpack_results()</a></code>
 
         </dt>
-        <dd>Disease Natural History Parameters</dd>
+        <dd>Run and Unpack Dust Model Simulation Results</dd>
 
         <dt>
 
-          <code><a href="dtp_booster_history.html">dtp_booster_history</a></code>
+          <code><a href="unpack_dust2.html">unpack_dust2()</a></code>
 
         </dt>
-        <dd>Start Years of DTP Booster Doses</dd>
+        <dd>Unpack Dust Model State Data</dd>
 
         <dt>
 
-          <code><a href="effective_reproduction_number.html">effective_reproduction_number()</a></code>
+          <code><a href="calculate_current_susceptibility.html">calculate_current_susceptibility()</a></code>
 
         </dt>
-        <dd>Effective Reproduction Number from a Model State</dd>
+        <dd>Calculate Final Susceptibility and Recovered States</dd>
 
         <dt>
+
+          <code><a href="scenario_compare.html">scenario_compare()</a></code>
+
+        </dt>
+        <dd>Compare Two Transmission Scenarios</dd>
+
+        <dt>
+
+          <code><a href="summary_plots.html">summary_plots()</a></code>
+
+        </dt>
+        <dd>Generate Summary Plots and Susceptibility Profiles</dd>
+
+        <dt>
+
+          <code><a href="combine_ggplot.html">combine_ggplot()</a></code>
+
+        </dt>
+        <dd>Combine Two ggplot2 Plots with Consistent Style, Geom, and Axis Expansion</dd>
+      </dl></div><div class="section level2">
+      <h2 id="fitting-to-serosurveys">Fitting to serosurveys<a class="anchor" aria-label="anchor" href="#fitting-to-serosurveys"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
 
           <code><a href="fit_transmission_model.html">fit_transmission_model()</a></code>
 
@@ -240,24 +212,10 @@
 
         <dt>
 
-          <code><a href="generate_domain_from_map.html">generate_domain_from_map()</a></code>
+          <code><a href="serosurvey_loglik.html">serosurvey_loglik()</a></code>
 
         </dt>
-        <dd>Generate a Valid Parameter Domain Around MAP Estimates</dd>
-
-        <dt>
-
-          <code><a href="get_WHO_region.html">get_WHO_region()</a></code>
-
-        </dt>
-        <dd>Assign WHO Region to ISO3 Country Codes</dd>
-
-        <dt>
-
-          <code><a href="get_income_group.html">get_income_group()</a></code>
-
-        </dt>
-        <dd>Assign World Bank Income Group from ISO3 Country Codes</dd>
+        <dd>Log-Likelihood of Serosurvey Data</dd>
 
         <dt>
 
@@ -268,10 +226,10 @@
 
         <dt>
 
-          <code><a href="pertussis_ap_history.html">pertussis_ap_history</a></code>
+          <code><a href="plot_fitting_results.html">plot_fitting_results()</a></code>
 
         </dt>
-        <dd>Year of the Switch to Acellular Pertussis Vaccine</dd>
+        <dd>Plot PMCMC Fitting Results: Parameter Traces and Log-Likelihood</dd>
 
         <dt>
 
@@ -282,26 +240,21 @@
 
         <dt>
 
-          <code><a href="plot_fitting_results.html">plot_fitting_results()</a></code>
+          <code><a href="generate_domain_from_map.html">generate_domain_from_map()</a></code>
 
         </dt>
-        <dd>Plot PMCMC Fitting Results: Parameter Traces and Log-Likelihood</dd>
+        <dd>Generate a Valid Parameter Domain Around MAP Estimates</dd>
+      </dl></div><div class="section level2">
+      <h2 id="preparing-inputs">Preparing inputs<a class="anchor" aria-label="anchor" href="#preparing-inputs"></a></h2>
 
-        <dt>
 
-          <code><a href="prepare_future_data.html">prepare_future_data()</a></code>
 
-        </dt>
-        <dd>Prepare Future Scenario Parameters for Transmission Model</dd>
+      <dl></dl></div><div class="section level2">
 
-        <dt>
 
-          <code><a href="rds_names.html">rds_names</a></code>
 
-        </dt>
-        <dd>Names of Data Objects Included in the PREVAIL Package</dd>
 
-        <dt>
+      <dl><dt>
 
           <code><a href="reformat_cases.html">reformat_cases()</a></code>
 
@@ -345,87 +298,177 @@
 
         <dt>
 
-          <code><a href="run_immunity_ensemble.html">run_immunity_ensemble()</a></code>
+          <code><a href="aggregate_contact_matrix.html">aggregate_contact_matrix()</a></code>
 
         </dt>
-        <dd>Run an Ensemble of Histories</dd>
+        <dd>aggregate_contact_matrix</dd>
 
         <dt>
 
-          <code><a href="run_immunity_history.html">run_immunity_history()</a></code>
+          <code><a href="aggregate_model_output_by_time.html">aggregate_model_output_by_time()</a></code>
 
         </dt>
-        <dd>Run the Historical Period and Summarise Present-Day Immunity</dd>
+        <dd>Aggregate Model Output by Time Units (State-Specific Aggregation)</dd>
 
         <dt>
 
-          <code><a href="run_model.html">run_model()</a></code>
+          <code><a href="calc_aging_and_repro.html">calc_aging_and_repro()</a></code>
 
         </dt>
-        <dd>Run Dust Model Simulation</dd>
+        <dd>Calculate Aging Rates, Reproductive Parameters, and Maternal Protection</dd>
 
         <dt>
 
-          <code><a href="run_model_unpack_results.html">run_model_unpack_results()</a></code>
+          <code><a href="compare_weighted_inputs.html">compare_weighted_inputs()</a></code>
 
         </dt>
-        <dd>Run and Unpack Dust Model Simulation Results</dd>
+        <dd>Compare Two Inputs Using Population Weights or Sum</dd>
 
         <dt>
 
-          <code><a href="scenario_compare.html">scenario_compare()</a></code>
+          <code><a href="demographic_check.html">demographic_check()</a></code>
 
         </dt>
-        <dd>Compare Two Transmission Scenarios</dd>
+        <dd>Compare Model Population to Population Reference Estimates</dd>
+      </dl></div><div class="section level2">
+      <h2 id="lookups">Lookups<a class="anchor" aria-label="anchor" href="#lookups"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="age_breaks_to_labels.html">age_breaks_to_labels()</a></code>
+
+        </dt>
+        <dd>Convert Age Break String to Age Group Labels</dd>
 
         <dt>
 
-          <code><a href="serosurvey_loglik.html">serosurvey_loglik()</a></code>
+          <code><a href="get_WHO_region.html">get_WHO_region()</a></code>
 
         </dt>
-        <dd>Log-Likelihood of Serosurvey Data</dd>
+        <dd>Assign WHO Region to ISO3 Country Codes</dd>
 
         <dt>
 
-          <code><a href="summarise_immunity.html">summarise_immunity()</a></code>
+          <code><a href="get_income_group.html">get_income_group()</a></code>
 
         </dt>
-        <dd>Summarise the Immunity of a Model State</dd>
+        <dd>Assign World Bank Income Group from ISO3 Country Codes</dd>
+      </dl></div><div class="section level2">
+      <h2 id="demography-and-contact-data">Demography and contact data<a class="anchor" aria-label="anchor" href="#demography-and-contact-data"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="UN_WPP_fertility.html">UN_WPP_fertility</a></code>
+
+        </dt>
+        <dd>UN World Population Prospects 2024: Fertility Rates</dd>
 
         <dt>
 
-          <code><a href="summary_plots.html">summary_plots()</a></code>
+          <code><a href="UN_WPP_migration.html">UN_WPP_migration</a></code>
 
         </dt>
-        <dd>Generate Summary Plots and Susceptibility Profiles</dd>
+        <dd>UN World Population Prospects 2024: Net Migration Rate</dd>
 
         <dt>
 
-          <code><a href="unpack_dust2.html">unpack_dust2()</a></code>
+          <code><a href="UN_WPP_mortality.html">UN_WPP_mortality</a></code>
 
         </dt>
-        <dd>Unpack Dust Model State Data</dd>
+        <dd>UN World Population Prospects 2024: Crude Death Rates</dd>
 
         <dt>
 
-          <code><a href="vaccination_country_proxies.html">vaccination_country_proxies</a></code>
+          <code><a href="UN_WPP_population_female.html">UN_WPP_population_female</a></code>
 
         </dt>
-        <dd>Parent, Predecessor or Neighbour of Countries Without Their Own Data</dd>
+        <dd>UN World Population Prospects 2024: Female Population</dd>
 
         <dt>
 
-          <code><a href="vaccination_introduction_years.html">vaccination_introduction_years</a></code>
+          <code><a href="UN_WPP_population_total.html">UN_WPP_population_total</a></code>
 
         </dt>
-        <dd>Documented Country Vaccine Introduction Years</dd>
+        <dd>UN World Population Prospects 2024: Total Population</dd>
 
         <dt>
 
-          <code><a href="vaccination_overrides.html">vaccination_overrides</a></code>
+          <code><a href="contact_matricies.html">contact_matricies</a></code>
 
         </dt>
-        <dd>Documented Coverage Overrides From 1980</dd>
+        <dd>Social Contact Matrices (Prem et al. 2021)</dd>
+
+        <dt>
+
+          <code><a href="contact_matrix_sources.html">contact_matrix_sources</a></code>
+
+        </dt>
+        <dd>Source of Each Country's Contact Matrix</dd>
+
+        <dt>
+
+          <code><a href="PREVAIL_locations.html">PREVAIL_locations</a></code>
+
+        </dt>
+        <dd>Country and Territory ISO3 Codes</dd>
+
+        <dt>
+
+          <code><a href="rds_names.html">rds_names</a></code>
+
+        </dt>
+        <dd>Names of Data Objects Included in the PREVAIL Package</dd>
+      </dl></div><div class="section level2">
+      <h2 id="vaccination-data">Vaccination data<a class="anchor" aria-label="anchor" href="#vaccination-data"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="WHO_vaccination_routine.html">WHO_vaccination_routine</a></code>
+
+        </dt>
+        <dd>WHO Routine Infant Immunization Coverage (WUENIC)</dd>
+
+        <dt>
+
+          <code><a href="WHO_vaccination_schedule.html">WHO_vaccination_schedule</a></code>
+
+        </dt>
+        <dd>WHO Reported Vaccination Schedules</dd>
+
+        <dt>
+
+          <code><a href="WHO_vaccination_sia.html">WHO_vaccination_sia</a></code>
+
+        </dt>
+        <dd>WHO Supplementary Immunization Activities (SIA) Vaccination Data</dd>
+
+        <dt>
+
+          <code><a href="VIMC_vaccination_sia.html">VIMC_vaccination_sia</a></code>
+
+        </dt>
+        <dd>Supplementary Immunization Activities (SIA) Coverage Estimates</dd>
 
         <dt>
 
@@ -443,6 +486,20 @@
 
         <dt>
 
+          <code><a href="vaccination_introduction_years.html">vaccination_introduction_years</a></code>
+
+        </dt>
+        <dd>Documented Country Vaccine Introduction Years</dd>
+
+        <dt>
+
+          <code><a href="vaccination_country_proxies.html">vaccination_country_proxies</a></code>
+
+        </dt>
+        <dd>Parent, Predecessor or Neighbour of Countries Without Their Own Data</dd>
+
+        <dt>
+
           <code><a href="vaccination_proxy_caps.html">vaccination_proxy_caps</a></code>
 
         </dt>
@@ -450,19 +507,57 @@
 
         <dt>
 
+          <code><a href="vaccination_overrides.html">vaccination_overrides</a></code>
+
+        </dt>
+        <dd>Documented Coverage Overrides From 1980</dd>
+
+        <dt>
+
+          <code><a href="dtp_booster_history.html">dtp_booster_history</a></code>
+
+        </dt>
+        <dd>Start Years of DTP Booster Doses</dd>
+
+        <dt>
+
+          <code><a href="pertussis_ap_history.html">pertussis_ap_history</a></code>
+
+        </dt>
+        <dd>Year of the Switch to Acellular Pertussis Vaccine</dd>
+      </dl></div><div class="section level2">
+      <h2 id="disease-and-vaccine-data">Disease and vaccine data<a class="anchor" aria-label="anchor" href="#disease-and-vaccine-data"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="WHO_disease_reports.html">WHO_disease_reports</a></code>
+
+        </dt>
+        <dd>WHO Global Reported Cases of Vaccine-Preventable Diseases (1980–2025)</dd>
+
+        <dt>
+
+          <code><a href="disease_parameters.html">disease_parameters</a></code>
+
+        </dt>
+        <dd>Disease Natural History Parameters</dd>
+
+        <dt>
+
           <code><a href="vaccine_parameters.html">vaccine_parameters</a></code>
 
         </dt>
         <dd>Vaccine Efficacy and Duration Parameters</dd>
-
-        <dt>
-
-          <code><a href="write_immunity_json.html">write_immunity_json()</a></code>
-
-        </dt>
-        <dd>Write Present-Day Immunity as JSON</dd>
       </dl></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

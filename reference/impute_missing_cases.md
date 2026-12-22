@@ -17,8 +17,8 @@ impute_missing_cases(reported)
 
 - reported:
 
-  Reported cases by consecutive year, \`NA\` where nothing was reported.
+  Reported cases by consecutive year, `NA` where nothing was reported.
 
 ## Value
 
-The cases with gaps filled, the same length as \`reported\`.
+The cases with gaps filled, the same length as `reported`.

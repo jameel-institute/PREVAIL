@@ -1,6 +1,6 @@
 # Diseases Treated as Circulating Every Year
 
-Under \`transmission_history = "circulating_years"\` these diseases have
+Under `transmission_history = "circulating_years"` these diseases have
 transmission on in every year whatever is reported.
 
 ## Usage

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,11 +18,12 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -62,7 +63,7 @@
 
 
 <dl><dt id="arg-vaccine-parameters">vaccine_parameters<a class="anchor" aria-label="anchor" href="#arg-vaccine-parameters"></a></dt>
-<dd><p>Vaccine parameter table for one disease, with columns `parameter`, `value`, `dose`.</p></dd>
+<dd><p>Vaccine parameter table for one disease, with columns <code>parameter</code>, <code>value</code>, <code>dose</code>.</p></dd>
 
 
 <dt id="arg-n-vacc">n_vacc<a class="anchor" aria-label="anchor" href="#arg-n-vacc"></a></dt>
@@ -70,13 +71,13 @@
 
 
 <dt id="arg-vaccine-waning">vaccine_waning<a class="anchor" aria-label="anchor" href="#arg-vaccine-waning"></a></dt>
-<dd><p>Logical; if `FALSE` vaccine protection does not wane (both waning rates are zero and
+<dd><p>Logical; if <code>FALSE</code> vaccine protection does not wane (both waning rates are zero and
 everyone stays in the short-term stratum of their last dose).</p></dd>
 
 
 <dt id="arg-n-primary">n_primary<a class="anchor" aria-label="anchor" href="#arg-n-primary"></a></dt>
 <dd><p>Number of doses in the primary series (3 for DTP): doses without their own row take the table's
-first row if primary and its last otherwise. `NULL` (measles): each dose takes its own row, or the first row if it
+first row if primary and its last otherwise. <code>NULL</code> (measles): each dose takes its own row, or the first row if it
 has none.</p></dd>
 
 
@@ -90,27 +91,27 @@ has none.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with `protection`, `short_term_waning` and `long_term_waning` (vectors of length `n_vacc`; waning
-  as daily probabilities) and `table`, a data frame describing each dose.</p>
+    <p>A list with <code>protection</code>, <code>short_term_waning</code> and <code>long_term_waning</code> (vectors of length <code>n_vacc</code>; waning
+as daily probabilities) and <code>table</code>, a data frame describing each dose.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The model has one unvaccinated stratum (1) and two strata per dose. Dose `d` is given into its short-term
-stratum (index `2d + 1`), which wanes at `short_term_waning` into its long-term stratum (index `2d`), which in
-turn wanes at `long_term_waning` to unvaccinated.
+    <p>The model has one unvaccinated stratum (1) and two strata per dose. Dose <code>d</code> is given into its short-term
+stratum (index <code>2d + 1</code>), which wanes at <code>short_term_waning</code> into its long-term stratum (index <code>2d</code>), which in
+turn wanes at <code>long_term_waning</code> to unvaccinated.
 So short-term protection belongs on the odd strata and long-term protection on the even strata. A waning duration
-of `Inf` means no waning: diphtheria's long-term strata never return to unvaccinated.</p>
+of <code>Inf</code> means no waning: diphtheria's long-term strata never return to unvaccinated.</p>
 <p>In 0.1.0 the two were swapped, the row of the table was chosen by comparing the stratum index (not the dose) with
-the table's `dose`, so that both measles doses used the second-dose row and one pertussis stratum was given the
+the table's <code>dose</code>, so that both measles doses used the second-dose row and one pertussis stratum was given the
 sum of two rows (a protection of 1.75), and a single waning rate (the slowest in the table) was used for every
 stratum.</p>
 <p>A dose takes the table row tagged with its own number where there is one. For measles (rows 1 and 2) that is every
-dose. For DTP the `dose` tag is the number of doses received when the estimate applies (diphtheria 3, 4 and 5;
-pertussis 3 and 5). A dose without its own row takes the first row if it is one of the `n_primary` primary doses
-and the last row if it is a booster (doses 4 to 6, see [dtp_booster_schedule()]): diphtheria doses 1 and 2 take the
+dose. For DTP the <code>dose</code> tag is the number of doses received when the estimate applies (diphtheria 3, 4 and 5;
+pertussis 3 and 5). A dose without its own row takes the first row if it is one of the <code>n_primary</code> primary doses
+and the last row if it is a booster (doses 4 to 6, see <code><a href="dtp_booster_schedule.html">dtp_booster_schedule()</a></code>): diphtheria doses 1 and 2 take the
 three-dose row and dose 6 the five-dose row, pertussis dose 4 the booster row. That overstates protection after one
 or two primary doses; values for partial courses belong in the table as their own rows, not in code.</p>
-<p>`duration_scale` multiplies every waning duration (short- and long-term) and `long_term_protection_odds`
+<p><code>duration_scale</code> multiplies every waning duration (short- and long-term) and <code>long_term_protection_odds</code>
 multiplies the odds of long-term protection, so that fitting can vary waning and long-term protection with one
 number each, keeping the differences between doses in the table.</p>
     </div>

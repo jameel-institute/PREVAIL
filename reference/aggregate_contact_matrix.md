@@ -41,8 +41,9 @@ group's contacts are the population-weighted mean over its rows, summed
 over the columns of the other group.
 
 The population weights are the mean population of each single year of
-age over time. With \`symmetric = TRUE\` the contacts are made
-reciprocal, \\N_G C\_{GH} = N_H C\_{HG}\\, and the matrix is scaled to a
-dominant eigenvalue of 1, so that the model's \\\beta = R_0 / D\\
-reproduces \`R0\` (see \[contact_matrix_single_year()\]). Up to
-0.2.0.9000 the result was made doubly stochastic instead.
+age over time. With `symmetric = TRUE` the contacts are made reciprocal,
+\\N_G C\_{GH} = N_H C\_{HG}\\, and the matrix is scaled to a dominant
+eigenvalue of 1, so that the model's \\\beta = R_0 / D\\ reproduces `R0`
+(see
+[`contact_matrix_single_year()`](https://jameel-institute.github.io/PREVAIL/reference/contact_matrix_single_year.md)).
+Up to 0.2.0.9000 the result was made doubly stochastic instead.

@@ -53,7 +53,8 @@ case_vaccine_to_param(
 
 - demog_data:
 
-  Output list from \`process_demography()\`.
+  Output list from
+  [`process_demography()`](https://jameel-institute.github.io/PREVAIL/reference/process_demography.md).
 
 - processed_vaccination:
 
@@ -74,8 +75,9 @@ case_vaccine_to_param(
 
 - vaccination_pre1980:
 
-  No longer used (the back-fill uses \[vaccination_pre1980_doc\]); kept
-  so that calls do not change.
+  No longer used (the back-fill uses
+  [vaccination_pre1980_doc](https://jameel-institute.github.io/PREVAIL/reference/vaccination_pre1980_doc.md));
+  kept so that calls do not change.
 
 - vaccine_parameters:
 
@@ -95,7 +97,7 @@ case_vaccine_to_param(
 
 - disease:
 
-  Disease name. If \`NULL\` it is taken from the case data.
+  Disease name. If `NULL` it is taken from the case data.
 
 - R0:
 
@@ -104,81 +106,94 @@ case_vaccine_to_param(
 - processed_case_reports:
 
   WHO case reports including years with zero cases. Defaults to
-  \`processed_case\`.
+  `processed_case`.
 
 - transmission_history, circulation_threshold, reporting_fraction,
   seed_floor:
 
-  Passed to \[build_transmission_history()\].
+  Passed to
+  [`build_transmission_history()`](https://jameel-institute.github.io/PREVAIL/reference/build_transmission_history.md).
 
 - coverage_accuracy, backfill_odds, dtp3_odds:
 
   Odds multipliers on routine coverage; see
-  \[adjust_routine_coverage()\].
+  [`adjust_routine_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/adjust_routine_coverage.md).
 
 - vaccine_waning:
 
-  Passed to \[resolve_vaccine_waning()\].
+  Passed to
+  [`resolve_vaccine_waning()`](https://jameel-institute.github.io/PREVAIL/reference/resolve_vaccine_waning.md).
 
 - boosters:
 
-  DTP booster doses from \[dtp_booster_schedule()\], or \`NULL\`. They
-  are doses 4 onwards, given at their scheduled age, with coverage
-  filled in before 2018 by \[backfill_booster_coverage()\].
+  DTP booster doses from
+  [`dtp_booster_schedule()`](https://jameel-institute.github.io/PREVAIL/reference/dtp_booster_schedule.md),
+  or `NULL`. They are doses 4 onwards, given at their scheduled age,
+  with coverage filled in before 2018 by
+  [`backfill_booster_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/backfill_booster_coverage.md).
 
 - booster_since:
 
-  Passed to \[backfill_booster_coverage()\].
+  Passed to
+  [`backfill_booster_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/backfill_booster_coverage.md).
 
 - vaccine_duration_scale, long_term_protection_odds:
 
-  Passed to \[vaccine_strata_parameters()\].
+  Passed to
+  [`vaccine_strata_parameters()`](https://jameel-institute.github.io/PREVAIL/reference/vaccine_strata_parameters.md).
 
 - infection_immunity_years:
 
-  Mean duration of infection-derived immunity in years (\`Inf\` for
-  lifelong), or \`NULL\` (default) for the disease parameter table's
-  \`natural immunity waning period\`.
+  Mean duration of infection-derived immunity in years (`Inf` for
+  lifelong), or `NULL` (default) for the disease parameter table's
+  `natural immunity waning period`.
 
 - sia_reach, sia_never_reached, sia_zero_dose_reach, sia_max_coverage:
 
-  Passed to \[sia_stratum_coverage()\] as \`rule\`, \`never_reached\`,
-  \`zero_dose_reach\` and \`max_coverage\`.
+  Passed to
+  [`sia_stratum_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/sia_stratum_coverage.md)
+  as `rule`, `never_reached`, `zero_dose_reach` and `max_coverage`.
 
 - sia_never_reached_mix:
 
-  Mix \`u\` between \`sia_never_reached\` and 1 - DTP1; see
-  \[never_reached_by_cohort()\].
+  Mix `u` between `sia_never_reached` and 1 - DTP1; see
+  [`never_reached_by_cohort()`](https://jameel-institute.github.io/PREVAIL/reference/never_reached_by_cohort.md).
 
 - mcv2_reach:
 
   Measles only: how far dose 2 reaches children without dose 1 (0 to 1);
-  see \[mcv2_reach_split()\]. Here it only tells the campaign rule
-  (\[sia_stratum_coverage()\]) who has no routine dose.
+  see
+  [`mcv2_reach_split()`](https://jameel-institute.github.io/PREVAIL/reference/mcv2_reach_split.md).
+  Here it only tells the campaign rule
+  ([`sia_stratum_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/sia_stratum_coverage.md))
+  who has no routine dose.
 
 - introduction_years:
 
   Table of documented introduction years, like
-  \[vaccination_introduction_years\], used by the pre-1980 back-fill
-  (\[backfill_pre1980_coverage()\]).
+  [vaccination_introduction_years](https://jameel-institute.github.io/PREVAIL/reference/vaccination_introduction_years.md),
+  used by the pre-1980 back-fill
+  ([`backfill_pre1980_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/backfill_pre1980_coverage.md)).
 
 - routine_vaccination:
 
-  WHO routine coverage (for DTP1 in \[never_reached_by_cohort()\]).
+  WHO routine coverage (for DTP1 in
+  [`never_reached_by_cohort()`](https://jameel-institute.github.io/PREVAIL/reference/never_reached_by_cohort.md)).
 
 - pertussis_tables:
 
   For pertussis typed by birth cohort, the vaccine tables of both
-  vaccines (\`acellular\`, \`whole_cell\`, from
-  \[select_pertussis_vaccine()\]), else \`NULL\`.
+  vaccines (`acellular`, `whole_cell`, from
+  [`select_pertussis_vaccine()`](https://jameel-institute.github.io/PREVAIL/reference/select_pertussis_vaccine.md)),
+  else `NULL`.
 
 - pertussis_current:
 
-  The type in the current schedule, \`"ap"\` or \`"wp"\`.
+  The type in the current schedule, `"ap"` or `"wp"`.
 
 - ap_switch_year:
 
-  First year of acellular infant vaccine, or \`NA\`.
+  First year of acellular infant vaccine, or `NA`.
 
 - ap_protection_odds:
 

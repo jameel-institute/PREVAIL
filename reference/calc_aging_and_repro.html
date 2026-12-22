@@ -9,7 +9,7 @@ and maternal protection end parameters for both single-year and aggregated age b
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,11 +20,12 @@ and maternal protection end parameters for both single-year and aggregated age b
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -64,7 +65,7 @@ and maternal protection end parameters for both single-year and aggregated age b
 
 
 <dl><dt id="arg-aggregate-age">aggregate_age<a class="anchor" aria-label="anchor" href="#arg-aggregate-age"></a></dt>
-<dd><p>Logical; if `TRUE`, ages are aggregated into `new_age_breaks`.</p></dd>
+<dd><p>Logical; if <code>TRUE</code>, ages are aggregated into <code>new_age_breaks</code>.</p></dd>
 
 
 <dt id="arg-new-age-breaks">new_age_breaks<a class="anchor" aria-label="anchor" href="#arg-new-age-breaks"></a></dt>
@@ -72,14 +73,14 @@ and maternal protection end parameters for both single-year and aggregated age b
 
 
 <dt id="arg-inputs">inputs<a class="anchor" aria-label="anchor" href="#arg-inputs"></a></dt>
-<dd><p>List containing demographic inputs:
-- `N0`: Initial population structure (must contain `dim1`).
-- `crude_death`: Crude death rates (must contain `dim3`).</p></dd>
+<dd><p>List containing demographic inputs:</p><ul><li><p><code>N0</code>: Initial population structure (must contain <code>dim1</code>).</p></li>
+<li><p><code>crude_death</code>: Crude death rates (must contain <code>dim3</code>).</p></li>
+</ul></dd>
 
 
 <dt id="arg-default-inputs">default_inputs<a class="anchor" aria-label="anchor" href="#arg-default-inputs"></a></dt>
-<dd><p>List containing default population data:
-- `population`: Data.frame with columns `dim1`, `dim2`, and `value`.</p></dd>
+<dd><p>List containing default population data:</p><ul><li><p><code>population</code>: Data.frame with columns <code>dim1</code>, <code>dim2</code>, and <code>value</code>.</p></li>
+</ul></dd>
 
 
 <dt id="arg-disease-param">disease_param<a class="anchor" aria-label="anchor" href="#arg-disease-param"></a></dt>
@@ -88,14 +89,13 @@ and maternal protection end parameters for both single-year and aggregated age b
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list containing:
-  - `aging_rate`: Numeric vector of aging rates (per day).
-  - `repro_low`: Integer index of the lowest reproductive age group.
-  - `repro_high`: Integer index of the highest reproductive age group.
-  - `repro_weight`: Data.frame (`dim1`, `dim2`, `value`) of reproductive weights per age group.
-  - `maternal_prot_end`: Integer index indicating age group at which maternal protection ends.
-  - `maternal_prot_weight`: Numeric proportion reflecting partial maternal protection coverage within the final age group.</p>
-    </div>
+    <p>A list containing:</p><ul><li><p><code>aging_rate</code>: Numeric vector of aging rates (per day).</p></li>
+<li><p><code>repro_low</code>: Integer index of the lowest reproductive age group.</p></li>
+<li><p><code>repro_high</code>: Integer index of the highest reproductive age group.</p></li>
+<li><p><code>repro_weight</code>: Data.frame (<code>dim1</code>, <code>dim2</code>, <code>value</code>) of reproductive weights per age group.</p></li>
+<li><p><code>maternal_prot_end</code>: Integer index indicating age group at which maternal protection ends.</p></li>
+<li><p><code>maternal_prot_weight</code>: Numeric proportion reflecting partial maternal protection coverage within the final age group.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Reproductive ages are defined as 15–49 years inclusive. When ages are aggregated, the function calculates

@@ -1,11 +1,15 @@
 # Aggregate Model Output by Time Units (State-Specific Aggregation)
 
-Converts model \`time\` into calendar dates from a reference start date,
+Converts model `time` into calendar dates from a reference start date,
 and aggregates values to a target time unit (e.g., weekly, monthly,
 yearly), grouped by all other variables. Aggregation is determined based
-on the value of the \`state\` column: - Stocks (S, E, I, R, Is, Rc,
-total_pop): take last value - Flows (new_case): sum - Rates (Reff,
-Reff_age): mean
+on the value of the `state` column:
+
+- Stocks (S, E, I, R, Is, Rc, total_pop): take last value
+
+- Flows (new_case): sum
+
+- Rates (Reff, Reff_age): mean
 
 ## Usage
 
@@ -22,8 +26,8 @@ aggregate_model_output_by_time(
 
 - df:
 
-  A data.frame or data.table with \`time\`, \`value\`, \`state\`, and
-  other stratifiers.
+  A data.frame or data.table with `time`, `value`, `state`, and other
+  stratifiers.
 
 - timestep:
 

@@ -15,9 +15,8 @@ calculate_current_susceptibility(model_run)
 
 - model_run:
 
-  A long-format \`data.frame\` or \`data.table\` of model output
-  including columns \`time\`, \`state\`, \`age\`, \`vaccination\`,
-  \`risk\`, and \`value\`.
+  A long-format `data.frame` or `data.table` of model output including
+  columns `time`, `state`, `age`, `vaccination`, `risk`, and `value`.
 
 ## Value
 

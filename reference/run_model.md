@@ -29,6 +29,7 @@ run_model(params, simulation_length = 1000, no_runs = 10)
 
 ## Value
 
-A \`dust_system\` object containing the full system state and particle
-trajectories. Use \`unpack_dust2()\` or similar functions to extract
-outputs.
+A `dust_system` object containing the full system state and particle
+trajectories. Use
+[`unpack_dust2()`](https://jameel-institute.github.io/PREVAIL/reference/unpack_dust2.md)
+or similar functions to extract outputs.

@@ -31,7 +31,7 @@ plot_baseline_and_fitted_sero(
 - n_particles:
 
   Number of particles to use in the dust system (default uses
-  \`n_particles\` from calling environment).
+  `n_particles` from calling environment).
 
 - n_groups:
 

@@ -9,7 +9,7 @@ model can give them as doses 4, 5 and 6 after the three-dose primary series."></
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,11 +20,12 @@ model can give them as doses 4, 5 and 6 after the three-dose primary series."></
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -71,19 +72,19 @@ model can give them as doses 4, 5 and 6 after the three-dose primary series.</p>
 
 
 <dt id="arg-disease">disease<a class="anchor" aria-label="anchor" href="#arg-disease"></a></dt>
-<dd><p>`"diphtheria"` or `"pertussis"`.</p></dd>
+<dd><p><code>"diphtheria"</code> or <code>"pertussis"</code>.</p></dd>
 
 
 <dt id="arg-routine-vaccination">routine_vaccination<a class="anchor" aria-label="anchor" href="#arg-routine-vaccination"></a></dt>
-<dd><p>WHO routine coverage data, used to flag boosters without coverage. `NULL` takes every
-  booster as reported.</p></dd>
+<dd><p>WHO routine coverage data, used to flag boosters without coverage. <code>NULL</code> takes every
+booster as reported.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with one row per modelled booster: `dose` (4, 5, 6), `age` (years), `pertussis` (logical),
-  `coverage_dose`, `vaccine_codes` and `coverage_reported` (does WHO report coverage of `coverage_dose` for the
-  country). Zero rows if the schedule has no boosters.</p>
+    <p>A data frame with one row per modelled booster: <code>dose</code> (4, 5, 6), <code>age</code> (years), <code>pertussis</code> (logical),
+<code>coverage_dose</code>, <code>vaccine_codes</code> and <code>coverage_reported</code> (does WHO report coverage of <code>coverage_dose</code> for the
+country). Zero rows if the schedule has no boosters.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -92,11 +93,11 @@ combinations, DT, the school-age Td and Tdap boosters), except doses for adults,
 catch-up. The first three distinct ages are the primary series, and each later distinct age before 18 years is a
 booster, up to three. A booster protects against pertussis only if a product given at that age contains pertussis
 antigen (DTwP, DTaP, Tdap): a school-age Td booster boosts diphtheria but not pertussis.</p>
-<p>WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the `coverage_dose` of each
+<p>WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the <code>coverage_dose</code> of each
 booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
 boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
 the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
-(`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it 0.95 times the coverage of the dose
+(<code>coverage_reported = FALSE</code>), and <code><a href="backfill_booster_coverage.html">backfill_booster_coverage()</a></code> gives it 0.95 times the coverage of the dose
 before it. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
 nobody received them.</p>
     </div>

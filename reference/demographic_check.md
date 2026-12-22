@@ -1,7 +1,7 @@
 # Compare Model Population to Population Reference Estimates
 
 This function compares the population from the model output
-(\`model_run\`) to UN World Population Prospects (reference population)
+(`model_run`) to UN World Population Prospects (reference population)
 data. It returns:
 
 ## Usage
@@ -21,14 +21,14 @@ demographic_check(reference_population, model_run, age_breaks)
 
 - model_run:
 
-  A data frame of stratified model output, including \`time\`, \`age\`,
-  \`state\`, \`value\`, \`vaccination\`, and \`risk\`. Typically from
+  A data frame of stratified model output, including `time`, `age`,
+  `state`, `value`, `vaccination`, and `risk`. Typically from
   [`summary_plots`](https://jameel-institute.github.io/PREVAIL/reference/summary_plots.md).
 
 - age_breaks:
 
-  A numeric vector of age group breakpoints (e.g., \`c(0, 5, 10, ...,
-  80, Inf)\`).
+  A numeric vector of age group breakpoints (e.g.,
+  `c(0, 5, 10, ..., 80, Inf)`).
 
 ## Value
 
@@ -36,16 +36,17 @@ A named list with:
 
 - population_plot:
 
-  A \`ggplot\` object comparing total population by year.
+  A `ggplot` object comparing total population by year.
 
 - age_breakdown_plot:
 
-  A \`ggplot\` object comparing age distribution in the final year.
+  A `ggplot` object comparing age distribution in the final year.
 
 ## Details
 
-1\. A line plot comparing total population over time. 2. A bar plot
-comparing the age distribution in the final year.
+1.  A line plot comparing total population over time.
+
+2.  A bar plot comparing the age distribution in the final year.
 
 ## See also
 

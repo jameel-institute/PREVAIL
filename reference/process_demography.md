@@ -85,4 +85,4 @@ A named list of processed demographic inputs.
 ## Details
 
 The function uses tidyverse conventions and assumes consistent naming of
-age columns (e.g., \`x0\` to \`x100\` for all population counts).
+age columns (e.g., `x0` to `x100` for all population counts).

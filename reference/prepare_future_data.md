@@ -21,14 +21,14 @@ prepare_future_data(params, future_events, current_susceptibility)
 
 - future_events:
 
-  A \`data.frame\` specifying future event timepoints and modifications.
+  A `data.frame` specifying future event timepoints and modifications.
   Must contain:
 
   - `time`: Future time (numeric).
 
   - `relative_coverage`: Multiplicative modifier to vaccination
     coverage. Applied to coverage, not to the daily rate: see
-    \[scale_vaccination_rates()\].
+    [`scale_vaccination_rates()`](https://jameel-institute.github.io/PREVAIL/reference/scale_vaccination_rates.md).
 
   - `R0`: Basic reproduction number for each future timepoint.
 
@@ -37,10 +37,10 @@ prepare_future_data(params, future_events, current_susceptibility)
 
 - current_susceptibility:
 
-  A named list with updated \`S0\`, \`Rpop0\` values reflecting the
-  final simulation state.
+  A named list with updated `S0`, `Rpop0` values reflecting the final
+  simulation state.
 
 ## Value
 
-A modified version of the \`params\` list ready to run forward
-simulations under future scenarios.
+A modified version of the `params` list ready to run forward simulations
+under future scenarios.

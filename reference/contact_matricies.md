@@ -5,8 +5,10 @@ Contacts a day of a person in each five-year age band (0-4, ..., 70-74,
 by ISO3 code). Countries take the matrix of Prem et al. (2021, 177
 countries), else that of Prem et al. (2017), else the mean of the Prem
 2021 matrices in their WHO region and income group; see
-\[contact_matrix_sources\]. Built by \`data-raw/contact_matrices.R\`.
-Expanded to single years of age by \[contact_matrix_single_year()\].
+[contact_matrix_sources](https://jameel-institute.github.io/PREVAIL/reference/contact_matrix_sources.md).
+Built by `data-raw/contact_matrices.R`. Expanded to single years of age
+by
+[`contact_matrix_single_year()`](https://jameel-institute.github.io/PREVAIL/reference/contact_matrix_single_year.md).
 
 ## Usage
 

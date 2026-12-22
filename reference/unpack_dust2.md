@@ -2,9 +2,10 @@
 
 Extracts and unpacks state data from a dust model object, handling both
 compartmental and non-compartmental states. Compartmental states are
-unpacked via \`process_obj()\` and include time and stratifier
-dimensions; non-compartmental states (e.g., derived metrics) are
-returned as flat records.
+unpacked via
+[`process_obj()`](https://jameel-institute.github.io/PREVAIL/reference/process_obj.md)
+and include time and stratifier dimensions; non-compartmental states
+(e.g., derived metrics) are returned as flat records.
 
 ## Usage
 
@@ -21,16 +22,17 @@ unpack_dust2(
 
 - model_system:
 
-  A \`dust2\` system object with packing info and particle count.
+  A `dust2` system object with packing info and particle count.
 
 - model_object:
 
-  A model output object returned from \`dust2::dust_system_simulate()\`.
+  A model output object returned from
+  [`dust2::dust_system_simulate()`](https://mrc-ide.github.io/dust2/reference/dust_system_simulate.html).
 
 - dimension_names:
 
-  A named list of dimension label vectors (e.g., \`time\`, \`age\`,
-  \`vaccination\`, etc.).
+  A named list of dimension label vectors (e.g., `time`, `age`,
+  `vaccination`, etc.).
 
 - which_state_dimensions:
 
@@ -38,5 +40,5 @@ unpack_dust2(
 
 ## Value
 
-A \`data.table\` with unpacked model output, including \`value\`,
-\`state\`, \`time\`, and relevant stratifiers.
+A `data.table` with unpacked model output, including `value`, `state`,
+`time`, and relevant stratifiers.

@@ -1,11 +1,12 @@
 # Never-Reached Share by Birth Cohort
 
 The share of each birth cohort that campaigns reach only after everyone
-else (\[sia_stratum_coverage()\]), as a mix between a fixed share
-(\`base\`, DynaMICE's 7.7%) and the share of the cohort without DTP1
-(1 - WUENIC DTP1 in its birth year, the country-specific zero-dose
-share): \\h = (1 - u) \\ base + u (1 - DTP1)\\. DTP1 before its first
-report takes the first reported value, and after the last the last.
+else
+([`sia_stratum_coverage()`](https://jameel-institute.github.io/PREVAIL/reference/sia_stratum_coverage.md)),
+as a mix between a fixed share (`base`, DynaMICE's 7.7\\ birth year, the
+country-specific zero-dose share): \\h = (1 - u) \\ base + u (1 -
+DTP1)\\. DTP1 before its first report takes the first reported value,
+and after the last the last.
 
 ## Usage
 
@@ -31,7 +32,7 @@ never_reached_by_cohort(
 
 - mix:
 
-  The mix \`u\`, between 0 and 1.
+  The mix `u`, between 0 and 1.
 
 - base:
 

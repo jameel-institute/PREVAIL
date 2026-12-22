@@ -1,10 +1,9 @@
 # Run and Unpack Dust Model Simulation Results
 
-Initializes a Dust model simulation using an \`odin.dust\` model
-(compiled with \`transmission_model()\`), runs the simulation using
-specified parameters and particle count, and returns the unpacked
-results as a long-format \`data.table\` suitable for downstream
-analysis.
+Initializes a Dust model simulation using an `odin.dust` model (compiled
+with `transmission_model()`), runs the simulation using specified
+parameters and particle count, and returns the unpacked results as a
+long-format `data.table` suitable for downstream analysis.
 
 ## Usage
 
@@ -27,8 +26,7 @@ run_model_unpack_results(params, simulation_length, no_runs = 10)
   - `tt_migration`: Integer. Number of timepoints with migration changes
     (used for unpacking migration dimension).
 
-  - Other model-specific parameters required by
-    \`transmission_model()\`.
+  - Other model-specific parameters required by `transmission_model()`.
 
 - simulation_length:
 
@@ -42,7 +40,7 @@ run_model_unpack_results(params, simulation_length, no_runs = 10)
 
 ## Value
 
-A \`data.table\` in long format with the following columns:
+A `data.table` in long format with the following columns:
 
 - `state`: The name of the state variable (e.g., "S", "E", "I", etc.).
 
@@ -58,28 +56,31 @@ A \`data.table\` in long format with the following columns:
 
 Internally uses:
 
-- \`dust2::dust_system_create()\` to build the Dust model system.
+- [`dust2::dust_system_create()`](https://mrc-ide.github.io/dust2/reference/dust_system_create.html)
+  to build the Dust model system.
 
-- \`dust2::dust_system_simulate()\` to run the stochastic simulation.
+- [`dust2::dust_system_simulate()`](https://mrc-ide.github.io/dust2/reference/dust_system_simulate.html)
+  to run the stochastic simulation.
 
-- \`unpack_dust2()\` to reshape model outputs into long-format
-  \`data.table\`.
+- [`unpack_dust2()`](https://jameel-institute.github.io/PREVAIL/reference/unpack_dust2.md)
+  to reshape model outputs into long-format `data.table`.
 
-The \`dimension_names\` list passed to \`unpack_dust2()\` includes:
+The `dimension_names` list passed to
+[`unpack_dust2()`](https://jameel-institute.github.io/PREVAIL/reference/unpack_dust2.md)
+includes:
 
-- Age groups: 1 to \`n_age\`
+- Age groups: 1 to `n_age`
 
-- Vaccination strata: 1 to \`n_vacc\`
+- Vaccination strata: 1 to `n_vacc`
 
-- Risk strata: 1 to \`n_risk\`
+- Risk strata: 1 to `n_risk`
 
-- Time: from 0 to \`simulation_length\`
+- Time: from 0 to `simulation_length`
 
-- no_migration_changes: derived as \`tt_migration + 1\`
+- no_migration_changes: derived as `tt_migration + 1`
 
-State dimensions unpacked include: \`"S"\`, \`"E"\`, \`"I"\`, \`"R"\`,
-\`"Is"\`, \`"Rc"\`, \`"new_case"\`, \`"Reff_age"\`, and
-\`"seropositive"\`.
+State dimensions unpacked include: `"S"`, `"E"`, `"I"`, `"R"`, `"Is"`,
+`"Rc"`, `"new_case"`, `"Reff_age"`, and `"seropositive"`.
 
 ## Examples
 

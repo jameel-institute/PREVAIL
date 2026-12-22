@@ -2,8 +2,8 @@
 
 Converts a semicolon-separated string of numeric age breakpoints into a
 character vector of age group labels. For example, the input
-\`"0;5;10;...;80;Inf"\` will produce the labels \`"0–4"\`, \`"5–9"\`,
-..., \`"80+"\`.
+`"0;5;10;...;80;Inf"` will produce the labels `"0–4"`, `"5–9"`, ...,
+`"80+"`.
 
 ## Usage
 
@@ -17,7 +17,7 @@ age_breaks_to_labels(age_string)
 
   A single character string of age breakpoints, separated by semicolons.
   Must include at least two breakpoints. The last breakpoint can be
-  \`Inf\` to indicate an open-ended upper age group.
+  `Inf` to indicate an open-ended upper age group.
 
 ## Value
 

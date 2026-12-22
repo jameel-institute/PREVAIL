@@ -17,7 +17,7 @@ filter_vaccine_schedule(vaccination_schedule, vaccination_type, iso)
 
 - vaccination_type:
 
-  A character string to match against \`vaccine_description\`.
+  A character string to match against `vaccine_description`.
 
 - iso:
 
@@ -25,13 +25,13 @@ filter_vaccine_schedule(vaccination_schedule, vaccination_type, iso)
 
 ## Value
 
-A filtered and arranged \`data.frame\` with an added \`age_years\`
-column. Rows whose age cannot be read are dropped.
+A filtered and arranged `data.frame` with an added `age_years` column.
+Rows whose age cannot be read are dropped.
 
 ## Details
 
 The age of each dose is converted to years row by row (see
-\[parse_schedule_age()\]). In 0.1.0 the conversion was not row-wise:
-every dose was given the median over the whole column, read in its own
-unit, so for example the United Kingdom's first measles dose ("Y1") was
-placed in adulthood.
+[`parse_schedule_age()`](https://jameel-institute.github.io/PREVAIL/reference/parse_schedule_age.md)).
+In 0.1.0 the conversion was not row-wise: every dose was given the
+median over the whole column, read in its own unit, so for example the
+United Kingdom's first measles dose ("Y1") was placed in adulthood.

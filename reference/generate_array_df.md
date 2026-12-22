@@ -3,7 +3,7 @@
 This internal helper function creates a tidy data frame representing a
 multi-dimensional array up to six dimensions. Each row corresponds to a
 unique combination of dimension indices. Optionally, specific values can
-be overridden using the \`updates\` argument.
+be overridden using the `updates` argument.
 
 ## Usage
 
@@ -24,8 +24,8 @@ generate_array_df(
 
 - dim1, dim2, dim3, dim4, dim5, dim6:
 
-  Integers specifying the size of each dimension. Only \`dim1\` is
-  required. Others may be \`NULL\`.
+  Integers specifying the size of each dimension. Only `dim1` is
+  required. Others may be `NULL`.
 
 - default_value:
 
@@ -33,10 +33,10 @@ generate_array_df(
 
 - updates:
 
-  Optional \`data.frame\` with columns \`dim1\`, \`dim2\`, ..., and
-  \`value\` to override specific positions.
+  Optional `data.frame` with columns `dim1`, `dim2`, ..., and `value` to
+  override specific positions.
 
 ## Value
 
-A \`data.frame\` with columns \`ID\`, \`dim1\`, ..., and \`value\`,
-representing all array coordinates.
+A `data.frame` with columns `ID`, `dim1`, ..., and `value`, representing
+all array coordinates.

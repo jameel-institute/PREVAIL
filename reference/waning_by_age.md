@@ -23,4 +23,4 @@ waning_by_age(x, n_age)
 
 ## Value
 
-A matrix with \`n_age\` rows.
+A matrix with `n_age` rows.

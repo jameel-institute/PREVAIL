@@ -1,7 +1,8 @@
 # Age the Model's Cohorts by One Year
 
-Applies \[shift_cohort_array()\] to the six compartments of a running
-model.
+Applies
+[`shift_cohort_array()`](https://jameel-institute.github.io/PREVAIL/reference/shift_cohort_array.md)
+to the six compartments of a running model.
 
 ## Usage
 
@@ -13,12 +14,13 @@ age_cohorts(sys, index)
 
 - sys:
 
-  A dust2 system of \[transmission_model()\] with one particle.
+  A dust2 system of `transmission_model()` with one particle.
 
 - index:
 
-  Its state index (\`dust2::dust_unpack_index()\`).
+  Its state index
+  ([`dust2::dust_unpack_index()`](https://mrc-ide.github.io/dust2/reference/dust_unpack.html)).
 
 ## Value
 
-\`NULL\`, invisibly; the system's state is changed.
+`NULL`, invisibly; the system's state is changed.

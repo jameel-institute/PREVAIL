@@ -20,9 +20,8 @@ process_prior_cases(
 
 - disease_data:
 
-  A \`data.frame\` or \`data.table\` of disease records. Must include
-  columns: \`iso3\`, \`year\`, \`cases\`, and optionally
-  \`disease_short\`.
+  A `data.frame` or `data.table` of disease records. Must include
+  columns: `iso3`, `year`, `cases`, and optionally `disease_short`.
 
 - iso:
 
@@ -30,8 +29,8 @@ process_prior_cases(
 
 - disease:
 
-  A specific disease to filter by. Default is \`"All"\`, which returns
-  all diseases.
+  A specific disease to filter by. Default is `"All"`, which returns all
+  diseases.
 
 - year_start:
 
@@ -43,11 +42,11 @@ process_prior_cases(
 
 - keep_zero:
 
-  Logical; keep years with zero reported cases? The default (\`FALSE\`)
+  Logical; keep years with zero reported cases? The default (`FALSE`)
   returns years with at least one case, as in 0.1.0. Zero reports are
   needed to tell "no cases reported" apart from "no report".
 
 ## Value
 
-A filtered \`data.table\` containing only records for the specified
+A filtered `data.table` containing only records for the specified
 country, time range, and disease.

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,11 +18,12 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -55,7 +56,7 @@
 
 
 <dl><dt id="arg-vaccination-data">vaccination_data<a class="anchor" aria-label="anchor" href="#arg-vaccination-data"></a></dt>
-<dd><p>Processed routine vaccination data with columns `year`, `dose_order` and `coverage`.</p></dd>
+<dd><p>Processed routine vaccination data with columns <code>year</code>, <code>dose_order</code> and <code>coverage</code>.</p></dd>
 
 
 <dt id="arg-n-doses">n_doses<a class="anchor" aria-label="anchor" href="#arg-n-doses"></a></dt>
@@ -67,26 +68,27 @@
 
 
 <dt id="arg-percent">percent<a class="anchor" aria-label="anchor" href="#arg-percent"></a></dt>
-<dd><p>Logical; is `coverage` in percent (WHO data) rather than a proportion (custom data)?</p></dd>
+<dd><p>Logical; is <code>coverage</code> in percent (WHO data) rather than a proportion (custom data)?</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A matrix of coverage proportions with one row per year and one column per dose. The attribute
-  `interpolated_doses` lists doses whose coverage was taken from neighbouring doses and `last_data_year` gives
-  the last year with data for each dose.</p>
+<code>interpolated_doses</code> lists doses whose coverage was taken from neighbouring doses and <code>last_data_year</code> gives
+the last year with data for each dose.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>* Coverage is zero before the first year with data, interpolated linearly across gaps, and carried forward after
-  the last year with data.
-* A dose with no data that sits between two doses with data is given the mean of its neighbours. WUENIC reports
-  DTP1 and DTP3 only, so this is how the second DTP dose gets a coverage (in 0.1.0 it had none, and nobody in the
-  model could progress beyond one dose).
-* Doses beyond the number the model represents (for example the fourth, fifth and sixth diphtheria doses) are
-  dropped: the model has no strata for them.
-* Coverage of a dose is not allowed to exceed coverage of the dose before it.</p>
-    </div>
+
+<ul><li><p>Coverage is zero before the first year with data, interpolated linearly across gaps, and carried forward after
+the last year with data.</p></li>
+<li><p>A dose with no data that sits between two doses with data is given the mean of its neighbours. WUENIC reports
+DTP1 and DTP3 only, so this is how the second DTP dose gets a coverage (in 0.1.0 it had none, and nobody in the
+model could progress beyond one dose).</p></li>
+<li><p>Doses beyond the number the model represents (for example the fourth, fifth and sixth diphtheria doses) are
+dropped: the model has no strata for them.</p></li>
+<li><p>Coverage of a dose is not allowed to exceed coverage of the dose before it.</p></li>
+</ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

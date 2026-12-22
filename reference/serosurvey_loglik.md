@@ -18,11 +18,12 @@ serosurvey_loglik(n_pos, n_tested, p, overdispersion = 0)
 
 - p:
 
-  Modelled seroprevalence by band (see \[modelled_seroprevalence()\]).
+  Modelled seroprevalence by band (see
+  [`modelled_seroprevalence()`](https://jameel-institute.github.io/PREVAIL/reference/modelled_seroprevalence.md)).
 
 - overdispersion:
 
-  Beta-binomial intra-class correlation in \\0, 1). \`0\` (default) is
+  Beta-binomial intra-class correlation in \[0, 1). `0` (default) is
   binomial. Use it to allow for survey design effects and model misfit.
 
 ## Value

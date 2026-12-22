@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">PREVAIL</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,11 +18,12 @@
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
+    <li><a class="dropdown-item" href="../articles/immunity_history.html">Immunity histories and ensembles</a></li>
+    <li><a class="dropdown-item" href="../articles/demography.html">Customising demography</a></li>
+    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
     <li><a class="dropdown-item" href="../articles/disease.html">Customising disease parameters</a></li>
     <li><a class="dropdown-item" href="../articles/fitting.html">How to fit parameters</a></li>
-    <li><a class="dropdown-item" href="../articles/Getting_started.html">Getting Started with PREVAIL</a></li>
-    <li><a class="dropdown-item" href="../articles/vaccination.html">Customising vaccination activities and parameters</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -131,8 +132,8 @@
 
 
 <dt id="arg-who-seed-switch">WHO_seed_switch<a class="anchor" aria-label="anchor" href="#arg-who-seed-switch"></a></dt>
-<dd><p>Deprecated. `FALSE` (transmission throughout, as in 0.1.0) is now
-`transmission_history = "circulating_years"` with `circulation_threshold = 0`, and gives a warning.</p></dd>
+<dd><p>Deprecated. <code>FALSE</code> (transmission throughout, as in 0.1.0) is now
+<code>transmission_history = "circulating_years"</code> with <code>circulation_threshold = 0</code>, and gives a warning.</p></dd>
 
 
 <dt id="arg-aggregate-age">aggregate_age<a class="anchor" aria-label="anchor" href="#arg-aggregate-age"></a></dt>
@@ -145,13 +146,13 @@
 
 <dt id="arg-transmission-history">transmission_history<a class="anchor" aria-label="anchor" href="#arg-transmission-history"></a></dt>
 <dd><p>The assumption about how reported cases relate to true infections over the
-historical period: `"circulating_years"` (default), `"reported_cases_only"` (the assumption 0.1.0 made: case
-reporting is complete) or `"transmission_only"` (infections from the model alone, with importations). See the
+historical period: <code>"circulating_years"</code> (default), <code>"reported_cases_only"</code> (the assumption 0.1.0 made: case
+reporting is complete) or <code>"transmission_only"</code> (infections from the model alone, with importations). See the
 section below.</p></dd>
 
 
 <dt id="arg-circulation-threshold">circulation_threshold<a class="anchor" aria-label="anchor" href="#arg-circulation-threshold"></a></dt>
-<dd><p>Under `"circulating_years"`, the reported cases per million people per year at or
+<dd><p>Under <code>"circulating_years"</code>, the reported cases per million people per year at or
 above which the disease is taken to be circulating. Default 2; 0 keeps transmission on throughout.</p></dd>
 
 
@@ -167,42 +168,42 @@ coverage is high; 0.5 roughly doubles it.</p></dd>
 
 
 <dt id="arg-vaccine-waning">vaccine_waning<a class="anchor" aria-label="anchor" href="#arg-vaccine-waning"></a></dt>
-<dd><p>`"default"` (no waning of measles vaccine protection; the vaccine parameter table for other
-diseases), `"table"` (the table for every disease, as in 0.1.0) or `"none"`. See [resolve_vaccine_waning()].</p></dd>
+<dd><p><code>"default"</code> (no waning of measles vaccine protection; the vaccine parameter table for other
+diseases), <code>"table"</code> (the table for every disease, as in 0.1.0) or <code>"none"</code>. See <code><a href="resolve_vaccine_waning.html">resolve_vaccine_waning()</a></code>.</p></dd>
 
 
 <dt id="arg-coverage-source">coverage_source<a class="anchor" aria-label="anchor" href="#arg-coverage-source"></a></dt>
-<dd><p>`"wuenic"` (default) or `"median"`; see [process_vaccination_routine()].</p></dd>
+<dd><p><code>"wuenic"</code> (default) or <code>"median"</code>; see <code><a href="process_vaccination_routine.html">process_vaccination_routine()</a></code>.</p></dd>
 
 
 <dt id="arg-seed-floor">seed_floor<a class="anchor" aria-label="anchor" href="#arg-seed-floor"></a></dt>
-<dd><p>Minimum number of infections introduced each year under `"circulating_years"`. Default 10.</p></dd>
+<dd><p>Minimum number of infections introduced each year under <code>"circulating_years"</code>. Default 10.</p></dd>
 
 
 <dt id="arg-dtp-boosters">dtp_boosters<a class="anchor" aria-label="anchor" href="#arg-dtp-boosters"></a></dt>
 <dd><p>Logical; for diphtheria and pertussis, give the booster doses in the country's WHO schedule
-as doses 4 to 6 (default `TRUE`). See [dtp_booster_schedule()]. `FALSE` gives the three-dose primary series only,
+as doses 4 to 6 (default <code>TRUE</code>). See <code><a href="dtp_booster_schedule.html">dtp_booster_schedule()</a></code>. <code>FALSE</code> gives the three-dose primary series only,
 as in 0.2.0.</p></dd>
 
 
 <dt id="arg-booster-since">booster_since<a class="anchor" aria-label="anchor" href="#arg-booster-since"></a></dt>
-<dd><p>First year boosters are given before their coverage data start in 2018: `"history"` (default)
-takes each booster's documented start year from [dtp_booster_history] (pertussis boosters in about 25 countries),
+<dd><p>First year boosters are given before their coverage data start in 2018: <code>"history"</code> (default)
+takes each booster's documented start year from <a href="dtp_booster_history.html">dtp_booster_history</a> (pertussis boosters in about 25 countries),
 and otherwise 1980 in high- and upper-middle-income countries and the first year of reported booster coverage
-in low- and lower-middle-income countries; a year applies to every booster. See [booster_start_years()] and
-[backfill_booster_coverage()].</p></dd>
+in low- and lower-middle-income countries; a year applies to every booster. See <code><a href="booster_start_years.html">booster_start_years()</a></code> and
+<code><a href="backfill_booster_coverage.html">backfill_booster_coverage()</a></code>.</p></dd>
 
 
 <dt id="arg-pertussis-vaccine">pertussis_vaccine<a class="anchor" aria-label="anchor" href="#arg-pertussis-vaccine"></a></dt>
-<dd><p>`"history"` (default): whole-cell or acellular by birth cohort, whole-cell before the
-country's switch year in `ap_history` and the type of the current WHO schedule from then on (see
-[pertussis_cohort_arrays()]; applied by [run_immunity_history()]); `"schedule"`: the type of the current schedule
-for every cohort (see [pertussis_vaccine_type()]); or `"acellular"` or `"whole_cell"` for every cohort.</p></dd>
+<dd><p><code>"history"</code> (default): whole-cell or acellular by birth cohort, whole-cell before the
+country's switch year in <code>ap_history</code> and the type of the current WHO schedule from then on (see
+<code><a href="pertussis_cohort_arrays.html">pertussis_cohort_arrays()</a></code>; applied by <code><a href="run_immunity_history.html">run_immunity_history()</a></code>); <code>"schedule"</code>: the type of the current schedule
+for every cohort (see <code><a href="pertussis_vaccine_type.html">pertussis_vaccine_type()</a></code>); or <code>"acellular"</code> or <code>"whole_cell"</code> for every cohort.</p></dd>
 
 
 <dt id="arg-ap-history">ap_history<a class="anchor" aria-label="anchor" href="#arg-ap-history"></a></dt>
-<dd><p>Years of the switch to acellular infant pertussis vaccine. Default [pertussis_ap_history]; a
-replacement table with columns `iso3` and `ap_from` can be passed.</p></dd>
+<dd><p>Years of the switch to acellular infant pertussis vaccine. Default <a href="pertussis_ap_history.html">pertussis_ap_history</a>; a
+replacement table with columns <code>iso3</code> and <code>ap_from</code> can be passed.</p></dd>
 
 
 <dt id="arg-ap-protection-odds">ap_protection_odds<a class="anchor" aria-label="anchor" href="#arg-ap-protection-odds"></a></dt>
@@ -212,101 +213,101 @@ series and boosters). Default 1.</p></dd>
 
 <dt id="arg-measles-waning-years">measles_waning_years<a class="anchor" aria-label="anchor" href="#arg-measles-waning-years"></a></dt>
 <dd><p>Mean years of long-term measles vaccine protection, after one or two doses (the
-table's 500 by default, with waning off unless `vaccine_waning = "table"`). Giving a value turns measles waning
-on. Default `NULL`.</p></dd>
+table's 500 by default, with waning off unless <code>vaccine_waning = "table"</code>). Giving a value turns measles waning
+on. Default <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-maternal-protection-months">maternal_protection_months<a class="anchor" aria-label="anchor" href="#arg-maternal-protection-months"></a></dt>
 <dd><p>Months of maternal protection after birth, in place of the disease table's
-"age maternal protection ends" (measles 4, pertussis 2). Default `NULL` (the table).</p></dd>
+"age maternal protection ends" (measles 4, pertussis 2). Default <code>NULL</code> (the table).</p></dd>
 
 
 <dt id="arg-measles-mcv-efficacy">measles_mcv1_efficacy<a class="anchor" aria-label="anchor" href="#arg-measles-mcv-efficacy"></a></dt>
 <dd><p>Measles only: protection from a first dose given at 9-11 months and at 12 months or
-older (short- and long-term), in place of the table's 0.85 and 0.93; one number sets both. Default `NULL`.</p></dd>
+older (short- and long-term), in place of the table's 0.85 and 0.93; one number sets both. Default <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-vaccine-duration-scale">vaccine_duration_scale<a class="anchor" aria-label="anchor" href="#arg-vaccine-duration-scale"></a></dt>
 <dd><p>Multiplier on every waning duration of vaccine protection in the vaccine parameter
-table (default 1). See [vaccine_strata_parameters()].</p></dd>
+table (default 1). See <code><a href="vaccine_strata_parameters.html">vaccine_strata_parameters()</a></code>.</p></dd>
 
 
 <dt id="arg-long-term-protection-odds">long_term_protection_odds<a class="anchor" aria-label="anchor" href="#arg-long-term-protection-odds"></a></dt>
 <dd><p>Multiplier on the odds of long-term vaccine protection (default 1). See
-[vaccine_strata_parameters()].</p></dd>
+<code><a href="vaccine_strata_parameters.html">vaccine_strata_parameters()</a></code>.</p></dd>
 
 
 <dt id="arg-infection-immunity-years">infection_immunity_years<a class="anchor" aria-label="anchor" href="#arg-infection-immunity-years"></a></dt>
-<dd><p>Mean duration of infection-derived immunity in years, `Inf` for lifelong. `NULL`
+<dd><p>Mean duration of infection-derived immunity in years, <code>Inf</code> for lifelong. <code>NULL</code>
 (default) uses the disease parameter table: lifelong for measles and diphtheria, 10 years for pertussis.</p></dd>
 
 
 <dt id="arg-sia-reach">sia_reach<a class="anchor" aria-label="anchor" href="#arg-sia-reach"></a></dt>
-<dd><p>Who campaigns reach: `"dynamice"` (default), the rule of the DynaMICE measles model of VIMC
-(doses at random among the target population except a never-reached share, `sia_never_reached`), or
-`"capped"`, the rule of the previous version (coverage capped at `sia_max_coverage`, zero-dose children reached
-at `sia_zero_dose_reach` times the coverage of vaccinated children). See [sia_stratum_coverage()].</p></dd>
+<dd><p>Who campaigns reach: <code>"dynamice"</code> (default), the rule of the DynaMICE measles model of VIMC
+(doses at random among the target population except a never-reached share, <code>sia_never_reached</code>), or
+<code>"capped"</code>, the rule of the previous version (coverage capped at <code>sia_max_coverage</code>, zero-dose children reached
+at <code>sia_zero_dose_reach</code> times the coverage of vaccinated children). See <code><a href="sia_stratum_coverage.html">sia_stratum_coverage()</a></code>.</p></dd>
 
 
 <dt id="arg-sia-never-reached">sia_never_reached<a class="anchor" aria-label="anchor" href="#arg-sia-never-reached"></a></dt>
 <dd><p>Share of each cohort reached by campaigns only after everyone else (default 0.077, as
-DynaMICE). Used when `sia_reach = "dynamice"`.</p></dd>
+DynaMICE). Used when <code>sia_reach = "dynamice"</code>.</p></dd>
 
 
 <dt id="arg-sia-zero-dose-reach">sia_zero_dose_reach<a class="anchor" aria-label="anchor" href="#arg-sia-zero-dose-reach"></a></dt>
 <dd><p>Reach of campaigns among children with no dose, relative to vaccinated children
-(default 0.65); repeated campaigns reach the same zero-dose children. `NA` gives campaigns the same reach in
-every stratum, as up to 0.2.0.9000. Used when `sia_reach = "capped"`.</p></dd>
+(default 0.65); repeated campaigns reach the same zero-dose children. <code>NA</code> gives campaigns the same reach in
+every stratum, as up to 0.2.0.9000. Used when <code>sia_reach = "capped"</code>.</p></dd>
 
 
 <dt id="arg-sia-max-coverage">sia_max_coverage<a class="anchor" aria-label="anchor" href="#arg-sia-max-coverage"></a></dt>
 <dd><p>Cap on campaign coverage (default 0.9, the level of post-campaign coverage surveys). Used
-when `sia_reach = "capped"`.</p></dd>
+when <code>sia_reach = "capped"</code>.</p></dd>
 
 
 <dt id="arg-annual-ageing">annual_ageing<a class="anchor" aria-label="anchor" href="#arg-annual-ageing"></a></dt>
 <dd><p>Logical; age birth cohorts once a year, everyone moving up one single year of age on 1 January
-(see [age_cohorts()]), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
-SD about the square root of age + 1). Needs single years of age (`aggregate_age = FALSE`), and a runner that does
-the yearly step ([run_immunity_history()] does). Sets the model's ageing rate to 0, gives each age group from
+(see <code><a href="age_cohorts.html">age_cohorts()</a></code>), instead of the model's daily exponential ageing, which spreads a cohort over ages (true age
+SD about the square root of age + 1). Needs single years of age (<code>aggregate_age = FALSE</code>), and a runner that does
+the yearly step (<code><a href="run_immunity_history.html">run_immunity_history()</a></code> does). Sets the model's ageing rate to 0, gives each age group from
 1 the mean of the death rates of its age and the age below (it holds people half a year younger than its WPP age
 through the year), and splits routine doses between the two calendar years of age in which a cohort reaches the
-scheduled age. Default `FALSE`.</p></dd>
+scheduled age. Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-backfill-odds">backfill_odds<a class="anchor" aria-label="anchor" href="#arg-backfill-odds"></a></dt>
 <dd><p>Odds multiplier on dose-1 coverage in the years before its first report (back-filled by
-assumption; see [backfill_pre1980_coverage()]). Default 1. `coverage_accuracy` applies from the first report on,
-to dose 1 only; see [adjust_routine_coverage()].</p></dd>
+assumption; see <code><a href="backfill_pre1980_coverage.html">backfill_pre1980_coverage()</a></code>). Default 1. <code>coverage_accuracy</code> applies from the first report on,
+to dose 1 only; see <code><a href="adjust_routine_coverage.html">adjust_routine_coverage()</a></code>.</p></dd>
 
 
 <dt id="arg-dtp-odds">dtp3_odds<a class="anchor" aria-label="anchor" href="#arg-dtp-odds"></a></dt>
 <dd><p>Odds multiplier on DTP3 coverage, on top of the dose-1 multiplier, with DTP3 capped at DTP1.
-`NULL` (default) is 0.8 for diphtheria and pertussis (DHS surveys find DTP3 over-reported, DTP1 not).</p></dd>
+<code>NULL</code> (default) is 0.8 for diphtheria and pertussis (DHS surveys find DTP3 over-reported, DTP1 not).</p></dd>
 
 
 <dt id="arg-sia-never-reached-mix">sia_never_reached_mix<a class="anchor" aria-label="anchor" href="#arg-sia-never-reached-mix"></a></dt>
 <dd><p>Between 0 (default) and 1: the never-reached share of each birth cohort is
-`(1 - u) * sia_never_reached + u * (1 - DTP1)`, with DTP1 the country's WUENIC coverage in the birth year
-([never_reached_by_cohort()]).</p></dd>
+<code>(1 - u) * sia_never_reached + u * (1 - DTP1)</code>, with DTP1 the country's WUENIC coverage in the birth year
+(<code><a href="never_reached_by_cohort.html">never_reached_by_cohort()</a></code>).</p></dd>
 
 
 <dt id="arg-mcv-reach">mcv2_reach<a class="anchor" aria-label="anchor" href="#arg-mcv-reach"></a></dt>
 <dd><p>Measles only, between 0 (default) and 1: how far the second routine dose (MCV2) reaches children
-who missed the first. Children without MCV1 get MCV2 with probability `mcv2_reach * c2`, and MCV1 recipients with
-`(c2 - (1 - c1) * mcv2_reach * c2) / c1`, so that MCV2 coverage stays `c2`; 0 gives MCV2 to MCV1 recipients only
+who missed the first. Children without MCV1 get MCV2 with probability <code>mcv2_reach * c2</code>, and MCV1 recipients with
+<code>(c2 - (1 - c1) * mcv2_reach * c2) / c1</code>, so that MCV2 coverage stays <code>c2</code>; 0 gives MCV2 to MCV1 recipients only
 (as up to 0.3.2) and 1 makes the two doses independent. A child with MCV2 but not MCV1 has one dose, given at
-the MCV2 age. See [mcv2_reach_split()].</p></dd>
+the MCV2 age. See <code><a href="mcv2_reach_split.html">mcv2_reach_split()</a></code>.</p></dd>
 
 
 <dt id="arg-introduction-years">introduction_years<a class="anchor" aria-label="anchor" href="#arg-introduction-years"></a></dt>
 <dd><p>Documented vaccine introduction years used by the pre-1980 back-fill. Default
-[vaccination_introduction_years]; pass a replacement table with the same columns to use other years.</p></dd>
+<a href="vaccination_introduction_years.html">vaccination_introduction_years</a>; pass a replacement table with the same columns to use other years.</p></dd>
 
 
 <dt id="arg-booster-history">booster_history<a class="anchor" aria-label="anchor" href="#arg-booster-history"></a></dt>
-<dd><p>Documented DTP booster start years, used with `booster_since = "history"`. Default
-[dtp_booster_history]; a replacement table with the same columns can be passed.</p></dd>
+<dd><p>Documented DTP booster start years, used with <code>booster_since = "history"</code>. Default
+<a href="dtp_booster_history.html">dtp_booster_history</a>; a replacement table with the same columns can be passed.</p></dd>
 
 
 <dt id="arg-custom-migration">custom_migration<a class="anchor" aria-label="anchor" href="#arg-custom-migration"></a></dt>
@@ -367,15 +368,14 @@ appropriately for use in the dynamic transmission model within PREVAIL.</p>
 <p>Any <code>custom_*</code> argument can be used to override the corresponding internal dataset
 with a user-supplied data frame. If provided (not NA), these inputs are reformatted as needed
 and replace the matching internal dataset for this model run.</p>
-
 <p>If any <code>custom_*</code> argument is provided, it replaces the corresponding PREVAIL internal dataset for that run.
 Demographic custom data is reformatted with <code><a href="reformat_demographic_data.html">reformat_demographic_data</a></code> before use.</p>
-<p>Demographic data (UN WPP) end before the present day; the last year with data is carried forward to `year_end`.
+<p>Demographic data (UN WPP) end before the present day; the last year with data is carried forward to <code>year_end</code>.
 Routine coverage is likewise carried forward from its last year with data.</p>
-<p>The returned list also carries `history`, which is not used by the model: the reporting assumption, reported
+<p>The returned list also carries <code>history</code>, which is not used by the model: the reporting assumption, reported
 cases, seeded infections and transmission status by year, routine coverage and scheduled age by dose and year,
 the boosters, the protection and waning assigned to each vaccination stratum, and campaign coverage by year and
-single year of age (`sia`, with `coverage_vaccinated` and `coverage_zero_dose` for the vaccinated and
+single year of age (<code>sia</code>, with <code>coverage_vaccinated</code> and <code>coverage_zero_dose</code> for the vaccinated and
 unvaccinated strata).</p>
     </div>
     <div class="section level2">
@@ -384,39 +384,39 @@ unvaccinated strata).</p>
 
 <p>WHO case reports badly under-count infections in most settings, but how badly is not known. Until reporting
 fractions are estimated (for example from seroprevalence surveys) the history has to be run under an assumption,
-chosen with `transmission_history`:</p>
-<dl><dt>`"circulating_years"`</dt>
+chosen with <code>transmission_history</code>:</p>
+<dl><dt><code>"circulating_years"</code></dt>
 <dd><p>Reported cases are taken as evidence of whether the disease was circulating, not of
-  how many infections there were. Transmission is on (at `R0`) in every year with at least
-  `circulation_threshold` reported cases per million people, and in every year before reporting starts; it is off
-  in years with fewer. A year with no report keeps the status of the year before. Pertussis is treated as
-  circulating in every year, because it circulates everywhere whether or not it is reported. Reported cases
-  (divided by `reporting_fraction`), and never fewer than `seed_floor` infections, are introduced on the first day
-  of each year so that infection can return after fade-out. The number of infections is whatever the model implies.
-  With `circulation_threshold = 0` transmission is on throughout (what `WHO_seed_switch = FALSE` meant in 0.1.0).</p></dd>
+how many infections there were. Transmission is on (at <code>R0</code>) in every year with at least
+<code>circulation_threshold</code> reported cases per million people, and in every year before reporting starts; it is off
+in years with fewer. A year with no report keeps the status of the year before. Pertussis is treated as
+circulating in every year, because it circulates everywhere whether or not it is reported. Reported cases
+(divided by <code>reporting_fraction</code>), and never fewer than <code>seed_floor</code> infections, are introduced on the first day
+of each year so that infection can return after fade-out. The number of infections is whatever the model implies.
+With <code>circulation_threshold = 0</code> transmission is on throughout (what <code>WHO_seed_switch = FALSE</code> meant in 0.1.0).</p></dd>
 
-  <dt>`"reported_cases_only"`</dt>
+<dt><code>"reported_cases_only"</code></dt>
 <dd><p>Case reporting and reported vaccination are taken as complete. Transmission runs
-  at `R0` until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
-  infections are the reported cases (divided by `reporting_fraction`), introduced on the first day of each year.
-  This is the assumption PREVAIL 0.1.0 made, with `reporting_fraction = 1`.</p></dd>
+at <code>R0</code> until the first year with a report (of any value, zero included) and is switched off from then on; after that the only
+infections are the reported cases (divided by <code>reporting_fraction</code>), introduced on the first day of each year.
+This is the assumption PREVAIL 0.1.0 made, with <code>reporting_fraction = 1</code>.</p></dd>
 
-  <dt>`"transmission_only"`</dt>
-<dd><p>Infections come from the model alone. Transmission is on at `R0` in every year and
-  only `seed_floor` infections (importations) are introduced on the first day of each year; reported cases are
-  not seeded and `reporting_fraction` is not used. Reported cases are kept in the summary, so the reporting
-  fraction the run implies is reported cases over modelled infections.</p></dd>
+<dt><code>"transmission_only"</code></dt>
+<dd><p>Infections come from the model alone. Transmission is on at <code>R0</code> in every year and
+only <code>seed_floor</code> infections (importations) are introduced on the first day of each year; reported cases are
+not seeded and <code>reporting_fraction</code> is not used. Reported cases are kept in the summary, so the reporting
+fraction the run implies is reported cases over modelled infections.</p></dd>
 
 
 </dl><p>A year with no report is not a year with no cases. Missing years between two reported years take cases
 interpolated linearly between them, and years after the last report carry the last reported value forward (as
-routine coverage is carried forward); see [impute_missing_cases()]. A reported zero stays zero. Years before the
-first report have no cases. The imputed cases are seeded (and, under `"reported_cases_only"`, are the only
+routine coverage is carried forward); see <code><a href="impute_missing_cases.html">impute_missing_cases()</a></code>. A reported zero stays zero. Years before the
+first report have no cases. The imputed cases are seeded (and, under <code>"reported_cases_only"</code>, are the only
 infections) in the same way as reported ones; whether transmission is on is still set by reported cases only.
 Up to 0.2.0.9000 a missing year seeded no infections, as if zero cases had been reported.</p>
 <p>Seeded infections enter the exposed compartment, placed across ages and vaccination strata in proportion to the
 effective number of susceptibles on the day.</p>
-<p>`reporting_fraction` is where an estimated reporting level slots in: seeded infections are the reported cases
+<p><code>reporting_fraction</code> is where an estimated reporting level slots in: seeded infections are the reported cases
 divided by it. It can be a single number or a vector named by year (years without a name take the value of the
 nearest named year).</p>
     </div>

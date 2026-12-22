@@ -18,9 +18,9 @@ cohort_coverage(compartments, params)
 
 - params:
 
-  Parameter list from the wrappers (with its \`history\` element).
+  Parameter list from the wrappers (with its `history` element).
 
 ## Value
 
-A data frame with columns \`age_group\`, \`age\`, \`dose\`, \`achieved\`
-and \`reported\`.
+A data frame with columns `age_group`, `age`, `dose`, `achieved` and
+`reported`.

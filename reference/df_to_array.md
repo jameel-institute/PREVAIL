@@ -1,7 +1,7 @@
 # Convert Long-Format Data Frame to Multi-Dimensional Array
 
 This internal function converts a tidy data frame containing dimension
-columns and a \`value\` column into a numeric array. Each row specifies
+columns and a `value` column into a numeric array. Each row specifies
 the value for a particular position in the output array.
 
 ## Usage
@@ -14,8 +14,8 @@ df_to_array(df)
 
 - df:
 
-  A data frame containing dimension columns named \`dim1\`, \`dim2\`,
-  ..., and a \`value\` column.
+  A data frame containing dimension columns named `dim1`, `dim2`, ...,
+  and a `value` column.
 
 ## Value
 

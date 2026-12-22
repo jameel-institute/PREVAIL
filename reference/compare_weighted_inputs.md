@@ -24,7 +24,7 @@ compare_weighted_inputs(
 - default_weight:
 
   A data frame or matrix of weights (e.g., N0) corresponding to
-  \`default_input\`.
+  `default_input`.
 
 - adapted_input:
 
@@ -33,7 +33,7 @@ compare_weighted_inputs(
 
 - adapted_weight:
 
-  A data frame or matrix of weights corresponding to \`adapted_input\`.
+  A data frame or matrix of weights corresponding to `adapted_input`.
 
 - method:
 

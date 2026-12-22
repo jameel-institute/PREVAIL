@@ -21,5 +21,5 @@ split_and_sum(vec, n_bins)
 
 ## Value
 
-A numeric vector of length \`n_bins\` (or fewer if \`vec\` has fewer
+A numeric vector of length `n_bins` (or fewer if `vec` has fewer
 elements), where each element is the sum of values in a bin.

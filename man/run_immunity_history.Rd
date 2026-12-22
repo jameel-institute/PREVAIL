@@ -100,6 +100,8 @@ A list of class `prevail_immunity_history` with:
   \item{`inputs`}{Routine coverage and age group by dose in the final year, the final year's vaccination rates,
   protection and waning by stratum, whether the disease is taken to be circulating now, and the age distribution
   of the population.}
+  \item{`form`}{The model parameters a projection needs besides the state (natural history, demography, contact
+  matrix, protection and waning), as they stand in the final year; see [write_jicvp_form_asset()].}
 }
 }
 \description{

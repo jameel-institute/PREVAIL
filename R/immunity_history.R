@@ -152,6 +152,15 @@ summarise_immunity <- function(state, params, R0) {
   vaccinated_strata <- setdiff(seq_len(n_vacc), 1)
   susceptible_unvaccinated <- S[, 1]
   susceptible_vaccinated <- rowSums(S[, vaccinated_strata, drop = FALSE] * (1 - protection[, vaccinated_strata, drop = FALSE]))
+
+  # the same sum with the protection term squared, which is what transmission actually sees: the model applies the
+  # vaccination modifier twice in a transmission cycle, once to how infectious a vaccinated person is and once to
+  # how readily they are infected, so a vaccinated but unprotected susceptible counts (1 - protection)^2 rather
+  # than (1 - protection). Keeping it by age means an effective reproduction number can be rebuilt from this
+  # summary alone, without the state by vaccination stratum, which is otherwise thrown away at the end of a run
+  susceptible_effective_sq <- susceptible_unvaccinated +
+    rowSums(S[, vaccinated_strata, drop = FALSE] * (1 - protection[, vaccinated_strata, drop = FALSE])^2)
+
   immune_vaccine <- rowSums(S[, vaccinated_strata, drop = FALSE] * protection[, vaccinated_strata, drop = FALSE])
   immune_infection <- rowSums(infected + recovered)
   short_strata <- vaccinated_strata[vaccinated_strata %% 2 == 1]
@@ -176,6 +185,7 @@ summarise_immunity <- function(state, params, R0) {
     susceptible = share(susceptible_unvaccinated + susceptible_vaccinated),
     susceptible_unvaccinated = share(susceptible_unvaccinated),
     susceptible_vaccinated = share(susceptible_vaccinated),
+    susceptible_effective_sq = share(susceptible_effective_sq),
     immune_vaccine = share(immune_vaccine),
     immune_infection = share(immune_infection),
     vaccinated = share(rowSums(total[, vaccinated_strata, drop = FALSE])),

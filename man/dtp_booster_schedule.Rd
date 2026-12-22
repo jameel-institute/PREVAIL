@@ -19,7 +19,7 @@ dtp_booster_schedule(
 \item{disease}{`"diphtheria"` or `"pertussis"`.}
 
 \item{routine_vaccination}{WHO routine coverage data, used to flag boosters without coverage. `NULL` takes every
-  booster as reported.}
+booster as reported.}
 }
 \value{
 A data frame with one row per modelled booster: `dose` (4, 5, 6), `age` (years), `pertussis` (logical),

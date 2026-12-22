@@ -17,6 +17,28 @@ last_time_slice <- function(a) {
   as.numeric(matrix(a, nrow = prod(d[-k]), ncol = d[k])[, d[k]])
 }
 
+#' Fill in a Contact Matrix Shared by Every World
+#'
+#' Every world of an ensemble carries the same contact matrix, twice (in `inputs` and in `form`), and at single
+#' years of age that is by far the largest thing in a saved run. An ensemble that was kept on disk may therefore
+#' hold it on the first world alone. This puts it back on the others, so that a saved ensemble can be written out
+#' again exactly as a freshly run one would be.
+#'
+#' @param x A `prevail_immunity_ensemble`.
+#' @return The ensemble, with every world carrying a contact matrix.
+#' @keywords internal
+fill_shared_contacts <- function(x) {
+  from_inputs <- x$worlds[[1]]$inputs$contact_matrix
+  from_form <- x$worlds[[1]]$form$contact_matrix
+  for (i in seq_along(x$worlds)) {
+    if (is.null(x$worlds[[i]]$inputs$contact_matrix)) x$worlds[[i]]$inputs$contact_matrix <- from_inputs
+    if (!is.null(x$worlds[[i]]$form) && is.null(x$worlds[[i]]$form$contact_matrix)) {
+      x$worlds[[i]]$form$contact_matrix <- from_form
+    }
+  }
+  x
+}
+
 #' Model Parameters a Projection Needs besides the State
 #'
 #' Collects, from a parameter list made by [custom_data_process_wrapper()], the scenario-independent parameters the
@@ -335,15 +357,27 @@ as_immunity_ensemble <- function(x) {
 #'   in the final year, the last year it was, and the reported-case threshold used to decide.}
 #'   \item{`vaccine`}{For each dose: `dose`, and for `short` and `long`: `stratum` (from 1), `protection` and `years`
 #'   (mean time before waning, `null` if protection does not wane). Shown on the methods page and checked against the
-#'   form asset.}
+#'   form asset. These are the first world's, and so are a label for the ensemble rather than a value every world
+#'   shares: where protection or waning was fitted it differs from draw to draw, and each world's own values are in
+#'   its `params`.}
 #'   \item{`seed_age_weights`}{Share of the population in each age group, used to place introduced infections by
 #'   age.}
 #'   \item{`worlds`}{One entry per world, in the order of the ensemble: `R0`, `accuracy` (coverage accuracy, which the
 #'   tool applies to the routine rates), `seed`, `w` (weight; sums to one), `reff`, `susc`, `vacc`, `population`,
-#'   `infected`, `S0`, `Rpop0` and `I0`. `reff` is the dominant eigenvalue of the next-generation matrix
+#'   `infected`, `S0`, `Rpop0`, `I0` and `params`. `reff` is the dominant eigenvalue of the next-generation matrix
 #'   `R0 * e_i * C[i, j]` with `e_i = sum_v S[i, v] (1 - m_v)^2 / N_i` (the tool's own definition, without maternal
 #'   protection), `susc` the share of the population that is effectively susceptible, `vacc` the share in a
-#'   vaccinated stratum, and `infected` the number currently exposed or infectious.}
+#'   vaccinated stratum, and `infected` the number currently exposed or infectious.
+#'
+#'   `params` holds the model parameters this world was run with that differ from the form asset's, and is `null`
+#'   when none do. A fitted parameter differs from draw to draw, but the form asset can hold only one value per
+#'   model parameter, so these have to travel with the world: `age_vaccination_beta_modifier` (vaccine protection
+#'   by age group and stratum, flat with the age group varying fastest), `short_term_waning` and `long_term_waning`
+#'   (by stratum), `natural_immunity_waning`, `protection_weight_vacc`, `protection_weight_rec` and
+#'   `age_maternal_protection_ends`. Which ones appear depends on the disease: measles fits the first-dose take and
+#'   the months of maternal protection, the DTP diseases fit how fast vaccine and natural immunity wane. A projection
+#'   must lay a world's `params` over the form asset before running it, or every draw is run with the first draw's
+#'   vaccine and maternal parameters and the ensemble carries no parameter uncertainty.}
 #' }
 #'
 #' The tool picks a world by its weight and, when a scenario fixes `R0` or the coverage accuracy, only among worlds
@@ -377,6 +411,10 @@ as_immunity_ensemble <- function(x) {
 write_jicvp_inputs <- function(x, file = NULL, digits = 6, age_bands = NULL) {
 
   x <- as_immunity_ensemble(x)
+
+  # an ensemble read back from disk may carry the contact matrix on the first world only, since it is the same in
+  # every one and is the largest thing a saved run holds
+  x <- fill_shared_contacts(x)
 
   # a state fitted at single years of age is collapsed onto the wider bands before anything is written
   if (!is.null(age_bands)) x <- collapse_jicvp_ages(x, age_bands)
@@ -437,6 +475,35 @@ write_jicvp_inputs <- function(x, file = NULL, digits = 6, age_bands = NULL) {
   # the label of the first dose, which is all the tool shows of it
   first_dose <- if (tolower(x$disease) == "measles") "MCV1" else "DTPCV1"
 
+  # ---- the parameters that differ between draws ----
+  # The form asset holds one value per model parameter and the tool's own schema rejects anything nested there, so
+  # a parameter that was fitted, and therefore differs from draw to draw, has to travel with its world instead.
+  # These are the ones that can: vaccine protection and waning (measles fits the first-dose take, the DTP diseases
+  # fit how fast protection wanes), how fast natural immunity wanes, and the maternal protection a newborn starts
+  # with. Everything else in the form asset (natural history, contact matrix, demography, ageing) is the same in
+  # every world and stays there.
+  per_world_params <- c("age_vaccination_beta_modifier", "short_term_waning", "long_term_waning",
+                        "natural_immunity_waning", "protection_weight_vacc", "protection_weight_rec",
+                        "age_maternal_protection_ends")
+
+  # a single number in JSON, as in the form asset; everything else is an array even with one element
+  param_scalars <- c("natural_immunity_waning", "protection_weight_vacc", "protection_weight_rec",
+                     "age_maternal_protection_ends")
+
+  # the form asset is written from the first world, so that world is the reference: a world whose value matches it
+  # writes nothing at all, which is why a disease whose protection is not fitted costs no extra file size
+  reference_form <- first$form
+  world_params <- function(w) {
+    if (is.null(w$form) || is.null(reference_form)) return(NULL)
+    d <- list()
+    for (k in per_world_params) {
+      v <- w$form[[k]]
+      if (is.null(v) || isTRUE(all.equal(v, reference_form[[k]], tolerance = 1e-12))) next
+      d[[k]] <- if (k %in% param_scalars) as.numeric(v) else I(as.numeric(v))
+    }
+    if (!length(d)) NULL else d
+  }
+
   # ---- worlds ----
   worlds <- lapply(seq_along(x$worlds), function(i) {
     w <- x$worlds[[i]]
@@ -462,7 +529,10 @@ write_jicvp_inputs <- function(x, file = NULL, digits = 6, age_bands = NULL) {
       infected = round(w$summary$infected),
       S0 = count(w$state$S0),
       Rpop0 = count(w$state$Rpop0),
-      I0 = count(w$state$I0)
+      I0 = count(w$state$I0),
+
+      # the fitted parameters of this draw, absent when they match the form asset's
+      params = world_params(w)
     )
   })
 
@@ -509,8 +579,11 @@ write_jicvp_inputs <- function(x, file = NULL, digits = 6, age_bands = NULL) {
 #' Arrays over age group and stratum are flat with the age group varying fastest. The case fatality arrays are those
 #' the history was run with, which are zero (deaths from disease are not part of the history).
 #'
-#' @param x A `prevail_immunity_history` or `prevail_immunity_ensemble` object. The parameters are the same in every
-#'   world, so those of the first are written.
+#' @param x A `prevail_immunity_history` or `prevail_immunity_ensemble` object. The first world's parameters are
+#'   written. Most of them are the same in every world, but a fitted one is not: measles fits the first-dose take
+#'   and the months of maternal protection, and the DTP diseases fit how fast vaccine and natural immunity wane.
+#'   This file can hold only one value per model parameter, so the draws' own values are written per world by
+#'   [write_jicvp_inputs()], in each world's `params`, and a projection has to lay those over these.
 #' @param file Path of the JSON file to write. If `NULL` the JSON is returned as a string instead.
 #' @param age_bands Lower bounds of wider age bands to write the parameters on, for a history run at single years of
 #'   age; see [write_jicvp_inputs()], and [collapse_jicvp_ages()] for how each parameter is collapsed. Default
@@ -530,6 +603,7 @@ write_jicvp_form_asset <- function(x, file = NULL, age_bands = NULL) {
   if (is.null(x$worlds[[1]]$form)) {
     stop("this history carries no model parameters: re-run it with the current run_immunity_history()")
   }
+  x <- fill_shared_contacts(x)
 
   # the parameters go onto the wider bands with the same rules the state does, so the two files agree
   if (!is.null(age_bands)) x <- collapse_jicvp_ages(x, age_bands)

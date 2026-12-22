@@ -1,3 +1,21 @@
+# PREVAIL 0.6.5
+
+* `write_jicvp_inputs()` writes, for each world, the model parameters that draw was run with where they differ
+  from the form asset's, as `params`. A form asset holds one value per model parameter, so until now every draw of
+  an ensemble was handed to the tool with the first draw's vaccine and maternal parameters, whatever its own were.
+  Those parameters are fitted, so they differ from draw to draw: measles fits the first-dose take and the months
+  of maternal protection, the DTP diseases fit how fast vaccine and natural immunity wane. A projection that
+  ignored this ran every draw with one draw's parameters, so its ensemble carried no parameter uncertainty at all
+  and was centred wherever that draw happened to sit. A world whose parameters match the form asset writes nothing,
+  so a disease whose protection is not fitted costs no extra size.
+
+* `summarise_immunity()` adds `susceptible_effective_sq` to `by_age`: the susceptible share of each age group with
+  the vaccine protection term squared. The model applies the vaccination modifier twice in a transmission cycle,
+  once to how infectious a vaccinated person is and once to how readily they are infected, so this, and not the
+  plain susceptible share, is what the next-generation matrix carries. Storing it by age means an effective
+  reproduction number consistent with the model can be rebuilt from a saved summary, without the state by
+  vaccination stratum that a finished run throws away.
+
 # PREVAIL 0.6.4
 
 * `write_jicvp_inputs()` and `write_jicvp_form_asset()` take `age_bands`, the lower bounds of wider age bands to

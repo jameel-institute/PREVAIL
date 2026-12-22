@@ -7,9 +7,10 @@
   by the share of the protected band's effective susceptibles who were in a protected age group. The model protects
   the whole of that band, which holds more susceptible people than the infants who were protected, so the weights
   as they were removed too much susceptibility (up to 12% of the effective reproduction number). With the scaling
-  the collapsed state has the run's effective reproduction number to within about 0.5% for countries of a million
-  people or more. In the smallest territories merging the ages alone moves it by up to 4%, with or without maternal
-  protection. The model and the histories are unchanged.
+  the collapsed state has the run's effective reproduction number to within 0.5% in nine of ten country and disease
+  settings and within 1.6% in 99 of 100 (the largest gap is 3.8%, in a territory of 83,000 people). What is left is
+  the merging of ages itself: it is the same size with maternal protection switched off. The model and the histories
+  are unchanged.
 
 # PREVAIL 0.6.6
 

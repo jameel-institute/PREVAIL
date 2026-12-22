@@ -24,4 +24,12 @@ skip_if_slow <- function() {
   testthat::skip_if(identical(tolower(Sys.getenv("PREVAIL_SKIP_SLOW_TESTS")), "true"), "slow tests skipped")
 }
 
+# how many processes a test may start at once: one on Windows, where forking is not available, at most two under
+# R CMD check, which stops a test that starts more, and otherwise as many as the machine has
+test_cores <- function(n) {
+  if (.Platform$OS.type == "windows") return(1L)
+  limit <- if (nzchar(Sys.getenv("_R_CHECK_LIMIT_CORES_"))) 2L else parallel::detectCores()
+  max(1L, min(n, limit, na.rm = TRUE))
+}
+
 default_R0 <- c(measles = 15, diphtheria = 3, pertussis = 12)

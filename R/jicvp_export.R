@@ -397,8 +397,8 @@ as_immunity_ensemble <- function(x) {
 #' @seealso [write_jicvp_form_asset()], [write_immunity_json()]
 #' @examples
 #' \dontrun{
-#' ens <- run_immunity_ensemble("GBR", "measles", R0 = c(12, 15, 18), coverage_accuracy = c(0.7, 1, 1.4),
-#'                              year_end = 2025)
+#' ens <- run_immunity_ensemble("GBR", "measles", R0 = c(12, 15, 18),
+#'                              coverage_accuracy = c(0.7, 1, 1.4), year_end = 2025)
 #' write_jicvp_inputs(ens, "GBR_measles.json")
 #' write_jicvp_form_asset(ens, "gbr__measles.json")
 #'

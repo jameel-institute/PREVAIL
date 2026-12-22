@@ -11,7 +11,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/jameel-institute/PREVAIL/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/jameel-institute/PREVAIL/blob/v0.6.7/DESCRIPTION)
 
 Hamlet A, Watson O (2026). *PREVAIL: PRojection of Epidemics and
 VAccination Impact under Lapses in Coverage*. R package version 0.6.7,

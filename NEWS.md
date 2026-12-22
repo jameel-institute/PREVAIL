@@ -11,6 +11,12 @@
   settings and within 1.6% in 99 of 100 (the largest gap is 3.8%, in a territory of 83,000 people). What is left is
   the merging of ages itself: it is the same size with maternal protection switched off. The model and the histories
   are unchanged.
+* The help for `age_bands` now says to keep single years of age under five, `c(0:4, seq(5, 80, by = 5))`. In a band
+  of ages 0 to 4 the model gives a routine infant dose at a steady rate to children of every age under five, so a
+  projection from a single-year state on plain five-year bands starts at the right effective reproduction number
+  and then drifts as routine vaccination works through the band (one fitted run of measles in the United Kingdom:
+  1.07 to 0.99 in six months, against 1.07 to 1.06 with single years under five). With single years under five the maternal protection
+  weights need no scaling, and the collapsed state has the run's effective reproduction number more closely.
 
 # PREVAIL 0.6.6
 

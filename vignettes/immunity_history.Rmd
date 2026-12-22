@@ -109,5 +109,7 @@ names(inputs)
 length(inputs$worlds)
 ```
 
-A history run at single years of age (`aggregate_age = FALSE`) is written on the tool's five-year bands by passing
-`age_bands = seq(0, 80, by = 5)` to both functions.
+A history run at single years of age (`aggregate_age = FALSE`) is written on wider age bands by passing `age_bands`
+to both functions. Use `age_bands = c(0:4, seq(5, 80, by = 5))`, which keeps single years of age under five: in a
+band of ages 0 to 4 the model gives an infant dose to children of every age under five, so a projection from a
+single-year state on plain five-year bands drifts while routine vaccination works through that band.

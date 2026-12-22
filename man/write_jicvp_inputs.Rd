@@ -15,10 +15,18 @@ dimensions and \code{n_risk = 1}.}
 \item{digits}{Significant digits for non-integer numbers. Default 6.}
 
 \item{age_bands}{Lower bounds of wider age bands to write the state on, for a history run at single years of age:
-\code{seq(0, 80, by = 5)} gives the tool's 17 bands. The state is collapsed onto them (see
-\code{\link[=collapse_jicvp_ages]{collapse_jicvp_ages()}}), rather than the model being run again at the coarser resolution, which would change
-the dynamics. Default \code{NULL}, write the age groups the history has. Pass the same bands to
-\code{\link[=write_jicvp_form_asset]{write_jicvp_form_asset()}}, so that the two files agree.}
+\code{c(0:4, seq(5, 80, by = 5))} gives single years of age under five and five-year bands above. The state is
+collapsed onto them (see \code{\link[=collapse_jicvp_ages]{collapse_jicvp_ages()}}), rather than the model being run again at the coarser
+resolution, which would change the dynamics. Default \code{NULL}, write the age groups the history has. Pass the
+same bands to \code{\link[=write_jicvp_form_asset]{write_jicvp_form_asset()}}, so that the two files agree.
+
+Keep the ages under five as single years. In an age band the model gives a routine dose at a steady rate over
+the whole band (see \code{\link[=coverage_to_daily_rate]{coverage_to_daily_rate()}}), so in a band of ages 0 to 4 an infant dose reaches children of
+every age under five. A single-year history gave that dose at its scheduled age, and holds more unvaccinated
+infants and fewer unvaccinated older children than a five-year band would settle at. A projection from such a
+state on \code{seq(0, 80, by = 5)} therefore starts at the right effective reproduction number and then drifts while
+routine vaccination works through the band: in one fitted run of measles in the United Kingdom from 1.07 to 0.99
+in six months, against 1.07 to 1.06 with single years under five.}
 }
 \value{
 The JSON string if \code{file} is \code{NULL}, otherwise the list that was written (invisibly).
@@ -90,10 +98,11 @@ ens <- run_immunity_ensemble("GBR", "measles", R0 = c(12, 15, 18),
 write_jicvp_inputs(ens, "GBR_measles.json")
 write_jicvp_form_asset(ens, "gbr__measles.json")
 
-# a history fitted at single years of age, written on the tool's five-year bands
+# a history fitted at single years of age, written on single years under five and five-year bands above
 h <- run_immunity_history("GBR", "measles", R0 = 15, year_end = 2025, aggregate_age = FALSE)
-write_jicvp_inputs(h, "GBR_measles.json", age_bands = seq(0, 80, by = 5))
-write_jicvp_form_asset(h, "gbr__measles.json", age_bands = seq(0, 80, by = 5))
+bands <- c(0:4, seq(5, 80, by = 5))
+write_jicvp_inputs(h, "GBR_measles.json", age_bands = bands)
+write_jicvp_form_asset(h, "gbr__measles.json", age_bands = bands)
 }
 }
 \seealso{

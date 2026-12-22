@@ -12,7 +12,8 @@ in age bands, or one entry per age group for a run at single years of age, where
 
 \item{n_src}{How many age groups the history has, which says which of the two \code{age_breaks} is.}
 
-\item{lower}{Lower bounds of the target bands, for example \code{seq(0, 80, by = 5)} for the JICVP tool's 17 bands.}
+\item{lower}{Lower bounds of the target bands, for example \code{c(0:4, seq(5, 80, by = 5))} for single years of age
+under five and five-year bands above.}
 }
 \value{
 A list with \code{group} (the band each age group falls in), \code{n_band}, \code{n_src}, \code{breaks} (the new age break

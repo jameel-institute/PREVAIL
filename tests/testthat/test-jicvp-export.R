@@ -88,4 +88,14 @@ test_that("the files written on five-year bands have the shapes the JICVP tool r
   # protection within a band
   expect_equal(single$worlds[[1]]$reff, h$summary$reff, tolerance = 1e-5)
   expect_equal(inputs$worlds[[1]]$reff, h$summary$reff, tolerance = 0.01)
+
+  # single years of age under five and five-year bands above: 21 groups, the same people, and a reproduction
+  # number closer to the run's own, because the infants keep their own age groups
+  under5 <- c(0:4, seq(5, 80, by = 5))
+  fine <- jsonlite::fromJSON(write_jicvp_inputs(h, age_bands = under5), simplifyVector = FALSE)
+  expect_equal(fine$dims$n_age, 21)
+  expect_equal(fine$age_breaks, "0;1;2;3;4;5;10;15;20;25;30;35;40;45;50;55;60;65;70;75;80;Inf")
+  expect_equal(fine$worlds[[1]]$population, single$worlds[[1]]$population)
+  expect_equal(sum(unlist(fine$worlds[[1]]$S0)), sum(unlist(single$worlds[[1]]$S0)))
+  expect_equal(fine$worlds[[1]]$reff, h$summary$reff, tolerance = 0.002)
 })

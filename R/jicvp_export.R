@@ -120,7 +120,8 @@ jicvp_form_params <- function(params) {
 #' @param age_breaks The history's `age_breaks`: lower bounds separated by semicolons and ending in `Inf` for a run
 #'   in age bands, or one entry per age group for a run at single years of age, where the groups are ages 0 to 100.
 #' @param n_src How many age groups the history has, which says which of the two `age_breaks` is.
-#' @param lower Lower bounds of the target bands, for example `seq(0, 80, by = 5)` for the JICVP tool's 17 bands.
+#' @param lower Lower bounds of the target bands, for example `c(0:4, seq(5, 80, by = 5))` for single years of age
+#'   under five and five-year bands above.
 #'
 #' @return A list with `group` (the band each age group falls in), `n_band`, `n_src`, `breaks` (the new age break
 #'   string), `width` and `src_width` (the width in years of each band and of each age group, the open-ended last
@@ -418,10 +419,18 @@ as_immunity_ensemble <- function(x) {
 #' @param file Path of the JSON file to write. If `NULL` the JSON is returned as a string instead.
 #' @param digits Significant digits for non-integer numbers. Default 6.
 #' @param age_bands Lower bounds of wider age bands to write the state on, for a history run at single years of age:
-#'   `seq(0, 80, by = 5)` gives the tool's 17 bands. The state is collapsed onto them (see
-#'   [collapse_jicvp_ages()]), rather than the model being run again at the coarser resolution, which would change
-#'   the dynamics. Default `NULL`, write the age groups the history has. Pass the same bands to
-#'   [write_jicvp_form_asset()], so that the two files agree.
+#'   `c(0:4, seq(5, 80, by = 5))` gives single years of age under five and five-year bands above. The state is
+#'   collapsed onto them (see [collapse_jicvp_ages()]), rather than the model being run again at the coarser
+#'   resolution, which would change the dynamics. Default `NULL`, write the age groups the history has. Pass the
+#'   same bands to [write_jicvp_form_asset()], so that the two files agree.
+#'
+#'   Keep the ages under five as single years. In an age band the model gives a routine dose at a steady rate over
+#'   the whole band (see [coverage_to_daily_rate()]), so in a band of ages 0 to 4 an infant dose reaches children of
+#'   every age under five. A single-year history gave that dose at its scheduled age, and holds more unvaccinated
+#'   infants and fewer unvaccinated older children than a five-year band would settle at. A projection from such a
+#'   state on `seq(0, 80, by = 5)` therefore starts at the right effective reproduction number and then drifts while
+#'   routine vaccination works through the band: in one fitted run of measles in the United Kingdom from 1.07 to 0.99
+#'   in six months, against 1.07 to 1.06 with single years under five.
 #'
 #' @return The JSON string if `file` is `NULL`, otherwise the list that was written (invisibly).
 #' @seealso [write_jicvp_form_asset()], [write_immunity_json()]
@@ -432,10 +441,11 @@ as_immunity_ensemble <- function(x) {
 #' write_jicvp_inputs(ens, "GBR_measles.json")
 #' write_jicvp_form_asset(ens, "gbr__measles.json")
 #'
-#' # a history fitted at single years of age, written on the tool's five-year bands
+#' # a history fitted at single years of age, written on single years under five and five-year bands above
 #' h <- run_immunity_history("GBR", "measles", R0 = 15, year_end = 2025, aggregate_age = FALSE)
-#' write_jicvp_inputs(h, "GBR_measles.json", age_bands = seq(0, 80, by = 5))
-#' write_jicvp_form_asset(h, "gbr__measles.json", age_bands = seq(0, 80, by = 5))
+#' bands <- c(0:4, seq(5, 80, by = 5))
+#' write_jicvp_inputs(h, "GBR_measles.json", age_bands = bands)
+#' write_jicvp_form_asset(h, "gbr__measles.json", age_bands = bands)
 #' }
 #' @export
 write_jicvp_inputs <- function(x, file = NULL, digits = 6, age_bands = NULL) {

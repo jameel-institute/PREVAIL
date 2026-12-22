@@ -54,3 +54,36 @@ test_that("maternal protection reduces the reproduction number through infants' 
   expect_equal(effective_reproduction_number(cbind(N), N, 0, C, 10, maternal = 0.5), 5)
   expect_lt(effective_reproduction_number(cbind(N), N, 0, C, 10, maternal = c(0.5, 0, 0)), 10)
 })
+
+test_that("it matches a next-generation matrix built by hand, with protection squared and maternal protection once", {
+  # two age groups, two vaccination strata (none, vaccinated), the rest of each group immune
+  N <- c(100, 200)
+  S <- cbind(c(40, 100), c(30, 50))
+  protection <- c(0, 0.5)
+  C <- matrix(c(2, 1, 1, 3), 2, 2)
+  R0 <- 10
+  maternal <- c(0.2, 0)
+
+  # a vaccinated person is both less infectious and less easily infected, so protection enters as (1 - 0.5)^2 = 0.25;
+  # maternal antibodies act once, on susceptibility, so they multiply by (1 - 0.2) = 0.8 in the youngest group only
+  e1 <- (40 + 30 * 0.25) / 100 * 0.8   # 0.38
+  e2 <- (100 + 50 * 0.25) / 200        # 0.5625
+  expect_equal(c(e1, e2), c(0.38, 0.5625))
+
+  # next-generation matrix M[i, j] = R0 * C[i, j] * e[j], and the dominant eigenvalue of a 2 x 2 matrix is
+  # (trace + sqrt(trace^2 - 4 det)) / 2
+  M <- R0 * matrix(c(C[1, 1] * e1, C[2, 1] * e1, C[1, 2] * e2, C[2, 2] * e2), 2, 2)
+  tr <- M[1, 1] + M[2, 2]
+  det <- M[1, 1] * M[2, 2] - M[1, 2] * M[2, 1]
+  expected <- (tr + sqrt(tr^2 - 4 * det)) / 2
+
+  expect_equal(effective_reproduction_number(S, N, protection, C, R0, maternal = maternal), expected, tolerance = 1e-12)
+
+  # with the protection term not squared the answer would be different, so this pins the squared form
+  e1_plain <- (40 + 30 * 0.5) / 100 * 0.8
+  e2_plain <- (100 + 50 * 0.5) / 200
+  Mp <- R0 * matrix(c(C[1, 1] * e1_plain, C[2, 1] * e1_plain, C[1, 2] * e2_plain, C[2, 2] * e2_plain), 2, 2)
+  tr_p <- Mp[1, 1] + Mp[2, 2]
+  plain <- (tr_p + sqrt(tr_p^2 - 4 * (Mp[1, 1] * Mp[2, 2] - Mp[1, 2] * Mp[2, 1]))) / 2
+  expect_gt(abs(plain - expected), 0.1)
+})

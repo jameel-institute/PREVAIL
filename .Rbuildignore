@@ -14,4 +14,3 @@ inst/extdata/data-processed
 ^\.git$
 ^codemeta\.json$
 ^img$
-^\.claude$

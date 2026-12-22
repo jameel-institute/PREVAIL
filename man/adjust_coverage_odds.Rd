@@ -18,6 +18,6 @@ coverage among those who have had the previous dose.}
 Adjusted coverage (proportion).
 }
 \description{
-Multiplies the odds of a coverage by `coverage_accuracy` and converts back to a proportion.
+Multiplies the odds of a coverage by \code{coverage_accuracy} and converts back to a proportion.
 }
 \keyword{internal}

@@ -9,7 +9,7 @@ seed_by_hazard(S, protection, maternal, contact_matrix, N, requested)
 \arguments{
 \item{S}{Susceptibles by age group and stratum (matrix, or array with a third risk dimension).}
 
-\item{protection}{Vaccine protection, the same shape as `S`.}
+\item{protection}{Vaccine protection, the same shape as \code{S}.}
 
 \item{maternal}{Maternal protection by age group (one value or one per age group).}
 
@@ -20,25 +20,25 @@ seed_by_hazard(S, protection, maternal, contact_matrix, N, requested)
 \item{requested}{Number of infections to place.}
 }
 \value{
-A list with `infections` (whole numbers, the shape of `S`), `requested`, `placed`, `saturated` (logical)
-  and `lambda` (`Inf` when saturated).
+A list with \code{infections} (whole numbers, the shape of \code{S}), \code{requested}, \code{placed}, \code{saturated} (logical)
+and \code{lambda} (\code{Inf} when saturated).
 }
 \description{
-Under `transmission_history = "reported_cases_only"`, after transmission is switched off each year's infections
+Under \code{transmission_history = "reported_cases_only"}, after transmission is switched off each year's infections
 are the reported cases divided by the reporting fraction, placed on 1 January. They are placed by an annual hazard
-that follows the contact matrix: in age group `a` and vaccination stratum `v`
+that follows the contact matrix: in age group \code{a} and vaccination stratum \code{v}
 \deqn{x_{av} = S^{eff}_{av} (1 - e^{-\lambda f_a}), \quad S^{eff}_{av} = S_{av} (1 - m_{av}) (1 - p_a),}
-with `m` vaccine protection, `p` maternal protection, and relative force of infection
+with \code{m} vaccine protection, \code{p} maternal protection, and relative force of infection
 \deqn{f_a = \sum_j C_{aj} S^{eff}_j / N_j,}
-the contacts of age `a` weighted by the effective susceptible share of each age (where infection would be
+the contacts of age \code{a} weighted by the effective susceptible share of each age (where infection would be
 circulating). \eqn{\lambda} is solved so that the infections add up to the number asked for. Where even
 infecting every effective susceptible falls short, all of them are infected and the year is flagged as saturated.
-Nobody protected by vaccine or maternal antibody is infected: the cap is \eqn{S (1 - m)(1 - p)}, not `S`.
+Nobody protected by vaccine or maternal antibody is infected: the cap is \eqn{S (1 - m)(1 - p)}, not \code{S}.
 }
 \details{
 Up to 0.2.0.9000 the infections were placed in proportion to \eqn{S (1 - m)} in every age group (the same hazard at
-every age, maternal protection ignored), each capped at `S`, so infections landed at the wrong ages (IND measles
-1995-2005: 40\% under five, against 86\% in the same model's own dynamics in the 1970s) and saturated years infected
+every age, maternal protection ignored), each capped at \code{S}, so infections landed at the wrong ages (IND measles
+1995-2005: 40\\% under five, against 86\\% in the same model's own dynamics in the 1970s) and saturated years infected
 vaccine-protected people.
 
 Fractional infections are rounded so that they add up to the rounded total (each cell is rounded up or down, and

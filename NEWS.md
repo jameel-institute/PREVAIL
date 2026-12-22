@@ -1,3 +1,69 @@
+# PREVAIL 0.6.7
+
+* `write_jicvp_inputs()`: each world's `reff` is now the model's own effective reproduction number of that state,
+  maternal protection of infants included, so it equals the `summary$reff` of the run it came from (it used to leave
+  maternal protection out, and was about 9% higher for measles in the United Kingdom).
+* Collapsing a single-year state onto wider age bands (`age_bands`) now scales the two maternal protection weights
+  by the share of the protected band's effective susceptibles who were in a protected age group. The model protects
+  the whole of that band, which holds more susceptible people than the infants who were protected, so the weights
+  as they were removed too much susceptibility (up to 12% of the effective reproduction number). With the scaling
+  the collapsed state has the run's effective reproduction number to within 0.5% in nine of ten country and disease
+  settings and within 1.6% in 99 of 100 (the largest gap is 3.8%, in a territory of 83,000 people). What is left is
+  the merging of ages itself: it is the same size with maternal protection switched off. The model and the histories
+  are unchanged.
+* The help for `age_bands` now says to keep single years of age under five, `c(0:4, seq(5, 80, by = 5))`. In a band
+  of ages 0 to 4 the model gives a routine infant dose at a steady rate to children of every age under five, so a
+  projection from a single-year state on plain five-year bands starts at the right effective reproduction number
+  and then drifts as routine vaccination works through the band (one fitted run of measles in the United Kingdom:
+  1.07 to 0.99 in six months, against 1.07 to 1.06 with single years under five). With single years under five the maternal protection
+  weights need no scaling, and the collapsed state has the run's effective reproduction number more closely.
+
+# PREVAIL 0.6.6
+
+* Package housekeeping, with no change to the model or to any output. `roxygen2::roxygenise()` no longer drops
+  `useDynLib(PREVAIL)` from `NAMESPACE`: the tag now lives in `R/PREVAIL-package.R`. Help pages are built with
+  markdown on, so backticks and `[links()]` in them render as code and links, and the broken links to
+  `transmission_model()` are fixed.
+* New tests for `run_immunity_draws()`, `summarise_immunity()` and `effective_reproduction_number()` (rebuilt by hand
+  from the next-generation matrix with protection squared and maternal protection applied once), and for the
+  small helpers that need no model run.
+* New vignette on the immunity-history workflow, a function index for the pkgdown site, an updated README and an
+  `R-CMD-check` workflow.
+
+# PREVAIL 0.6.5
+
+* `write_jicvp_inputs()` writes, for each world, the model parameters that draw was run with where they differ
+  from the form asset's, as `params`. A form asset holds one value per model parameter, so until now every draw of
+  an ensemble was handed to the tool with the first draw's vaccine and maternal parameters, whatever its own were.
+  Those parameters are fitted, so they differ from draw to draw: measles fits the first-dose take and the months
+  of maternal protection, the DTP diseases fit how fast vaccine and natural immunity wane. A projection that
+  ignored this ran every draw with one draw's parameters, so its ensemble carried no parameter uncertainty at all
+  and was centred wherever that draw happened to sit. A world whose parameters match the form asset writes nothing,
+  so a disease whose protection is not fitted costs no extra size.
+
+* `summarise_immunity()` adds `susceptible_effective_sq` to `by_age`: the susceptible share of each age group with
+  the vaccine protection term squared. The model applies the vaccination modifier twice in a transmission cycle,
+  once to how infectious a vaccinated person is and once to how readily they are infected, so this, and not the
+  plain susceptible share, is what the next-generation matrix carries. Storing it by age means an effective
+  reproduction number consistent with the model can be rebuilt from a saved summary, without the state by
+  vaccination stratum that a finished run throws away.
+
+# PREVAIL 0.6.4
+
+* `write_jicvp_inputs()` and `write_jicvp_form_asset()` take `age_bands`, the lower bounds of wider age bands to
+  write on: `seq(0, 80, by = 5)` gives the 17 bands the JICVP web tool's labels, charts and under-five and
+  under-fifteen definitions assume. A state fitted at single years of age is collapsed onto them at export rather
+  than the model being run again in bands, which would change the dynamics and so the immunity the tool shows. Each
+  quantity is collapsed by what it means in the model: counts add up, contacts sum over the columns and take a
+  population-weighted mean down the rows, per-person rates and shares are averaged over the people they apply to,
+  vaccination rates keep the coverage each dose achieves, the ageing rate becomes the reciprocal of the band width,
+  and age indices move to the band that holds them.
+
+# PREVAIL 0.6.3
+
+* `run_immunity_draws()` takes list columns in `draws`, one vector per world, so a world can set a parameter that is
+  more than one number, such as `measles_mcv1_efficacy`.
+
 # PREVAIL 0.6.2
 
 * Greece has a documented second-dose measles (MCV2) introduction year, 1991 (Georgakopoulou et al. 2018), so its MCV2 rises

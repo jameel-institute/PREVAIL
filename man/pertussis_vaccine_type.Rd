@@ -12,7 +12,7 @@ pertussis_vaccine_type(vaccination_schedule, iso)
 \item{iso}{Country code.}
 }
 \value{
-`"whole_cell"` or `"acellular"`.
+\code{"whole_cell"} or \code{"acellular"}.
 }
 \description{
 Reads the type of pertussis vaccine used for the primary series from a country's latest WHO schedule: whole-cell

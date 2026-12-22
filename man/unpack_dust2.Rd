@@ -12,19 +12,19 @@ unpack_dust2(
 )
 }
 \arguments{
-\item{model_system}{A `dust2` system object with packing info and particle count.}
+\item{model_system}{A \code{dust2} system object with packing info and particle count.}
 
-\item{model_object}{A model output object returned from `dust2::dust_system_simulate()`.}
+\item{model_object}{A model output object returned from \code{dust2::dust_system_simulate()}.}
 
-\item{dimension_names}{A named list of dimension label vectors (e.g., `time`, `age`, `vaccination`, etc.).}
+\item{dimension_names}{A named list of dimension label vectors (e.g., \code{time}, \code{age}, \code{vaccination}, etc.).}
 
 \item{which_state_dimensions}{A named list mapping state names to dimension label sets.}
 }
 \value{
-A `data.table` with unpacked model output, including `value`, `state`, `time`, and relevant stratifiers.
+A \code{data.table} with unpacked model output, including \code{value}, \code{state}, \code{time}, and relevant stratifiers.
 }
 \description{
 Extracts and unpacks state data from a dust model object, handling both compartmental and non-compartmental states.
-Compartmental states are unpacked via `process_obj()` and include time and stratifier dimensions;
+Compartmental states are unpacked via \code{process_obj()} and include time and stratifier dimensions;
 non-compartmental states (e.g., derived metrics) are returned as flat records.
 }

@@ -6,18 +6,20 @@
 \title{WHO Reported Vaccination Schedules}
 \format{
 A data frame with columns:
-- iso3: 3-digit ISO code
-- area: Country or territory
-- WHO_region: WHO region
-- year: Year
-- vaccine_code: Vaccine identifier code
-- vaccine_description: Vaccine description
-- schedulerounds: Schedule rounds
-- target_pop: Target population
-- target_pop_description: Description of target group
-- geoarea: Geographic area
-- age_administered: Age at administration
-- comment: Comments
+\itemize{
+\item iso3: 3-digit ISO code
+\item area: Country or territory
+\item WHO_region: WHO region
+\item year: Year
+\item vaccine_code: Vaccine identifier code
+\item vaccine_description: Vaccine description
+\item schedulerounds: Schedule rounds
+\item target_pop: Target population
+\item target_pop_description: Description of target group
+\item geoarea: Geographic area
+\item age_administered: Age at administration
+\item comment: Comments
+}
 }
 \source{
 WHO Immunization Dashboard: https://immunizationdata.who.int/global

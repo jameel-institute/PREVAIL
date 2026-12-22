@@ -20,14 +20,14 @@ dimension for risk groups, which is summed over).}
 \item{N}{Total population by age group.}
 
 \item{protection}{Vaccine protection by age group and vaccination stratum (the model's
-`age_vaccination_beta_modifier`), with the same dimensions as `S`, or a vector with one value per stratum.}
+\code{age_vaccination_beta_modifier}), with the same dimensions as \code{S}, or a vector with one value per stratum.}
 
 \item{contact_matrix}{The model's contact matrix.}
 
 \item{R0}{Basic reproduction number.}
 
 \item{maternal}{Reduction in susceptibility from maternal antibodies by age group (a single number or one value
-per age group; see [maternal_protection()]). Default 0.}
+per age group; see \code{\link[=maternal_protection]{maternal_protection()}}). Default 0.}
 }
 \value{
 The effective reproduction number (a single number).
@@ -37,16 +37,16 @@ Computes the effective reproduction number as the dominant eigenvalue of the nex
 the model's force of infection.
 }
 \details{
-In the model someone of age `j` and vaccination stratum `w` infects, over their infectious period,
+In the model someone of age \code{j} and vaccination stratum \code{w} infects, over their infectious period,
 \deqn{R_0 (1 - m_w) C_{ij} S_{iv} (1 - m_v) / N_j}
-people of age `i` and stratum `v`, where `m` is vaccine protection (which reduces both susceptibility and
-infectiousness), `C` the contact matrix, `S` the susceptible population and `N_j` the population of age group
-`j`. Collapsing over strata, the reproduction number is the dominant eigenvalue of
+people of age \code{i} and stratum \code{v}, where \code{m} is vaccine protection (which reduces both susceptibility and
+infectiousness), \code{C} the contact matrix, \code{S} the susceptible population and \code{N_j} the population of age group
+\code{j}. Collapsing over strata, the reproduction number is the dominant eigenvalue of
 \deqn{M_{ij} = R_0 C_{ij} e_j, \quad e_j = \sum_v S_{jv} (1 - m_v)^2 / N_j.}
-(Up to 0.2.0 the model divided by `N_i` instead, which gives a similar matrix with the same eigenvalue.)
-Maternal antibodies reduce the susceptibility of the youngest age groups by `maternal`, which multiplies `e_j`.
+(Up to 0.2.0 the model divided by \code{N_i} instead, which gives a similar matrix with the same eigenvalue.)
+Maternal antibodies reduce the susceptibility of the youngest age groups by \code{maternal}, which multiplies \code{e_j}.
 
-The model itself does not output a reproduction number. Up to 0.2.0 it had a `Reff` output, the unweighted mean
+The model itself does not output a reproduction number. Up to 0.2.0 it had a \code{Reff} output, the unweighted mean
 over age groups of the row sums of a related matrix, which is not a reproduction number (it read about 0.5 where
 measles is endemic).
 }

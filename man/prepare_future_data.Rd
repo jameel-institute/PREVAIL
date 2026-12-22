@@ -9,20 +9,20 @@ prepare_future_data(params, future_events, current_susceptibility)
 \arguments{
 \item{params}{A named list of model parameters as used in the core transmission model.}
 
-\item{future_events}{A `data.frame` specifying future event timepoints and modifications. Must contain:
+\item{future_events}{A \code{data.frame} specifying future event timepoints and modifications. Must contain:
 \itemize{
-  \item \code{time}: Future time (numeric).
-  \item \code{relative_coverage}: Multiplicative modifier to vaccination coverage. Applied to coverage, not
-    to the daily rate: see [scale_vaccination_rates()].
-  \item \code{R0}: Basic reproduction number for each future timepoint.
-  \item \code{introduced_cases}: Number of seed infections to introduce at each timepoint (once, on the day
-    of the event).
+\item \code{time}: Future time (numeric).
+\item \code{relative_coverage}: Multiplicative modifier to vaccination coverage. Applied to coverage, not
+to the daily rate: see \code{\link[=scale_vaccination_rates]{scale_vaccination_rates()}}.
+\item \code{R0}: Basic reproduction number for each future timepoint.
+\item \code{introduced_cases}: Number of seed infections to introduce at each timepoint (once, on the day
+of the event).
 }}
 
-\item{current_susceptibility}{A named list with updated `S0`, `Rpop0` values reflecting the final simulation state.}
+\item{current_susceptibility}{A named list with updated \code{S0}, \code{Rpop0} values reflecting the final simulation state.}
 }
 \value{
-A modified version of the `params` list ready to run forward simulations under future scenarios.
+A modified version of the \code{params} list ready to run forward simulations under future scenarios.
 }
 \description{
 This function generates an updated parameter list for projecting future scenarios in a transmission model.

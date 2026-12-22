@@ -7,14 +7,14 @@
 calculate_current_susceptibility(model_run)
 }
 \arguments{
-\item{model_run}{A long-format `data.frame` or `data.table` of model output
-including columns `time`, `state`, `age`, `vaccination`, `risk`, and `value`.}
+\item{model_run}{A long-format \code{data.frame} or \code{data.table} of model output
+including columns \code{time}, \code{state}, \code{age}, \code{vaccination}, \code{risk}, and \code{value}.}
 }
 \value{
 A named list with:
 \describe{
-  \item{S0}{An array of susceptible individuals by age, vaccination, and risk group.}
-  \item{Rpop0}{An array of recovered individuals (all non-susceptible states) by age, vaccination, and risk group.}
+\item{S0}{An array of susceptible individuals by age, vaccination, and risk group.}
+\item{Rpop0}{An array of recovered individuals (all non-susceptible states) by age, vaccination, and risk group.}
 }
 }
 \description{

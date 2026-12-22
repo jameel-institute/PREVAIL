@@ -10,7 +10,7 @@ normalise_contact_matrix(C)
 \item{C}{Square non-negative matrix.}
 }
 \value{
-`C` divided by its dominant eigenvalue.
+\code{C} divided by its dominant eigenvalue.
 }
 \description{
 Scale a Contact Matrix to a Dominant Eigenvalue of 1

@@ -13,8 +13,8 @@ and \code{value}, typically output from a PREVAIL PMCMC run.}
 \value{
 A combined \code{ggplot2} object (via \code{patchwork}) showing:
 \itemize{
-  \item Parameter trace plot for all fitted parameters
-  \item Log-likelihood trace plot
+\item Parameter trace plot for all fitted parameters
+\item Log-likelihood trace plot
 }
 }
 \description{

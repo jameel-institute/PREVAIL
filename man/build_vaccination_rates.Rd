@@ -19,12 +19,12 @@ build_vaccination_rates(
 )
 }
 \arguments{
-\item{routine_coverage}{Matrix from [routine_dose_coverage()].}
+\item{routine_coverage}{Matrix from \code{\link[=routine_dose_coverage]{routine_dose_coverage()}}.}
 
-\item{dose_ages}{Matrix from [routine_dose_ages()].}
+\item{dose_ages}{Matrix from \code{\link[=routine_dose_ages]{routine_dose_ages()}}.}
 
-\item{sia}{Data frame of SIA coverage with columns `year`, `age` (single years) and `coverage` (proportion), and
-optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.}
+\item{sia}{Data frame of SIA coverage with columns \code{year}, \code{age} (single years) and \code{coverage} (proportion), and
+optionally \code{coverage_zero_dose} and \code{coverage_vaccinated}, or \code{NULL}.}
 
 \item{years}{Model years.}
 
@@ -36,17 +36,17 @@ optionally `coverage_zero_dose` and `coverage_vaccinated`, or `NULL`.}
 
 \item{coverage_accuracy}{Multiplier on the odds of vaccination.}
 
-\item{annual_ageing}{Logical; does the model age cohorts once a year (single years of age only)? Default `FALSE`.}
+\item{annual_ageing}{Logical; does the model age cohorts once a year (single years of age only)? Default \code{FALSE}.}
 
 \item{mcv2_reach}{Measles only: how far dose 2 reaches children without dose 1, between 0 (default, dose 2 only
-after dose 1) and 1 (dose 2 independent of dose 1); see [mcv2_reach_split()]. Those reached are given one dose,
+after dose 1) and 1 (dose 2 independent of dose 1); see \code{\link[=mcv2_reach_split]{mcv2_reach_split()}}. Those reached are given one dose,
 out of the unvaccinated stratum, at the age of dose 2. With annual ageing the split uses the cohort's dose-1
-coverage and its dose-2 coverage in each of the two years it reaches the dose-2 age ([cohort_routine_rates()]);
+coverage and its dose-2 coverage in each of the two years it reaches the dose-2 age (\code{\link[=cohort_routine_rates]{cohort_routine_rates()}});
 otherwise both of the same year, as the conditional rates are.}
 }
 \value{
-A data frame with columns `dim1` (age group), `dim2` (stratum left), `dim3`, `dim4` (year index), `year`
-  and `value` (daily probability), holding non-zero entries only.
+A data frame with columns \code{dim1} (age group), \code{dim2} (stratum left), \code{dim3}, \code{dim4} (year index), \code{year}
+and \code{value} (daily probability), holding non-zero entries only.
 }
 \description{
 Converts routine coverage by dose and supplementary immunisation activity (SIA) coverage into the daily
@@ -55,21 +55,21 @@ group and year.
 }
 \details{
 Routine doses are given in the model age group that contains the scheduled age, at the rate that makes the share
-vaccinated on leaving that group equal to the reported coverage (see [coverage_to_daily_rate()]). With annual
-cohort ageing (`annual_ageing = TRUE`, single years of age) a cohort reaches a scheduled age `s` in its calendar
-year of age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so the dose is
+vaccinated on leaving that group equal to the reported coverage (see \code{\link[=coverage_to_daily_rate]{coverage_to_daily_rate()}}). With annual
+cohort ageing (\code{annual_ageing = TRUE}, single years of age) a cohort reaches a scheduled age \code{s} in its calendar
+year of age \code{floor(s)} for a share \code{1 - (s - floor(s))} of its members and in the next for the rest, so the dose is
 split between those two age groups, each part at the coverage of the calendar year it reaches the age in, and the
 rates are solved cohort by cohort so that the cohort's coverage of every dose reaches its target, with each dose
-given only to holders of the one before (see [cohort_routine_rates()]). Doses are counted per person: each cohort
+given only to holders of the one before (see \code{\link[=cohort_routine_rates]{cohort_routine_rates()}}). Doses are counted per person: each cohort
 is offered the doses in force when it reaches their ages, and the k-th of them moves people from k - 1 to k doses
 (a school booster for a cohort too old for a toddler booster that started the same year is its fourth dose); MCV1 at 9 months is given to a quarter of
 the cohort in its year of birth and three quarters in the year after. Dose 1 moves
-people out of the unvaccinated stratum. Dose `d > 1` moves people out of both strata of dose `d - 1`, at the rate
-that reproduces the coverage of dose `d` among those who have had dose `d - 1`.
+people out of the unvaccinated stratum. Dose \code{d > 1} moves people out of both strata of dose \code{d - 1}, at the rate
+that reproduces the coverage of dose \code{d} among those who have had dose \code{d - 1}.
 
 An SIA is applied in its year at the rate that reaches its coverage within the year, in every stratum that can
 still receive a dose. Its coverage by single year of age is averaged over the model age group, weighted by
-population, before it is converted to a rate. Where `sia` has `coverage_zero_dose` and `coverage_vaccinated`
-columns (see [sia_stratum_coverage()]), the unvaccinated and vaccinated strata take those coverages instead.
+population, before it is converted to a rate. Where \code{sia} has \code{coverage_zero_dose} and \code{coverage_vaccinated}
+columns (see \code{\link[=sia_stratum_coverage]{sia_stratum_coverage()}}), the unvaccinated and vaccinated strata take those coverages instead.
 }
 \keyword{internal}

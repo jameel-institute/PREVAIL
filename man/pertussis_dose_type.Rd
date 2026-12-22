@@ -11,17 +11,17 @@ pertussis_dose_type(dose, year, switch_year, booster_codes, current)
 
 \item{year}{Year the dose was given.}
 
-\item{switch_year}{First year of acellular infant vaccine, or `NULL`/`NA` if not documented.}
+\item{switch_year}{First year of acellular infant vaccine, or \code{NULL}/\code{NA} if not documented.}
 
 \item{booster_codes}{Vaccine codes of the boosters in the schedule (doses 4 onwards).}
 
-\item{current}{Current type, `"ap"` or `"wp"`.}
+\item{current}{Current type, \code{"ap"} or \code{"wp"}.}
 }
 \value{
-`"ap"` or `"wp"`.
+\code{"ap"} or \code{"wp"}.
 }
 \description{
-Whole-cell before the country's switch to acellular vaccine for infants ([pertussis_ap_history]); from then on (and
+Whole-cell before the country's switch to acellular vaccine for infants (\link{pertussis_ap_history}); from then on (and
 in every year where no switch year is documented) a booster takes the type of the product in the schedule where it
 names one (DTaP and Tdap are acellular), and every other dose the country's current type.
 }

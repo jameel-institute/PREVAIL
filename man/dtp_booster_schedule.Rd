@@ -16,15 +16,15 @@ dtp_booster_schedule(
 
 \item{iso}{Country code.}
 
-\item{disease}{`"diphtheria"` or `"pertussis"`.}
+\item{disease}{\code{"diphtheria"} or \code{"pertussis"}.}
 
-\item{routine_vaccination}{WHO routine coverage data, used to flag boosters without coverage. `NULL` takes every
-  booster as reported.}
+\item{routine_vaccination}{WHO routine coverage data, used to flag boosters without coverage. \code{NULL} takes every
+booster as reported.}
 }
 \value{
-A data frame with one row per modelled booster: `dose` (4, 5, 6), `age` (years), `pertussis` (logical),
-  `coverage_dose`, `vaccine_codes` and `coverage_reported` (does WHO report coverage of `coverage_dose` for the
-  country). Zero rows if the schedule has no boosters.
+A data frame with one row per modelled booster: \code{dose} (4, 5, 6), \code{age} (years), \code{pertussis} (logical),
+\code{coverage_dose}, \code{vaccine_codes} and \code{coverage_reported} (does WHO report coverage of \code{coverage_dose} for the
+country). Zero rows if the schedule has no boosters.
 }
 \description{
 Finds the booster doses of diphtheria- or pertussis-containing vaccine in a country's routine schedule, so that the
@@ -37,11 +37,11 @@ catch-up. The first three distinct ages are the primary series, and each later d
 booster, up to three. A booster protects against pertussis only if a product given at that age contains pertussis
 antigen (DTwP, DTaP, Tdap): a school-age Td booster boosts diphtheria but not pertussis.
 
-WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the `coverage_dose` of each
+WHO reports booster coverage as the 4th, 5th and 6th diphtheria-containing dose, so the \code{coverage_dose} of each
 booster is its rank among the diphtheria boosters (4, 5 or 6), whichever disease is modelled. Many countries with
 boosters in their schedule report no coverage for some or all of them (France, Austria and Ireland report none;
 the United States, Finland and Germany only the 4th). Such a booster is kept and flagged
-(`coverage_reported = FALSE`), and [backfill_booster_coverage()] gives it 0.95 times the coverage of the dose
+(\code{coverage_reported = FALSE}), and \code{\link[=backfill_booster_coverage]{backfill_booster_coverage()}} gives it 0.95 times the coverage of the dose
 before it. Up to 0.2.0.9000 these boosters were left out, which is the same as assuming
 nobody received them.
 }

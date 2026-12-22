@@ -7,8 +7,8 @@
 \format{
 A data frame with two columns:
 \describe{
-  \item{location}{A character vector containing country or territory names in English.}
-  \item{iso}{A 3-letter ISO 3166-1 alpha-3 code as a character vector.}
+\item{location}{A character vector containing country or territory names in English.}
+\item{iso}{A 3-letter ISO 3166-1 alpha-3 code as a character vector.}
 }
 }
 \source{

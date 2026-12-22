@@ -7,8 +7,8 @@
 pertussis_cohort_arrays(cohort, year, n_risk = 1)
 }
 \arguments{
-\item{cohort}{Element `history$pertussis_cohort` of the parameter list: the strata of both vaccines (`ap`, `wp`,
-from [vaccine_strata_parameters()]), `switch_year`, `booster_codes`, `booster_ages`, `current` and `ages` (lower
+\item{cohort}{Element \code{history$pertussis_cohort} of the parameter list: the strata of both vaccines (\code{ap}, \code{wp},
+from \code{\link[=vaccine_strata_parameters]{vaccine_strata_parameters()}}), \code{switch_year}, \code{booster_codes}, \code{booster_ages}, \code{current} and \code{ages} (lower
 age of each age group).}
 
 \item{year}{Calendar year.}
@@ -16,15 +16,15 @@ age of each age group).}
 \item{n_risk}{Number of risk groups.}
 }
 \value{
-A list with `age_vaccination_beta_modifier` (age by stratum by risk group), `short_term_waning` and
-  `long_term_waning` (age by stratum, daily probabilities).
+A list with \code{age_vaccination_beta_modifier} (age by stratum by risk group), \code{short_term_waning} and
+\code{long_term_waning} (age by stratum, daily probabilities).
 }
 \description{
 Whole-cell and acellular vaccine differ in protection and above all in how long it lasts (whole-cell 8 + 16 years,
 acellular 4 + 8), and many countries switched from one to the other (China from 2007), so cohorts primed with
 whole-cell vaccine keep whole-cell waning for life. The model's strata are by dose, not by vaccine, so protection
-and waning are given by age group and stratum and recomputed each year: the people of age `a` in stratum of dose `d`
-in year `Y` were born in `Y - a` and had dose `d` in `Y - a` (primary doses) or `Y - a + floor(age of the booster)`
-(see [pertussis_dose_type()]). Up to 0.2.0.9000 every cohort took the type of the country's current schedule.
+and waning are given by age group and stratum and recomputed each year: the people of age \code{a} in stratum of dose \code{d}
+in year \code{Y} were born in \code{Y - a} and had dose \code{d} in \code{Y - a} (primary doses) or \verb{Y - a + floor(age of the booster)}
+(see \code{\link[=pertussis_dose_type]{pertussis_dose_type()}}). Up to 0.2.0.9000 every cohort took the type of the country's current schedule.
 }
 \keyword{internal}

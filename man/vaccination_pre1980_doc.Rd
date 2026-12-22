@@ -7,13 +7,13 @@
 \format{
 A data frame of 72 rows with columns:
 \describe{
-  \item{disease}{`"measles"`, `"diphtheria"` or `"pertussis"`.}
-  \item{income_group}{World Bank income group, as in [vaccination_pre1980].}
-  \item{who_region}{WHO region (`AFRO`, `AMRO`, `EMRO`, `EURO`, `SEARO`, `WPRO`).}
-  \item{introduction_year}{First number in the document's introduction year (`"1970s"` is 1970).}
-  \item{starting_coverage_percent}{Coverage in the introduction year, percent.}
-  \item{coverage_1970_percent}{Coverage in 1970, percent ("<10\%" is taken as 5).}
-  \item{introduction_text,starting_coverage_text,coverage_1970_text}{The document's text, kept verbatim.}
+\item{disease}{\code{"measles"}, \code{"diphtheria"} or \code{"pertussis"}.}
+\item{income_group}{World Bank income group, as in \link{vaccination_pre1980}.}
+\item{who_region}{WHO region (\code{AFRO}, \code{AMRO}, \code{EMRO}, \code{EURO}, \code{SEARO}, \code{WPRO}).}
+\item{introduction_year}{First number in the document's introduction year (\code{"1970s"} is 1970).}
+\item{starting_coverage_percent}{Coverage in the introduction year, percent.}
+\item{coverage_1970_percent}{Coverage in 1970, percent ("<10\\\%" is taken as 5).}
+\item{introduction_text,starting_coverage_text,coverage_1970_text}{The document's text, kept verbatim.}
 }
 }
 \source{
@@ -25,6 +25,6 @@ vaccination_pre1980_doc
 \description{
 Introduction year, starting coverage and 1970 coverage by disease, income group and WHO region, transcribed from
 the pre-1980 tables of the historical coverage method document and used to back-fill routine coverage before 1980 in
-[run_immunity_history()]. Built by `data-raw/pre1980_backfill.R`.
+\code{\link[=run_immunity_history]{run_immunity_history()}}. Built by \code{data-raw/pre1980_backfill.R}.
 }
 \keyword{datasets}

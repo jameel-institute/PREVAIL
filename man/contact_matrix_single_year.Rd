@@ -14,22 +14,22 @@ contact_matrix_single_year(M, pop, band_width = 5)
 \item{band_width}{Width of the bands in years. Default 5.}
 }
 \value{
-A square matrix with one row and column per element of `pop`.
+A square matrix with one row and column per element of \code{pop}.
 }
 \description{
-Expands a contact matrix in five-year bands (Prem et al.: the mean number of contacts a day a person in band `I`
-makes with people in band `J`, bands 0-4 to 75-79) to single years of age, for the model's force of infection
+Expands a contact matrix in five-year bands (Prem et al.: the mean number of contacts a day a person in band \code{I}
+makes with people in band \code{J}, bands 0-4 to 75-79) to single years of age, for the model's force of infection
 \eqn{\lambda_i = \beta \sum_j C_{ij} I_j / N_j}.
 }
 \details{
-Age `a` takes band \eqn{\lfloor a / 5 \rfloor}, and every age from 75 the last band. (Up to 0.2.0.9000 each age took
-the band whose label was nearest, so ages 0 to 7 took the 0-4 band.) Contacts of someone aged `i` with band `J`
+Age \code{a} takes band \eqn{\lfloor a / 5 \rfloor}, and every age from 75 the last band. (Up to 0.2.0.9000 each age took
+the band whose label was nearest, so ages 0 to 7 took the 0-4 band.) Contacts of someone aged \code{i} with band \code{J}
 are shared among its single years in proportion to their population, so \eqn{C_{ij} = M_{IJ} N_j / N_J}.
 Reciprocity is imposed on the band totals, \eqn{N_I M_{IJ} = N_J M_{JI}} (the mean of the two directions), which
 gives \eqn{N_i C_{ij} = N_j C_{ji}} at single years. The matrix is then divided by its dominant eigenvalue, so that
 the next-generation matrix of a fully susceptible population, \eqn{\beta D C_{ij} N_i / N_j}, has dominant
-eigenvalue \eqn{\beta D}: with \eqn{\beta = R_0 / D} the model reproduces `R0` (see
-[effective_reproduction_number()]). Up to 0.2.0.9000 the matrix was forced to be symmetric and doubly stochastic,
+eigenvalue \eqn{\beta D}: with \eqn{\beta = R_0 / D} the model reproduces \code{R0} (see
+\code{\link[=effective_reproduction_number]{effective_reproduction_number()}}). Up to 0.2.0.9000 the matrix was forced to be symmetric and doubly stochastic,
 which removes the differences in how many contacts each age makes.
 }
 \keyword{internal}

@@ -12,32 +12,31 @@ its scheduled age) and one column per dose: cumulative coverage, each dose's sha
 
 \item{ages}{Scheduled age of each dose in years.}
 
-\item{catchup}{`NULL` (default), or the share of the cohort given one dose at `catchup_age` with no dose before, in
-each of the two calendar years in which it reaches that age (as a row of `targets`).}
+\item{catchup}{\code{NULL} (default), or the share of the cohort given one dose at \code{catchup_age} with no dose before, in
+each of the two calendar years in which it reaches that age (as a row of \code{targets}).}
 
-\item{catchup_age}{Age in years of the `catchup` dose.}
+\item{catchup_age}{Age in years of the \code{catchup} dose.}
 }
 \value{
 Matrix of daily probabilities, one row per age group from 0 and one column per dose, with a last column
-  for `catchup` (out of the unvaccinated stratum) if it is given.
+for \code{catchup} (out of the unvaccinated stratum) if it is given.
 }
 \description{
 With annual cohort ageing a birth cohort spends its year of birth in age group 0 (entering through the year) and
-each later calendar year in the next group, so a rate in age group `a` and year `y` applies to one cohort only. This
+each later calendar year in the next group, so a rate in age group \code{a} and year \code{y} applies to one cohort only. This
 finds, dose by dose, the constant daily probabilities that take the cohort's cumulative coverage to its targets,
 following the cohort through each year with births spread evenly over the year of birth and each dose given only to
-those who hold the dose before it (as the model does). A cohort reaches scheduled age `s` in its calendar year of
-age `floor(s)` for a share `1 - (s - floor(s))` of its members and in the next for the rest, so dose `d` is given in
+those who hold the dose before it (as the model does). A cohort reaches scheduled age \code{s} in its calendar year of
+age \code{floor(s)} for a share \code{1 - (s - floor(s))} of its members and in the next for the rest, so dose \code{d} is given in
 those two age groups, with the coverage of the calendar year in which each part reaches the age: by the end of age
-group `floor(s)` the cohort reaches `(1 - f) * target[1, d]`, and by the end of the next `(1 - f) * target[1, d] +
-f * target[2, d]`, with `f = s - floor(s)`. Targets that cannot be reached (more than hold the dose before) are
+group \code{floor(s)} the cohort reaches \code{(1 - f) * target[1, d]}, and by the end of the next \code{(1 - f) * target[1, d] + f * target[2, d]}, with \code{f = s - floor(s)}. Targets that cannot be reached (more than hold the dose before) are
 reached as far as possible.
 }
 \details{
-`catchup` gives a dose to those with no dose at `catchup_age` (measles dose 2 reaching children who missed dose 1,
-see [mcv2_reach_split()]): it moves them into the dose-1 strata, split between two years of age in the same way,
-with the cohort's share holding at least one dose rising by `catchup` on top of dose 1. The model has one rate out
+\code{catchup} gives a dose to those with no dose at \code{catchup_age} (measles dose 2 reaching children who missed dose 1,
+see \code{\link[=mcv2_reach_split]{mcv2_reach_split()}}): it moves them into the dose-1 strata, split between two years of age in the same way,
+with the cohort's share holding at least one dose rising by \code{catchup} on top of dose 1. The model has one rate out
 of the unvaccinated stratum, so where this falls in a year of age that also gives dose 1 the two are combined
-(`1 - (1 - r1) (1 - r)`). It is solved after dose 1 and before dose 2, so dose 2 is solved with it in place.
+(\code{1 - (1 - r1) (1 - r)}). It is solved after dose 1 and before dose 2, so dose 2 is solved with it in place.
 }
 \keyword{internal}

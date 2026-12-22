@@ -21,14 +21,14 @@ scale_vaccination_rates(
 \item{max_coverage}{Cap on coverage (default 0.99).}
 }
 \value{
-An array like `rates`.
+An array like \code{rates}.
 }
 \description{
 Changes a set of daily vaccination probabilities so that first-dose coverage is multiplied by
-`relative_coverage`. The first-dose rate of each age group is converted back to the coverage it gives (the share
+\code{relative_coverage}. The first-dose rate of each age group is converted back to the coverage it gives (the share
 vaccinated on leaving the age group), the coverage is scaled, and the result is converted to a rate again (see
-[coverage_to_daily_rate()]). Rates of later doses are rates among those who have had the previous dose, so they
-are left as they are: coverage of every dose then scales by `relative_coverage`. A relative coverage of zero
+\code{\link[=coverage_to_daily_rate]{coverage_to_daily_rate()}}). Rates of later doses are rates among those who have had the previous dose, so they
+are left as they are: coverage of every dose then scales by \code{relative_coverage}. A relative coverage of zero
 stops all vaccination.
 }
 \keyword{internal}

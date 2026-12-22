@@ -6,11 +6,13 @@
 \title{Historical Vaccination Introduction and Coverage (Pre-1980)}
 \format{
 A data frame with columns:
-- disease: Disease name
-- income_group: World Bank income group
-- who_region: WHO region
-- introduction_year: Year of introduction
-- starting_coverage_percent: Starting coverage (%)
+\itemize{
+\item disease: Disease name
+\item income_group: World Bank income group
+\item who_region: WHO region
+\item introduction_year: Year of introduction
+\item starting_coverage_percent: Starting coverage (\%)
+}
 }
 \source{
 Historical estimates compiled from various national sources

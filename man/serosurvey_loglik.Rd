@@ -9,9 +9,9 @@ serosurvey_loglik(n_pos, n_tested, p, overdispersion = 0)
 \arguments{
 \item{n_pos, n_tested}{Seropositive and tested counts by age band. Bands with missing counts are dropped.}
 
-\item{p}{Modelled seroprevalence by band (see [modelled_seroprevalence()]).}
+\item{p}{Modelled seroprevalence by band (see \code{\link[=modelled_seroprevalence]{modelled_seroprevalence()}}).}
 
-\item{overdispersion}{Beta-binomial intra-class correlation in \[0, 1). `0` (default) is binomial. Use it to
+\item{overdispersion}{Beta-binomial intra-class correlation in [0, 1). \code{0} (default) is binomial. Use it to
 allow for survey design effects and model misfit.}
 }
 \value{

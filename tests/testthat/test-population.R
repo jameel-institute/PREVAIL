@@ -10,7 +10,7 @@ test_that("population by single age follows WPP every year, and the yearly corre
   runs <- parallel::mclapply(isos, function(i) {
     run_immunity_history(i, "measles", R0 = 15, transmission_history = "reported_cases_only", reporting_fraction = 0.1,
                          aggregate_age = FALSE, year_end = 2031, snapshot_years = 1980:2030)
-  }, mc.cores = if (.Platform$OS.type == "windows") 1 else min(length(isos), parallel::detectCores()))
+  }, mc.cores = test_cores(length(isos)))
   names(runs) <- isos
   for (i in isos) {
     s <- runs[[i]]$snapshots

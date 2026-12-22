@@ -25,21 +25,21 @@ run_immunity_ensemble(
 
 \item{seeds}{Vector of seeds.}
 
-\item{R0_weights, accuracy_weights}{Optional weights for the values of `R0` and `coverage_accuracy` (in the same
+\item{R0_weights, accuracy_weights}{Optional weights for the values of \code{R0} and \code{coverage_accuracy} (in the same
 order). Equal weights by default. The weight of a world is the product of the two, shared equally among seeds.}
 
-\item{cores}{Number of worlds to run in parallel (uses `parallel::mclapply()`; not available on Windows).}
+\item{cores}{Number of worlds to run in parallel (uses \code{parallel::mclapply()}; not available on Windows).}
 
-\item{...}{Further arguments passed to [run_immunity_history()], for example `transmission_history` or
-`year_end`.}
+\item{...}{Further arguments passed to \code{\link[=run_immunity_history]{run_immunity_history()}}, for example \code{transmission_history} or
+\code{year_end}.}
 }
 \value{
-A list of class `prevail_immunity_ensemble` with `worlds` (a list of `prevail_immunity_history` objects,
-  each with a `weight`), `grid` (a data frame of `R0`, `coverage_accuracy`, `seed`, `weight` and each world's
-  summary) and `diagnostics` (weighted summaries across worlds; see [write_immunity_json()] for what they hold).
+A list of class \code{prevail_immunity_ensemble} with \code{worlds} (a list of \code{prevail_immunity_history} objects,
+each with a \code{weight}), \code{grid} (a data frame of \code{R0}, \code{coverage_accuracy}, \code{seed}, \code{weight} and each world's
+summary) and \code{diagnostics} (weighted summaries across worlds; see \code{\link[=write_immunity_json]{write_immunity_json()}} for what they hold).
 }
 \description{
-Runs [run_immunity_history()] for every combination of the basic reproduction numbers, coverage accuracies and
+Runs \code{\link[=run_immunity_history]{run_immunity_history()}} for every combination of the basic reproduction numbers, coverage accuracies and
 seeds given, so that the uncertainty in present-day immunity can be carried into projections. Each combination
 is one "world".
 }

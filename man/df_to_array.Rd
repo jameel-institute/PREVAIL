@@ -7,13 +7,13 @@
 df_to_array(df)
 }
 \arguments{
-\item{df}{A data frame containing dimension columns named `dim1`, `dim2`, ..., and a `value` column.}
+\item{df}{A data frame containing dimension columns named \code{dim1}, \code{dim2}, ..., and a \code{value} column.}
 }
 \value{
 A numeric array with shape inferred from the maximum index in each dimension column.
 }
 \description{
-This internal function converts a tidy data frame containing dimension columns and a `value` column
+This internal function converts a tidy data frame containing dimension columns and a \code{value} column
 into a numeric array. Each row specifies the value for a particular position in the output array.
 }
 \keyword{internal}

@@ -14,7 +14,7 @@ weighted_quantile(x, w, q)
 \item{q}{Quantile (between 0 and 1).}
 }
 \value{
-The smallest value at which the cumulative weight reaches `q` of the total.
+The smallest value at which the cumulative weight reaches \code{q} of the total.
 }
 \description{
 Weighted Quantile

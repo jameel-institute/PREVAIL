@@ -6,15 +6,17 @@
 \title{WHO Routine Infant Immunization Coverage (WUENIC)}
 \format{
 A data frame with columns:
-- iso3: 3-digit ISO code
-- area: Country or territory
-- vaccine: Vaccine name
-- vaccine_description: Description of vaccine
-- coverage_category: Type of coverage
-- coverage_description: Coverage description
-- coverage: Coverage percent
-- dose_order: Order of dose
-- disease: Disease
+\itemize{
+\item iso3: 3-digit ISO code
+\item area: Country or territory
+\item vaccine: Vaccine name
+\item vaccine_description: Description of vaccine
+\item coverage_category: Type of coverage
+\item coverage_description: Coverage description
+\item coverage: Coverage percent
+\item dose_order: Order of dose
+\item disease: Disease
+}
 }
 \source{
 WHO Immunization Dashboard: https://immunizationdata.who.int/global; WHO/UNICEF Estimates of National

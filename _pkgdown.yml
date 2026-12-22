@@ -1,3 +1,98 @@
 url: https://jameel-institute.github.io/PREVAIL/
 template:
   bootstrap: 5
+
+reference:
+  - title: Immunity histories
+    desc: Run the model through a country's history to get who is susceptible and who is protected today.
+    contents:
+      - run_immunity_history
+      - run_immunity_ensemble
+      - run_immunity_draws
+      - summarise_immunity
+      - effective_reproduction_number
+  - title: Exporting a history
+    desc: Write a history or ensemble for the JICVP web tool, or as JSON.
+    contents:
+      - write_jicvp_inputs
+      - write_jicvp_form_asset
+      - write_immunity_json
+  - title: Set up and run a projection
+    contents:
+      - data_load_process_wrapper
+      - custom_data_process_wrapper
+      - prepare_future_data
+      - run_model
+      - run_model_unpack_results
+      - unpack_dust2
+      - calculate_current_susceptibility
+      - scenario_compare
+      - summary_plots
+      - combine_ggplot
+  - title: Fitting to serosurveys
+    contents:
+      - fit_transmission_model
+      - serosurvey_loglik
+      - modelled_seroprevalence
+      - plot_fitting_results
+      - plot_baseline_and_fitted_sero
+      - generate_domain_from_map
+  - title: Preparing inputs
+    contents:
+      - reformat_cases
+      - reformat_contact_matrix
+      - reformat_demographic_data
+      - reformat_parameters
+      - reformat_vaccination
+      - reformat_vaccination_schedule
+      - aggregate_contact_matrix
+      - aggregate_model_output_by_time
+      - calc_aging_and_repro
+      - compare_weighted_inputs
+      - demographic_check
+  - title: Lookups
+    contents:
+      - age_breaks_to_labels
+      - get_WHO_region
+      - get_income_group
+  - title: Demography and contact data
+    contents:
+      - UN_WPP_fertility
+      - UN_WPP_migration
+      - UN_WPP_mortality
+      - UN_WPP_population_female
+      - UN_WPP_population_total
+      - contact_matricies
+      - contact_matrix_sources
+      - PREVAIL_locations
+      - rds_names
+  - title: Vaccination data
+    contents:
+      - WHO_vaccination_routine
+      - WHO_vaccination_schedule
+      - WHO_vaccination_sia
+      - VIMC_vaccination_sia
+      - vaccination_pre1980
+      - vaccination_pre1980_doc
+      - vaccination_introduction_years
+      - vaccination_country_proxies
+      - vaccination_proxy_caps
+      - vaccination_overrides
+      - dtp_booster_history
+      - pertussis_ap_history
+  - title: Disease and vaccine data
+    contents:
+      - WHO_disease_reports
+      - disease_parameters
+      - vaccine_parameters
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - Getting_started
+      - immunity_history
+      - demography
+      - vaccination
+      - disease
+      - fitting

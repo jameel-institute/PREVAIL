@@ -59,23 +59,23 @@ prepare_model_inputs(
 
 \item{n_risk}{Number of risk groups in the model.}
 
-\item{coverage_source}{Passed to [process_vaccination_routine()].}
+\item{coverage_source}{Passed to \code{\link[=process_vaccination_routine]{process_vaccination_routine()}}.}
 
-\item{boosters}{DTP booster doses to model, from [dtp_booster_schedule()] (`NULL` or zero rows for none). Each
-adds a dose after the primary series, with its coverage from the WHO booster dose given in `coverage_dose`.}
+\item{boosters}{DTP booster doses to model, from \code{\link[=dtp_booster_schedule]{dtp_booster_schedule()}} (\code{NULL} or zero rows for none). Each
+adds a dose after the primary series, with its coverage from the WHO booster dose given in \code{coverage_dose}.}
 
 \item{proxy_iso}{Country whose routine coverage is used before the country's first report of each dose (see
-[borrow_proxy_coverage()]; capped where [vaccination_proxy_caps] has a row), or `NA` (default) for none.}
+\code{\link[=borrow_proxy_coverage]{borrow_proxy_coverage()}}; capped where \link{vaccination_proxy_caps} has a row), or \code{NA} (default) for none.}
 }
 \value{
 A named list containing:
 \describe{
-  \item{processed_demographic_data}{Output from `process_demography()`.}
-  \item{processed_case_data}{Filtered disease case data (years with at least one reported case).}
-  \item{processed_case_reports}{As `processed_case_data` but keeping years with zero reported cases.}
-  \item{processed_vaccination_data}{Cleaned and summarized routine vaccination data.}
-  \item{processed_vaccination_sia}{Filtered SIA data for the specified vaccine.}
-  \item{demographic_plots}{(Placeholder) Plot object to visualize processed inputs.}
+\item{processed_demographic_data}{Output from \code{process_demography()}.}
+\item{processed_case_data}{Filtered disease case data (years with at least one reported case).}
+\item{processed_case_reports}{As \code{processed_case_data} but keeping years with zero reported cases.}
+\item{processed_vaccination_data}{Cleaned and summarized routine vaccination data.}
+\item{processed_vaccination_sia}{Filtered SIA data for the specified vaccine.}
+\item{demographic_plots}{(Placeholder) Plot object to visualize processed inputs.}
 }
 }
 \description{
@@ -84,7 +84,7 @@ age-, vaccination-, and risk-structured infectious disease model.
 It processes each input type using internal helper functions and returns a fully structured list.
 }
 \details{
-This function calls internal processing utilities: `process_demography()`,
-`process_prior_cases()`, `process_vaccination_routine()`, `process_vaccination_sia()`.
+This function calls internal processing utilities: \code{process_demography()},
+\code{process_prior_cases()}, \code{process_vaccination_routine()}, \code{process_vaccination_sia()}.
 }
 \keyword{internal}

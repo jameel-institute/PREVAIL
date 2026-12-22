@@ -26,9 +26,8 @@ Aggregates a square contact matrix (contacts a day of a person in row group with
 to custom age groups: each group's contacts are the population-weighted mean over its rows, summed over the
 columns of the other group.
 
-
-The population weights are the mean population of each single year of age over time. With `symmetric = TRUE` the
+The population weights are the mean population of each single year of age over time. With \code{symmetric = TRUE} the
 contacts are made reciprocal, \eqn{N_G C_{GH} = N_H C_{HG}}, and the matrix is scaled to a dominant eigenvalue of
-1, so that the model's \eqn{\beta = R_0 / D} reproduces `R0` (see [contact_matrix_single_year()]). Up to
+1, so that the model's \eqn{\beta = R_0 / D} reproduces \code{R0} (see \code{\link[=contact_matrix_single_year]{contact_matrix_single_year()}}). Up to
 0.2.0.9000 the result was made doubly stochastic instead.
 }

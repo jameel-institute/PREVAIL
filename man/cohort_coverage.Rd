@@ -9,10 +9,10 @@ cohort_coverage(compartments, params)
 \arguments{
 \item{compartments}{List of the six model compartments (age by stratum by risk group).}
 
-\item{params}{Parameter list from the wrappers (with its `history` element).}
+\item{params}{Parameter list from the wrappers (with its \code{history} element).}
 }
 \value{
-A data frame with columns `age_group`, `age`, `dose`, `achieved` and `reported`.
+A data frame with columns \code{age_group}, \code{age}, \code{dose}, \code{achieved} and \code{reported}.
 }
 \description{
 For each age group at the end of a historical run, compares the share who have had at least each dose with the

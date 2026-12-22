@@ -12,7 +12,7 @@ waning_by_age(x, n_age)
 \item{n_age}{Number of age groups.}
 }
 \value{
-A matrix with `n_age` rows.
+A matrix with \code{n_age} rows.
 }
 \description{
 The model takes vaccine waning rates by age group and vaccination stratum (so that, for example, pertussis cohorts

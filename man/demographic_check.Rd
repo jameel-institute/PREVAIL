@@ -12,24 +12,26 @@ where each column is a year and each row is an age group. Values should be in th
 Typically from \code{\link{data_load_process_wrapper}}.}
 
 \item{model_run}{A data frame of stratified model output,
-including `time`, `age`, `state`, `value`, `vaccination`, and `risk`. Typically from \code{\link{summary_plots}}.}
+including \code{time}, \code{age}, \code{state}, \code{value}, \code{vaccination}, and \code{risk}. Typically from \code{\link{summary_plots}}.}
 
-\item{age_breaks}{A numeric vector of age group breakpoints (e.g., `c(0, 5, 10, ..., 80, Inf)`).}
+\item{age_breaks}{A numeric vector of age group breakpoints (e.g., \code{c(0, 5, 10, ..., 80, Inf)}).}
 }
 \value{
 A named list with:
 \describe{
-  \item{population_plot}{A `ggplot` object comparing total population by year.}
-  \item{age_breakdown_plot}{A `ggplot` object comparing age distribution in the final year.}
+\item{population_plot}{A \code{ggplot} object comparing total population by year.}
+\item{age_breakdown_plot}{A \code{ggplot} object comparing age distribution in the final year.}
 }
 }
 \description{
-This function compares the population from the model output (`model_run`) to
+This function compares the population from the model output (\code{model_run}) to
 UN World Population Prospects (reference population) data. It returns:
 }
 \details{
-1. A line plot comparing total population over time.
-2. A bar plot comparing the age distribution in the final year.
+\enumerate{
+\item A line plot comparing total population over time.
+\item A bar plot comparing the age distribution in the final year.
+}
 }
 \seealso{
 \code{\link{age_breaks_to_labels}} for converting age breaks to labels.

@@ -15,43 +15,45 @@ adjust_routine_coverage(
 )
 }
 \arguments{
-\item{routine_coverage}{Matrix from [routine_dose_coverage()] (years by dose, proportions).}
+\item{routine_coverage}{Matrix from \code{\link[=routine_dose_coverage]{routine_dose_coverage()}} (years by dose, proportions).}
 
-\item{years}{Model years (rows of `routine_coverage`).}
+\item{years}{Model years (rows of \code{routine_coverage}).}
 
 \item{disease}{Disease name.}
 
-\item{coverage_accuracy, backfill_odds}{Odds multipliers on dose 1 from and before `first_report_year`.}
+\item{coverage_accuracy, backfill_odds}{Odds multipliers on dose 1 from and before \code{first_report_year}.}
 
 \item{first_report_year}{First year with reported coverage of dose 1.}
 
-\item{dtp3_odds}{Odds multiplier on DTP3 coverage. `NULL` (default): 0.8 for diphtheria and pertussis, unused for
+\item{dtp3_odds}{Odds multiplier on DTP3 coverage. \code{NULL} (default): 0.8 for diphtheria and pertussis, unused for
 measles.}
 }
 \value{
-Matrix like `routine_coverage` of coverage by dose (each dose's share of the cohort, not conditional).
+Matrix like \code{routine_coverage} of coverage by dose (each dose's share of the cohort, not conditional).
 }
 \description{
 Reported coverage is taken to differ from true coverage in three ways, each an odds multiplier (see
-[adjust_coverage_odds()]):
+\code{\link[=adjust_coverage_odds]{adjust_coverage_odds()}}):
 }
 \details{
-* `coverage_accuracy` on the odds of dose 1 from its first reported (WUENIC) year on. DHS card-plus-recall checks
-  find WUENIC dose 1 close to survey coverage (MCV1 odds ratio 0.98, DTP1 1.03), so its default is 1; it is the
-  country-level term a fit estimates.
-* `backfill_odds` on the odds of dose 1 in years before the first report, which are back-filled by assumption
-  ([backfill_pre1980_coverage()]); default 1.
-* `dtp3_odds` on the odds of DTP3, fixed at 0.8 for diphtheria and pertussis: DHS surveys find marginal DTP3
-  coverage over-reported (odds ratio about 0.8 against WUENIC) while DTP1 is not (1.03). Adjusted DTP3 odds are the
-  reported DTP3 odds times the dose-1 multiplier of the year (`coverage_accuracy` or `backfill_odds`) times
-  `dtp3_odds`, capped at adjusted DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
-  first and third.
+\itemize{
+\item \code{coverage_accuracy} on the odds of dose 1 from its first reported (WUENIC) year on. DHS card-plus-recall checks
+find WUENIC dose 1 close to survey coverage (MCV1 odds ratio 0.98, DTP1 1.03), so its default is 1; it is the
+country-level term a fit estimates.
+\item \code{backfill_odds} on the odds of dose 1 in years before the first report, which are back-filled by assumption
+(\code{\link[=backfill_pre1980_coverage]{backfill_pre1980_coverage()}}); default 1.
+\item \code{dtp3_odds} on the odds of DTP3, fixed at 0.8 for diphtheria and pertussis: DHS surveys find marginal DTP3
+coverage over-reported (odds ratio about 0.8 against WUENIC) while DTP1 is not (1.03). Adjusted DTP3 odds are the
+reported DTP3 odds times the dose-1 multiplier of the year (\code{coverage_accuracy} or \code{backfill_odds}) times
+\code{dtp3_odds}, capped at adjusted DTP1. The second DTP dose, which WUENIC does not report, stays midway between the
+first and third.
+}
 
 Every other dose (MCV2, DTP boosters) keeps its reported coverage among those with the dose before it. Campaign
-coverage is not adjusted. The matrix returned is each dose's share of the cohort; with `mcv2_reach` above 0 part of
-MCV2 then goes to children without MCV1 when the rates are built ([build_vaccination_rates()],
-[mcv2_reach_split()]), on top of these multipliers: `c1` is dose 1 after `coverage_accuracy` or `backfill_odds`,
-and `c2` is that `c1` times the reported MCV2 coverage among MCV1 recipients. Up to 0.2.0.9000 one `coverage_accuracy` multiplied the odds of every routine dose in
+coverage is not adjusted. The matrix returned is each dose's share of the cohort; with \code{mcv2_reach} above 0 part of
+MCV2 then goes to children without MCV1 when the rates are built (\code{\link[=build_vaccination_rates]{build_vaccination_rates()}},
+\code{\link[=mcv2_reach_split]{mcv2_reach_split()}}), on top of these multipliers: \code{c1} is dose 1 after \code{coverage_accuracy} or \code{backfill_odds},
+and \code{c2} is that \code{c1} times the reported MCV2 coverage among MCV1 recipients. Up to 0.2.0.9000 one \code{coverage_accuracy} multiplied the odds of every routine dose in
 every year, back-filled or not, and of every campaign.
 }
 \keyword{internal}

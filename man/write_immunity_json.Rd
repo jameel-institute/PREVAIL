@@ -7,58 +7,58 @@
 write_immunity_json(x, file = NULL, digits = 6, pretty = FALSE)
 }
 \arguments{
-\item{x}{A `prevail_immunity_history` or `prevail_immunity_ensemble` object.}
+\item{x}{A \code{prevail_immunity_history} or \code{prevail_immunity_ensemble} object.}
 
-\item{file}{Path of the JSON file to write. If `NULL` the JSON is returned as a string instead.}
+\item{file}{Path of the JSON file to write. If \code{NULL} the JSON is returned as a string instead.}
 
 \item{digits}{Significant digits for non-integer numbers. Default 6.}
 
-\item{pretty}{Logical; indent the JSON? Default `FALSE`.}
+\item{pretty}{Logical; indent the JSON? Default \code{FALSE}.}
 }
 \value{
-The list that was written (invisibly), or the JSON string if `file` is `NULL`.
+The list that was written (invisibly), or the JSON string if \code{file} is \code{NULL}.
 }
 \description{
-Writes the result of [run_immunity_history()] or [run_immunity_ensemble()] as a JSON file that a website (or
+Writes the result of \code{\link[=run_immunity_history]{run_immunity_history()}} or \code{\link[=run_immunity_ensemble]{run_immunity_ensemble()}} as a JSON file that a website (or
 anything else) can start projections from, without rebuilding PREVAIL's inputs.
 }
 \section{Schema}{
 
 All indices are 1-based. Arrays over age group and vaccination stratum are flattened in column-major order
-(age group varies fastest), so element `i + n_age * (j - 1)` is age group `i`, stratum `j`. Stratum 1 is
-unvaccinated; dose `d` has a long-term stratum `2d` and a short-term stratum `2d + 1`.
+(age group varies fastest), so element \code{i + n_age * (j - 1)} is age group \code{i}, stratum \code{j}. Stratum 1 is
+unvaccinated; dose \code{d} has a long-term stratum \verb{2d} and a short-term stratum \verb{2d + 1}.
 
 \describe{
-  \item{`schema_version`, `prevail_version`, `generated`}{Version of this schema (1), of PREVAIL, and the date.}
-  \item{`iso`, `disease`}{Country and disease.}
-  \item{`year_start`}{The year the state refers to (its first day): where a projection starts.}
-  \item{`history_year_start`}{First year of the historical run.}
-  \item{`dims`}{`n_age`, `n_vacc`, `n_risk`.}
-  \item{`age_breaks`}{Lower bounds of the age groups, separated by semicolons, ending in `Inf`.}
-  \item{`assumptions`}{`transmission_history`, `circulation_threshold`, `reporting_fraction`, `vaccine_waning`,
-  `coverage_source`, `seed_floor`, `demography_last_year` (demography is carried forward from this year).}
-  \item{`routine`}{`coverage`: reported routine coverage by dose in the final year (carried forward from
-  `year`); `dose_age_group`: the age group each dose is given in; `rates`: the final year's daily vaccination
-  probabilities by age group and the stratum people leave (flattened), at a coverage accuracy of 1.}
-  \item{`circulating`}{`now`: is the disease taken to be circulating in the final year; `last_year`: the last
-  year it was; `threshold_per_million`.}
-  \item{`vaccine`}{For each dose: `dose`, and for `short` and `long`: `stratum`, `protection`, and `years` (mean
-  time before waning, `null` if protection does not wane).}
-  \item{`protection`}{Vaccine protection by age group and stratum (flattened).}
-  \item{`contact_matrix`}{The contact matrix (flattened, `n_age` by `n_age`).}
-  \item{`age_distribution`}{Share of the population in each age group (for placing introductions by age).}
-  \item{`worlds`}{One entry per historical run: `R0`, `accuracy` (coverage accuracy), `seed`, `w` (weight;
-  weights sum to 1), `reff` (effective reproduction number at `R0`), `susc` (effective susceptibility), `vacc`
-  (share in a vaccinated stratum), `population`, `infected`, and the state `S0`, `I0` (exposed and infectious)
-  and `Rpop0` (recovered), each flattened and in whole people.}
-  \item{`diagnostics`}{Across worlds (weighted): `n_worlds`; `reff` (`lo`, `q1`, `med`, `q3`, `hi`: 2.5\%, 25\%,
-  50\%, 75\% and 97.5\% quantiles); `p_reff_above_1`; `susceptible` (`lo`, `med`, `hi`); `by_age` (mean shares
-  by age group: `susceptible`, `susceptible_unvaccinated`, `susceptible_vaccinated`, `immune_vaccine`,
-  `immune_infection`, `vaccinated`; see [summarise_immunity()]); `infections_per_year` (mean of the final ten
-  years: `lo`, `med`, `hi`); `reported_per_year`; `implied_reporting` (reported cases over modelled
-  infections); `history` (final 25 years: `year`, `reported_cases`, `transmission_on`, `infections_med`,
-  `infections_lo`, `infections_hi`); `coverage_by_cohort` (`age_group`, `age`, `dose`, `achieved`, `reported`);
-  `by_R0` (median `reff` and `susceptible` for each `R0`).}
+\item{\code{schema_version}, \code{prevail_version}, \code{generated}}{Version of this schema (1), of PREVAIL, and the date.}
+\item{\code{iso}, \code{disease}}{Country and disease.}
+\item{\code{year_start}}{The year the state refers to (its first day): where a projection starts.}
+\item{\code{history_year_start}}{First year of the historical run.}
+\item{\code{dims}}{\code{n_age}, \code{n_vacc}, \code{n_risk}.}
+\item{\code{age_breaks}}{Lower bounds of the age groups, separated by semicolons, ending in \code{Inf}.}
+\item{\code{assumptions}}{\code{transmission_history}, \code{circulation_threshold}, \code{reporting_fraction}, \code{vaccine_waning},
+\code{coverage_source}, \code{seed_floor}, \code{demography_last_year} (demography is carried forward from this year).}
+\item{\code{routine}}{\code{coverage}: reported routine coverage by dose in the final year (carried forward from
+\code{year}); \code{dose_age_group}: the age group each dose is given in; \code{rates}: the final year's daily vaccination
+probabilities by age group and the stratum people leave (flattened), at a coverage accuracy of 1.}
+\item{\code{circulating}}{\code{now}: is the disease taken to be circulating in the final year; \code{last_year}: the last
+year it was; \code{threshold_per_million}.}
+\item{\code{vaccine}}{For each dose: \code{dose}, and for \code{short} and \code{long}: \code{stratum}, \code{protection}, and \code{years} (mean
+time before waning, \code{null} if protection does not wane).}
+\item{\code{protection}}{Vaccine protection by age group and stratum (flattened).}
+\item{\code{contact_matrix}}{The contact matrix (flattened, \code{n_age} by \code{n_age}).}
+\item{\code{age_distribution}}{Share of the population in each age group (for placing introductions by age).}
+\item{\code{worlds}}{One entry per historical run: \code{R0}, \code{accuracy} (coverage accuracy), \code{seed}, \code{w} (weight;
+weights sum to 1), \code{reff} (effective reproduction number at \code{R0}), \code{susc} (effective susceptibility), \code{vacc}
+(share in a vaccinated stratum), \code{population}, \code{infected}, and the state \code{S0}, \code{I0} (exposed and infectious)
+and \code{Rpop0} (recovered), each flattened and in whole people.}
+\item{\code{diagnostics}}{Across worlds (weighted): \code{n_worlds}; \code{reff} (\code{lo}, \code{q1}, \code{med}, \code{q3}, \code{hi}: 2.5\\%, 25\\%,
+50\\%, 75\\% and 97.5\\% quantiles); \code{p_reff_above_1}; \code{susceptible} (\code{lo}, \code{med}, \code{hi}); \code{by_age} (mean shares
+by age group: \code{susceptible}, \code{susceptible_unvaccinated}, \code{susceptible_vaccinated}, \code{immune_vaccine},
+\code{immune_infection}, \code{vaccinated}; see \code{\link[=summarise_immunity]{summarise_immunity()}}); \code{infections_per_year} (mean of the final ten
+years: \code{lo}, \code{med}, \code{hi}); \code{reported_per_year}; \code{implied_reporting} (reported cases over modelled
+infections); \code{history} (final 25 years: \code{year}, \code{reported_cases}, \code{transmission_on}, \code{infections_med},
+\code{infections_lo}, \code{infections_hi}); \code{coverage_by_cohort} (\code{age_group}, \code{age}, \code{dose}, \code{achieved}, \code{reported});
+\code{by_R0} (median \code{reff} and \code{susceptible} for each \code{R0}).}
 }
 }
 

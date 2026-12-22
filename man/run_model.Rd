@@ -14,8 +14,8 @@ run_model(params, simulation_length = 1000, no_runs = 10)
 \item{no_runs}{Integer. Number of stochastic particles (simulations) to run in parallel (default is 10).}
 }
 \value{
-A `dust_system` object containing the full system state and particle trajectories.
-  Use `unpack_dust2()` or similar functions to extract outputs.
+A \code{dust_system} object containing the full system state and particle trajectories.
+Use \code{unpack_dust2()} or similar functions to extract outputs.
 }
 \description{
 Initializes a dust model system using the provided parameters, runs the simulation

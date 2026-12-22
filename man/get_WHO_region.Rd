@@ -15,12 +15,12 @@ Character vector of WHO region codes (AFR, AMR, SEAR, EUR, EMR, WPR, or NA).
 \description{
 Maps ISO3 country codes to their corresponding WHO region code:
 \itemize{
-  \item \strong{AFR}: Africa
-  \item \strong{AMR}: Americas
-  \item \strong{SEAR}: South-East Asia
-  \item \strong{EUR}: Europe
-  \item \strong{EMR}: Eastern Mediterranean
-  \item \strong{WPR}: Western Pacific
+\item \strong{AFR}: Africa
+\item \strong{AMR}: Americas
+\item \strong{SEAR}: South-East Asia
+\item \strong{EUR}: Europe
+\item \strong{EMR}: Eastern Mediterranean
+\item \strong{WPR}: Western Pacific
 }
 }
 \details{

@@ -7,14 +7,14 @@
 ensemble_diagnostics(worlds, recent_years = 10, history_years = 25)
 }
 \arguments{
-\item{worlds}{List of `prevail_immunity_history` objects, each with a `weight`.}
+\item{worlds}{List of \code{prevail_immunity_history} objects, each with a \code{weight}.}
 
 \item{recent_years}{Number of final years over which infections and reported cases are averaged.}
 
 \item{history_years}{Number of final years for which the yearly series are returned.}
 }
 \value{
-A list; see the `diagnostics` element described in [write_immunity_json()].
+A list; see the \code{diagnostics} element described in \code{\link[=write_immunity_json]{write_immunity_json()}}.
 }
 \description{
 Summaries across the Worlds of an Ensemble

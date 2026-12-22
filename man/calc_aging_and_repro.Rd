@@ -13,27 +13,33 @@ calc_aging_and_repro(
 )
 }
 \arguments{
-\item{aggregate_age}{Logical; if `TRUE`, ages are aggregated into `new_age_breaks`.}
+\item{aggregate_age}{Logical; if \code{TRUE}, ages are aggregated into \code{new_age_breaks}.}
 
 \item{new_age_breaks}{Numeric vector specifying the breakpoints for aggregated age groups.}
 
 \item{inputs}{List containing demographic inputs:
-- `N0`: Initial population structure (must contain `dim1`).
-- `crude_death`: Crude death rates (must contain `dim3`).}
+\itemize{
+\item \code{N0}: Initial population structure (must contain \code{dim1}).
+\item \code{crude_death}: Crude death rates (must contain \code{dim3}).
+}}
 
 \item{default_inputs}{List containing default population data:
-- `population`: Data.frame with columns `dim1`, `dim2`, and `value`.}
+\itemize{
+\item \code{population}: Data.frame with columns \code{dim1}, \code{dim2}, and \code{value}.
+}}
 
 \item{disease_param}{Data.frame containing disease-specific parameters, including maternal protection duration.}
 }
 \value{
 A list containing:
-  - `aging_rate`: Numeric vector of aging rates (per day).
-  - `repro_low`: Integer index of the lowest reproductive age group.
-  - `repro_high`: Integer index of the highest reproductive age group.
-  - `repro_weight`: Data.frame (`dim1`, `dim2`, `value`) of reproductive weights per age group.
-  - `maternal_prot_end`: Integer index indicating age group at which maternal protection ends.
-  - `maternal_prot_weight`: Numeric proportion reflecting partial maternal protection coverage within the final age group.
+\itemize{
+\item \code{aging_rate}: Numeric vector of aging rates (per day).
+\item \code{repro_low}: Integer index of the lowest reproductive age group.
+\item \code{repro_high}: Integer index of the highest reproductive age group.
+\item \code{repro_weight}: Data.frame (\code{dim1}, \code{dim2}, \code{value}) of reproductive weights per age group.
+\item \code{maternal_prot_end}: Integer index indicating age group at which maternal protection ends.
+\item \code{maternal_prot_weight}: Numeric proportion reflecting partial maternal protection coverage within the final age group.
+}
 }
 \description{
 Computes aging rates, reproductive age group indices, reproductive weights for birth assignments,

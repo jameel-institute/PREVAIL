@@ -12,8 +12,8 @@ split_and_sum(vec, n_bins)
 \item{n_bins}{An integer specifying the number of bins to split the vector into.}
 }
 \value{
-A numeric vector of length `n_bins` (or fewer if `vec` has fewer elements),
-  where each element is the sum of values in a bin.
+A numeric vector of length \code{n_bins} (or fewer if \code{vec} has fewer elements),
+where each element is the sum of values in a bin.
 }
 \description{
 This function divides a numeric vector into approximately equal-sized groups (bins),

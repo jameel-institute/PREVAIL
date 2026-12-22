@@ -17,18 +17,18 @@ generate_array_df(
 }
 \arguments{
 \item{dim1, dim2, dim3, dim4, dim5, dim6}{Integers specifying the size of each dimension.
-Only `dim1` is required. Others may be `NULL`.}
+Only \code{dim1} is required. Others may be \code{NULL}.}
 
 \item{default_value}{Numeric. Default value to assign to each array element (default is 0).}
 
-\item{updates}{Optional `data.frame` with columns `dim1`, `dim2`, ..., and `value` to override specific positions.}
+\item{updates}{Optional \code{data.frame} with columns \code{dim1}, \code{dim2}, ..., and \code{value} to override specific positions.}
 }
 \value{
-A `data.frame` with columns `ID`, `dim1`, ..., and `value`, representing all array coordinates.
+A \code{data.frame} with columns \code{ID}, \code{dim1}, ..., and \code{value}, representing all array coordinates.
 }
 \description{
 This internal helper function creates a tidy data frame representing a multi-dimensional array
 up to six dimensions. Each row corresponds to a unique combination of dimension indices.
-Optionally, specific values can be overridden using the `updates` argument.
+Optionally, specific values can be overridden using the \code{updates} argument.
 }
 \keyword{internal}

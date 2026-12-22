@@ -17,10 +17,10 @@ aggregate_inputs(preprocessed, cv_params, new_age_breaks, aggregate_age)
 }
 \value{
 A list with two elements:
-  \itemize{
-    \item default_inputs: Model inputs without age aggregation.
-    \item inputs: Aggregated model inputs (if aggregate_age is TRUE), else same as default.
-  }
+\itemize{
+\item default_inputs: Model inputs without age aggregation.
+\item inputs: Aggregated model inputs (if aggregate_age is TRUE), else same as default.
+}
 }
 \description{
 This helper function performs optional aggregation of model inputs into a new age structure.

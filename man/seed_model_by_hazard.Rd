@@ -7,19 +7,19 @@
 seed_model_by_hazard(sys, index, params, requested)
 }
 \arguments{
-\item{sys}{A dust2 system of [transmission_model()] with one particle.}
+\item{sys}{A dust2 system of \code{transmission_model()} with one particle.}
 
-\item{index}{Its state index (`dust2::dust_unpack_index()`).}
+\item{index}{Its state index (\code{dust2::dust_unpack_index()}).}
 
 \item{params}{The parameter list it runs with.}
 
 \item{requested}{Number of infections to place.}
 }
 \value{
-The result of [seed_by_hazard()].
+The result of \code{\link[=seed_by_hazard]{seed_by_hazard()}}.
 }
 \description{
-Reads the state of a running model, places `requested` infections with [seed_by_hazard()] and moves them from the
+Reads the state of a running model, places \code{requested} infections with \code{\link[=seed_by_hazard]{seed_by_hazard()}} and moves them from the
 susceptible to the exposed compartment.
 }
 \keyword{internal}

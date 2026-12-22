@@ -5,8 +5,8 @@
 \alias{vaccination_country_proxies}
 \title{Parent, Predecessor or Neighbour of Countries Without Their Own Data}
 \format{
-A data frame with columns `iso3`, `proxy_iso3`, `relation` (state in free association, successor state,
-  territory or neighbour) and `note`.
+A data frame with columns \code{iso3}, \code{proxy_iso3}, \code{relation} (state in free association, successor state,
+territory or neighbour) and \code{note}.
 }
 \source{
 Political status as listed in the UN M49 standard and the WHO country list.
@@ -16,10 +16,10 @@ vaccination_country_proxies
 }
 \description{
 Territories, successor states and countries the World Bank does not classify, each with the country used in its
-place. A country takes its proxy's WHO region or income group where it has none (see [country_region_income()]),
+place. A country takes its proxy's WHO region or income group where it has none (see \code{\link[=country_region_income]{country_region_income()}}),
 and its proxy's routine coverage of a dose in the years before its own first report of that dose (see
-[borrow_proxy_coverage()]): Montenegro and Kosovo from Serbia, South Sudan from Sudan, Timor-Leste from Indonesia,
+\code{\link[=borrow_proxy_coverage]{borrow_proxy_coverage()}}): Montenegro and Kosovo from Serbia, South Sudan from Sudan, Timor-Leste from Indonesia,
 territories from their parent state, and Andorra, Liechtenstein, the Holy See and Western Sahara from a neighbour.
-Built by `data-raw/pre1980_backfill.R` from `data-raw/country_proxies.csv`.
+Built by \code{data-raw/pre1980_backfill.R} from \code{data-raw/country_proxies.csv}.
 }
 \keyword{datasets}

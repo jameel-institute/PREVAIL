@@ -15,30 +15,30 @@ modelled_seroprevalence(
 )
 }
 \arguments{
-\item{history}{Output of [run_immunity_history()] with `year_end` the survey year (for `maternal = TRUE` it
-needs `keep_params = TRUE`).}
+\item{history}{Output of \code{\link[=run_immunity_history]{run_immunity_history()}} with \code{year_end} the survey year (for \code{maternal = TRUE} it
+needs \code{keep_params = TRUE}).}
 
 \item{age_min, age_max}{Lower and upper age of each band in years, with the upper limit inclusive as surveys
-report it (`5` and `9` for "5-9 years"); use `NA` for an open top band. Fractional ages are allowed (months / 12).}
+report it (\code{5} and \code{9} for "5-9 years"); use \code{NA} for an open top band. Fractional ages are allowed (months / 12).}
 
 \item{sensitivity, specificity}{Assay sensitivity and specificity. Default 1.}
 
 \item{vaccine_seropositive}{Share of vaccine-protected people who test positive. Default 1.}
 
-\item{maternal}{Logical; count maternal antibody in infants as seropositive? Default `FALSE`.}
+\item{maternal}{Logical; count maternal antibody in infants as seropositive? Default \code{FALSE}.}
 }
 \value{
 Numeric vector of expected seropositive shares, one per band.
 }
 \description{
-Converts immunity by model age group from [run_immunity_history()] into the share expected to test seropositive
+Converts immunity by model age group from \code{\link[=run_immunity_history]{run_immunity_history()}} into the share expected to test seropositive
 in each age band of a serosurvey taken at the end of the run.
 }
 \details{
 The true seropositive share in a model age group is
 \deqn{p = \textrm{immune\_infection} + v \cdot \textrm{immune\_vaccine} + m \cdot \textrm{susceptible}}
-where `v` (`vaccine_seropositive`) is the share of vaccine-protected people who still have detectable antibody
-and `m` is maternal protection (only when `maternal = TRUE`), counted as antibody among those not otherwise
+where \code{v} (\code{vaccine_seropositive}) is the share of vaccine-protected people who still have detectable antibody
+and \code{m} is maternal protection (only when \code{maternal = TRUE}), counted as antibody among those not otherwise
 immune. Model age groups are weighted by population and by how much of each group the band covers, taking ages
 to be spread evenly within a group. The test then gives
 \deqn{p_{obs} = \textrm{sensitivity} \cdot p + (1 - \textrm{specificity}) (1 - p).}

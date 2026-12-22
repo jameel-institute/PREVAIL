@@ -8,23 +8,27 @@ scenario_compare(scenario_1, scenario_2)
 }
 \arguments{
 \item{scenario_1}{A named list of outputs from scenario 1, including:
-- `select_state_plot$data`: Time-series summary data (`data.table`)
-- `box_data`: Peak/total case data by `run`
-- `cumulative_case_plot$data`: Cumulative case trajectories
-- `susceptibility_data`: Long-format susceptibility proportions by time}
+\itemize{
+\item \code{select_state_plot$data}: Time-series summary data (\code{data.table})
+\item \code{box_data}: Peak/total case data by \code{run}
+\item \code{cumulative_case_plot$data}: Cumulative case trajectories
+\item \code{susceptibility_data}: Long-format susceptibility proportions by time
+}}
 
-\item{scenario_2}{Same structure as `scenario_1`, for the second scenario.}
+\item{scenario_2}{Same structure as \code{scenario_1}, for the second scenario.}
 }
 \value{
 A named list containing:
 \item{summary_plot}{A combined patchwork plot of all summary graphics.}
-\item{summary_table}{A formatted `gt` table of case summary statistics.}
-\item{individual_plots}{A list of individual `ggplot2` plots for further use.}
+\item{summary_table}{A formatted \code{gt} table of case summary statistics.}
+\item{individual_plots}{A list of individual \code{ggplot2} plots for further use.}
 }
 \description{
 This function compares two transmission scenarios by:
-1. Combining case output data and generating comparative line and ribbon plots.
-2. Producing summary statistics including peak and total cases.
-3. Generating cumulative case trajectories.
-4. Comparing susceptible proportions over time between the scenarios.
+\enumerate{
+\item Combining case output data and generating comparative line and ribbon plots.
+\item Producing summary statistics including peak and total cases.
+\item Generating cumulative case trajectories.
+\item Comparing susceptible proportions over time between the scenarios.
+}
 }

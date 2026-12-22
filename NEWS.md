@@ -1,3 +1,15 @@
+# PREVAIL 0.6.7
+
+* `write_jicvp_inputs()`: each world's `reff` is now the model's own effective reproduction number of that state,
+  maternal protection of infants included, so it equals the `summary$reff` of the run it came from (it used to leave
+  maternal protection out, and was about 9% higher for measles in the United Kingdom).
+* Collapsing a single-year state onto wider age bands (`age_bands`) now scales the two maternal protection weights
+  by the share of the protected band's effective susceptibles who were in a protected age group. The model protects
+  the whole of that band, which holds more susceptible people than the infants who were protected, so the weights
+  as they were removed too much susceptibility (up to 12% of the effective reproduction number). With the scaling
+  the collapsed state has the run's effective reproduction number to within about 0.2%. The model and the histories
+  are unchanged.
+
 # PREVAIL 0.6.6
 
 * Package housekeeping, with no change to the model or to any output. `roxygen2::roxygenise()` no longer drops

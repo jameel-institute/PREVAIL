@@ -62,9 +62,10 @@ its \code{params}.}
 age.}
 \item{\code{worlds}}{One entry per world, in the order of the ensemble: \code{R0}, \code{accuracy} (coverage accuracy, which the
 tool applies to the routine rates), \code{seed}, \code{w} (weight; sums to one), \code{reff}, \code{susc}, \code{vacc}, \code{population},
-\code{infected}, \code{S0}, \code{Rpop0}, \code{I0} and \code{params}. \code{reff} is the dominant eigenvalue of the next-generation matrix
-\code{R0 * e_i * C[i, j]} with \verb{e_i = sum_v S[i, v] (1 - m_v)^2 / N_i} (the tool's own definition, without maternal
-protection), \code{susc} the share of the population that is effectively susceptible, \code{vacc} the share in a
+\code{infected}, \code{S0}, \code{Rpop0}, \code{I0} and \code{params}. \code{reff} is the model's effective reproduction number of this state (see
+\code{\link[=effective_reproduction_number]{effective_reproduction_number()}}): the dominant eigenvalue of the next-generation matrix \code{R0 * e_i * C[i, j]}
+with \verb{e_i = (1 - q_i) sum_v S[i, v] (1 - m_v)^2 / N_i}, where \code{m_v} is vaccine protection and \code{q_i} the maternal
+protection of the youngest age groups, \code{susc} the share of the population that is effectively susceptible, \code{vacc} the share in a
 vaccinated stratum, and \code{infected} the number currently exposed or infectious.
 
 \code{params} holds the model parameters this world was run with that differ from the form asset's, and is \code{null}

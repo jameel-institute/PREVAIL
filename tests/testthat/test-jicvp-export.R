@@ -83,6 +83,9 @@ test_that("the files written on five-year bands have the shapes the JICVP tool r
   expect_equal(inputs$worlds[[1]]$population, single$worlds[[1]]$population)
   expect_equal(inputs$worlds[[1]]$susc, single$worlds[[1]]$susc)
   expect_equal(sum(unlist(inputs$worlds[[1]]$S0)), sum(unlist(single$worlds[[1]]$S0)))
-  # a few per cent of the reproduction number can be lost to averaging mixing within a band, no more
-  expect_equal(inputs$worlds[[1]]$reff, single$worlds[[1]]$reff, tolerance = 0.05)
+  # the reproduction number is the run's own, maternal protection of infants included (the file holds six
+  # significant figures), and collapsing onto bands keeps it: only a little is lost to averaging mixing and
+  # protection within a band
+  expect_equal(single$worlds[[1]]$reff, h$summary$reff, tolerance = 1e-5)
+  expect_equal(inputs$worlds[[1]]$reff, h$summary$reff, tolerance = 0.01)
 })

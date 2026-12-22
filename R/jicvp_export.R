@@ -178,9 +178,13 @@ jicvp_age_bands <- function(age_breaks, n_src, lower) {
 #'   \item{Ageing}{People leave a band after its width in years, not after one year, so the ageing rate is the
 #'   reciprocal of the band width (see [model_aging_rate()]).}
 #'   \item{Age indices}{The reproductive age bounds, the age at which maternal protection ends and the age group
-#'   each dose is given in point at an age group, so they move to the band that contains it. A band is wider than
-#'   an age group, so maternal protection then covers the whole of its band, exactly as it does in a run at these
-#'   bands (see [calc_aging_and_repro()]).}
+#'   each dose is given in point at an age group, so they move to the band that contains it.}
+#'   \item{Maternal protection}{A band is wider than an age group, so the model then protects the whole of the band
+#'   the last protected age group falls in, and that band holds more susceptible people than the age groups that
+#'   were protected. The two maternal protection weights are therefore multiplied by the share of the band's
+#'   effective susceptibles who were in a protected age group. The band then loses the same susceptibility as the
+#'   age groups did, and the effective reproduction number of the collapsed state is that of the run. The share is
+#'   that of the collapsed state: it is not updated as a projection changes who in the band is susceptible.}
 #' }
 #'
 #' @param x A `prevail_immunity_ensemble` (see [as_immunity_ensemble()]).
@@ -261,6 +265,10 @@ collapse_jicvp_world <- function(w, lower) {
   for (nm in c("S0", "I0", "Rpop0")) w$state[[nm]] <- band_sum(w$state[[nm]])
   w$state$compartments <- lapply(comp, band_sum)
 
+  # effective susceptibles by age group before anything is averaged: susceptible people, with vaccine protection
+  # counted twice, as the model's effective reproduction number counts it. Used for maternal protection below
+  eff_src <- rowSums(collapse_risk(comp$S) * (1 - w$inputs$protection)^2)
+
   # ---- the routine vaccination and contact inputs ----
   w$inputs$contact_matrix <- band_contacts(w$inputs$contact_matrix)
   w$inputs$protection <- band_mean(w$inputs$protection, pop_age_vacc)
@@ -298,7 +306,21 @@ collapse_jicvp_world <- function(w, lower) {
   # age indices move to the band that holds them
   f$repro_low <- bands$group[f$repro_low]
   f$repro_high <- bands$group[f$repro_high]
+
+  # maternal protection covered the age groups up to this one, and now covers every band up to the one it is in
+  protected_src <- seq_len(n_src) <= f$age_maternal_protection_ends
   f$age_maternal_protection_ends <- bands$group[f$age_maternal_protection_ends]
+  protected_band <- seq_len(n_band) <= f$age_maternal_protection_ends
+
+  # those bands hold more susceptible people than the protected age groups did, so both weights are scaled by the
+  # share of the bands' effective susceptibles who were in a protected age group. The bands' own number is taken
+  # from the collapsed state and protection, which is what the collapsed model works with
+  eff_band <- rowSums(collapse_risk(w$state$compartments$S) * (1 - w$inputs$protection)^2)
+  share <- if (sum(eff_band[protected_band]) > 0) {
+    min(sum(eff_src[protected_src]) / sum(eff_band[protected_band]), 1)
+  } else 1
+  f$protection_weight_vacc <- f$protection_weight_vacc * share
+  f$protection_weight_rec <- f$protection_weight_rec * share
 
   # people now spend the width of the band in it rather than a single year
   f$aging_rate <- aging
@@ -364,9 +386,10 @@ as_immunity_ensemble <- function(x) {
 #'   age.}
 #'   \item{`worlds`}{One entry per world, in the order of the ensemble: `R0`, `accuracy` (coverage accuracy, which the
 #'   tool applies to the routine rates), `seed`, `w` (weight; sums to one), `reff`, `susc`, `vacc`, `population`,
-#'   `infected`, `S0`, `Rpop0`, `I0` and `params`. `reff` is the dominant eigenvalue of the next-generation matrix
-#'   `R0 * e_i * C[i, j]` with `e_i = sum_v S[i, v] (1 - m_v)^2 / N_i` (the tool's own definition, without maternal
-#'   protection), `susc` the share of the population that is effectively susceptible, `vacc` the share in a
+#'   `infected`, `S0`, `Rpop0`, `I0` and `params`. `reff` is the model's effective reproduction number of this state (see
+#'   [effective_reproduction_number()]): the dominant eigenvalue of the next-generation matrix `R0 * e_i * C[i, j]`
+#'   with `e_i = (1 - q_i) sum_v S[i, v] (1 - m_v)^2 / N_i`, where `m_v` is vaccine protection and `q_i` the maternal
+#'   protection of the youngest age groups, `susc` the share of the population that is effectively susceptible, `vacc` the share in a
 #'   vaccinated stratum, and `infected` the number currently exposed or infectious.
 #'
 #'   `params` holds the model parameters this world was run with that differ from the form asset's, and is `null`
@@ -514,8 +537,12 @@ write_jicvp_inputs <- function(x, file = NULL, digits = 6, age_bands = NULL) {
     N <- rowSums(S + collapse_risk(comp$E) + collapse_risk(comp$I) + collapse_risk(comp$Is) +
                    collapse_risk(comp$R) + collapse_risk(comp$Rc))
 
-    # effective reproduction number as the tool defines it (no maternal protection)
-    reff <- effective_reproduction_number(S, N, w$inputs$protection, w$inputs$contact_matrix, w$R0)
+    # maternal protection of the youngest age groups, as the model applies it to this state; a history kept
+    # without its model parameters has none to apply
+    maternal <- if (is.null(w$form)) 0 else maternal_protection(comp, w$form)
+
+    # the model's effective reproduction number of this state
+    reff <- effective_reproduction_number(S, N, w$inputs$protection, w$inputs$contact_matrix, w$R0, maternal)
 
     list(
       R0 = w$R0,

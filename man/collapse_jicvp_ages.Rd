@@ -43,9 +43,13 @@ band and the total goes back to a daily rate at the band's own, slower ageing (s
 \item{Ageing}{People leave a band after its width in years, not after one year, so the ageing rate is the
 reciprocal of the band width (see \code{\link[=model_aging_rate]{model_aging_rate()}}).}
 \item{Age indices}{The reproductive age bounds, the age at which maternal protection ends and the age group
-each dose is given in point at an age group, so they move to the band that contains it. A band is wider than
-an age group, so maternal protection then covers the whole of its band, exactly as it does in a run at these
-bands (see \code{\link[=calc_aging_and_repro]{calc_aging_and_repro()}}).}
+each dose is given in point at an age group, so they move to the band that contains it.}
+\item{Maternal protection}{A band is wider than an age group, so the model then protects the whole of the band
+the last protected age group falls in, and that band holds more susceptible people than the age groups that
+were protected. The two maternal protection weights are therefore multiplied by the share of the band's
+effective susceptibles who were in a protected age group. The band then loses the same susceptibility as the
+age groups did, and the effective reproduction number of the collapsed state is that of the run. The share is
+that of the collapsed state: it is not updated as a projection changes who in the band is susceptible.}
 }
 }
 \keyword{internal}
